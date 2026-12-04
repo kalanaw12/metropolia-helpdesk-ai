@@ -1,0 +1,15 @@
+.git
+.venv
+.env
+instance
+data/cache
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+a11y-report.json
+.agents
+.claude
+skills-lock.json
+docs/screenshots

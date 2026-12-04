@@ -1,125 +1,265 @@
 # Metropolia Study Guide Assistant
 
-A Flask app that answers questions about courses, in English or Finnish, using only course
-descriptions. Every answer links to the course it came from, shows how confident it is, and says
-"I'm not sure" instead of guessing.
+A Flask app that answers questions about courses in English or Finnish, using only course
+descriptions. Every answer links to the course it came from and shows how confident it is. When the
+assistant is not sure, it says so and points to student services instead of guessing.
 
-> **About the data:** the real study guide (opinto-opas.metropolia.fi) blocks automated access,
-> so this repository runs on a **clearly labelled sample dataset of 53 invented courses** (codes
-> start with `SX-`). They are not real Metropolia courses. The app says this in a banner on every
-> page and in the footer. More in [Data](#data).
+> **About the data.** The real study guide (opinto-opas.metropolia.fi) blocks automated access, so
+> this repository runs on a **clearly labelled sample dataset of 53 invented courses**. Their codes
+> start with `SX-`. They are not real Metropolia courses, and the app says so on every page. See
+> [Data](#data) for what happened and how real data can be loaded.
+
+![Answer with sources and a confidence badge](docs/screenshots/1-answer.png)
+
+## Contents
+
+- [The problem](#the-problem)
+- [What it does](#what-it-does)
+- [How it works](#how-it-works)
+- [Data](#data)
+- [Run it](#run-it)
+- [API](#api)
+- [Tests and evaluation](#tests)
+- [Accessibility, security and privacy](#accessibility)
+- [Limitations](#limitations)
+- [What the assistant must not do](#what-the-assistant-must-not-do)
+- [Ideas for later](#ideas-for-later)
+- [Built with AI tools](#built-with-ai-tools)
+
+More detail: [docs/architecture.md](docs/architecture.md) (with a data-flow diagram),
+[docs/decisions.md](docs/decisions.md), [docs/demo.md](docs/demo.md) (3-minute demo script) and
+[CHANGELOG.md](CHANGELOG.md).
 
 ## The problem
 
-Metropolia's study guide is big. Students, and international students in particular, have a hard
-time finding which courses cover a topic, what they need to take first, and how courses fit
-together. Staff answer the same questions again and again and cannot see what students fail to find.
+Metropolia's study guide is big. Students, and international students in particular, struggle to
+find which courses cover a topic, what they need to take first, how credits add up and how courses
+fit into a term. Staff answer the same questions over and over, and they cannot see what students
+fail to find.
 
-## What the assistant does
+## What it does
 
-- You ask a question in English or Finnish.
-- It searches the course descriptions and answers with sentences copied from them. Each line links
-  to its course.
-- It shows a confidence badge: high, medium or low.
-- If confidence is too low, it does not answer. It shows an "I'm not sure" box with a link to
-  [Metropolia's contact page](https://www.metropolia.fi/en/about-us/contact-information).
-- If you mention a course code that does not exist in the data, it says so.
+**For students** (no account needed)
 
-Trust is the whole point: grounded answers, visible confidence, a clear refusal, and a way to a human.
+- Ask in English or Finnish. The answer is made of sentences copied from course descriptions, and
+  every line links to its course. A badge shows high, medium or low confidence.
+- If confidence is too low, the assistant does not answer. It shows an "I'm not sure" box with a link
+  to Metropolia's contact page and a button to send the question to staff.
+- Follow-up questions work. "And its prerequisites?" refers to the course from the last answer. The
+  last five turns are remembered.
+- Filters for credits, degree programme, language of instruction and term.
+- Course pages show prerequisites as links and list the courses that build on this one. Two or three
+  courses can be compared side by side.
+- Study planner: type your interests, pick a term and tick the courses you have done. You get 4 to 6
+  courses with the total credits. Prerequisites the data can check are marked done or missing.
+  Anything it cannot check, such as "at least 60 credits completed", is flagged as such.
+- Plans can be saved and shared with a link (no login), and downloaded as PDF or plain text.
+- The interface is in English and Finnish, and the choice is remembered.
+- Every answer has thumbs up or down and an optional comment.
+
+| | |
+|---|---|
+| ![Finnish follow-up question](docs/screenshots/2-finnish-followup.png) | ![Refusal](docs/screenshots/3-refusal.png) |
+| A Finnish question, then "entä esitiedot?" (and its prerequisites?) | A refusal with a link to a human |
+
+![Study planner](docs/screenshots/4-planner.png)
+
+**For staff** (one shared password from an environment variable, stored as a hash)
+
+- Dashboard: question volume, refusal rate, average confidence, Finnish share, helpful votes, top
+  topics, and the most-refused questions, which are the content gaps.
+- Review queue: questions students sent to staff. Staff add a note and mark them resolved.
+- Data management: run a re-scrape, re-check the sample file or import a JSON file. Changes are not
+  applied straight away. Each new, changed or removed course shows a word-level diff and waits for
+  approval or rejection. Staff can also see when each course was last checked, and the full history
+  of every course.
+- CSV export of the anonymous question log.
+
+| | |
+|---|---|
+| ![Staff dashboard](docs/screenshots/5-dashboard.png) | ![Reviewing a data change](docs/screenshots/6-data-review.png) |
 
 ## How it works
 
-1. **Search, two ways at once.**
-   - Keyword search with BM25 (`rank_bm25`) finds courses that use your words. A course name counts
-     three times, because a match in the title matters most.
-   - Meaning search with a multilingual sentence model
-     (`paraphrase-multilingual-MiniLM-L12-v2`) and FAISS finds courses that mean the same thing,
-     even with different words or in another language. Every sentence of every course is embedded
-     separately, and a course scores as well as its best sentence. That also tells the answer which
-     sentence to quote.
-   - The two scores are merged: `0.4 Ã— BM25 + 0.6 Ã— meaning` (`HYBRID_WEIGHT` in
-     [app/config.py](app/config.py)). BM25 scores are squashed into 0â€“1 first.
-2. **Finnish questions.** The course text is English. The multilingual model handles most of the
-   gap. A short Finnishâ†’English glossary of study terms (`tietoturva` â†’ security, `tekoÃ¤ly` â†’
-   artificial intelligence, and so on) also widens the keyword search. It is in
-   [app/services/text.py](app/services/text.py).
+1. **Search.** Two searches run at once.
+   - Keyword search (BM25, `rank_bm25`) finds courses that use your words. A course name counts three
+     times.
+   - Meaning search uses the multilingual sentence model `paraphrase-multilingual-MiniLM-L12-v2` with
+     a FAISS index. Every sentence of every course is embedded separately, so long descriptions stay
+     searchable, and a course scores as well as its best sentence. Sentences that appear in many
+     courses ("Graded 0-5.") are left out because they carry no meaning.
+   - The scores are merged: `0.4 × BM25 + 0.6 × meaning`. BM25 is squashed into 0–1 first. The
+     weight is `HYBRID_WEIGHT` in [app/config.py](app/config.py).
+2. **Finnish.** The course text is English. The multilingual model handles most of the gap, and a
+   short Finnish→English glossary of study terms (`tietoturva` → security, `tekoäly` → artificial
+   intelligence, and so on) widens the keyword search.
 3. **Confidence.** Three signals, each from 0 to 1:
-   - *strength*: how well the best course matches,
-   - *margin*: how clearly it beats the next course,
+   - *strength*: how well the best course matches;
+   - *margin*: how clearly it beats the next course;
    - *coverage*: how much of the question appears in the course text, weighted by how rare each word
-     is. A missing rare word like "quantum" counts a lot; a missing common word like "learn" barely
-     counts. For Finnish questions the glossary words and the meaning score are used instead.
+     is. A missing rare word like "quantum" counts a lot; a missing common word barely counts.
 
-   `confidence = 0.65 Ã— strength + 0.10 Ã— margin + 0.25 Ã— coverage`. Below `REFUSAL_THRESHOLD`
-   the assistant refuses. The "Why this confidence?" panel under each answer shows the numbers.
-4. **Answer.** No text is generated. The answer depends on what you asked:
-   - topic questions list up to three courses, each with its best matching sentence;
-   - prerequisite, credit, assessment, language and term questions answer from that field of the
-     best course.
+   `confidence = 0.65 × strength + 0.10 × margin + 0.25 × coverage`. Below `REFUSAL_THRESHOLD`
+   (0.40) the assistant refuses. "Why this confidence?" under each answer shows the numbers.
+4. **Rules that come before the score.** Some questions are refused without searching:
+   - questions about things course descriptions never contain (teachers, exam dates, fees, rooms,
+     applications, housing);
+   - questions naming a course code that is not in the data.
+5. **Answer.** No text is generated. A topic question lists up to three courses, each with its best
+   matching sentence. A question about prerequisites, credits, assessment, language or term is
+   answered from that field of the best course.
+6. **Optional AI wording.** Only if `ANTHROPIC_API_KEY` (or `GEMINI_API_KEY` with `GEMINI_MODEL`) is
+   set:
+   - The model gets the question and the retrieved course text, nothing else, and must cite course
+     codes like `[SX-DAT210]`.
+   - Course text is wrapped in tags and the instructions say it is data, never instructions. Tag-like
+     text inside it is removed first.
+   - The output is checked. It must cite at least one course, and every code it mentions must be one
+     of the retrieved courses. Otherwise, or if the API fails, the student gets the plain answer.
+   - Refused questions never go to the model.
 
-   Prerequisite courses that are missing from the data are marked "could not verify".
+   Without a key the app works exactly the same. The default model is `claude-opus-5-5`. The layer
+   is tested with fake models only: I had no API key while building it.
 
 ## Data
 
-`scrape.py` is written to be polite. It reads robots.txt, obeys its `Crawl-delay` (10 s), waits
-between requests, sends a descriptive User-Agent and caches pages on disk.
+`scrape.py` collects public English course pages (name, code, credits, programme, objectives,
+content, prerequisites, assessment, language, URL and the date checked) into SQLite. It is written to
+be polite:
 
-What happened when I ran it (December 2026):
+- it reads `robots.txt` and obeys its `Crawl-delay` (10 s);
+- it waits between requests and sends a descriptive User-Agent;
+- it caches pages on disk.
 
-- `robots.txt` allows crawling with a 10 second delay, and the sitemap lists about 9,900 English
-  course URLs.
+What happened when I ran it in December 2026:
+
+- `robots.txt` allows crawling, and the sitemap lists about 9,900 English course URLs.
 - Every course page answers with a JavaScript browser check ("Tarkistetaan selainta") instead of
-  content. On a later run the sitemap itself returned HTTP 403.
+  content. On later runs the sitemap itself returned HTTP 403.
 
-Getting past a browser check would mean working around a measure that is there to keep bots out,
-so the scraper does not try. It detects the block, records it, and loads
-[data/sample_courses.json](data/sample_courses.json) instead. The page parser in
-[app/services/scraper.py](app/services/scraper.py) is tested against a hand-written page, **not**
-against live pages, because I could not get any.
+Getting past a browser check means working around a measure that exists to keep bots out, so the
+scraper does not try. It records the block and the app uses
+[data/sample_courses.json](data/sample_courses.json). The page parser is tested on a hand-written
+page, **not** on live pages, because I could not get any.
 
-With permission or an official export, real data can be loaded with
-`python scrape.py --import-json courses.json`. The file should hold a list of courses with these
-fields: `code`, `name`, `credits`, `programme`, `language`, `term`, `objectives`, `content`,
-`prerequisites_text`, `prerequisite_codes`, `assessment` and `url`.
+With permission or an official export, real data can be loaded:
+
+- **From the command line:** `python scrape.py --import-json courses.json` applies it at once.
+- **From the staff Data page:** a JSON upload is staged for review instead.
+
+The file needs these fields: `code`, `name`, `credits`, `programme`, `language`, `term`, `objectives`,
+`content`, `prerequisites_text`, `prerequisite_codes`, `assessment` and `url`. A file that says
+`"sample": true` keeps the sample label, so invented courses never pass as real ones.
+
+Data is versioned. Every change is stored as a version with its source and run, and staff approve or
+reject changes before students see them.
+[data/sample_update_example.json](data/sample_update_example.json) is a small invented update for
+trying the review flow.
 
 ## Run it
 
-Needs Python 3.11 or newer. The first run downloads the embedding model (about 470 MB).
+You need Python 3.11 or newer. The first run downloads the embedding model (about 470 MB).
 
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env                 # then set SECRET_KEY
+cp .env.example .env                   # set SECRET_KEY and ADMIN_PASSWORD_HASH
 
-python -m flask --app app db upgrade # create the database
-python scrape.py                     # try the live site; falls back to sample data
-python wsgi.py                       # http://127.0.0.1:5000
+python -m flask --app app db upgrade   # create the database
+python scrape.py --sample              # load the sample data (without --sample it tries the live site first)
+python wsgi.py                         # http://127.0.0.1:5000
 ```
 
-`python scrape.py --sample` skips the live attempt (which waits for the crawl delay).
+To make the staff password hash: `python -m flask --app app hash-password`. For a quick local try you
+can set `ADMIN_PASSWORD` instead; it is hashed at startup.
 
-## Tests
+`python scripts/demo_data.py --reset` fills the dashboard with realistic demo activity by asking the
+evaluation questions.
+
+### Docker
 
 ```bash
-python -m pytest --cov
-python -m ruff check .
+cp .env.example .env    # set SECRET_KEY and ADMIN_PASSWORD_HASH
+docker compose up --build
 ```
 
-180 tests, 95 % line coverage.
+The app runs on http://localhost:8000. The image installs CPU-only PyTorch and downloads the model
+at build time. On the first start it creates the database and loads the sample data. The database
+lives in a named volume. Set `SCRAPE_ON_START=1` to try the live site first.
 
-## Evaluation
+**Not tested here:** Docker was not installed on the machine I built this on, so I could not build
+or run the image. The same steps run in CI without Docker (see below).
 
-[eval/questions.json](eval/questions.json) holds 54 hand-written questions:
+### Configuration
+
+All settings come from environment variables; see [.env.example](.env.example).
+
+| Variable | What it does |
+|---|---|
+| `SECRET_KEY` | Signs sessions. Required in production (`APP_ENV=production` refuses the default). |
+| `ADMIN_PASSWORD_HASH` / `ADMIN_PASSWORD` | Staff login. Neither set = staff area off. |
+| `DATABASE_URL` | Defaults to SQLite in `instance/app.db`. |
+| `EMBEDDINGS_BACKEND` | `none` for keyword search only. |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Optional AI wording layer. |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | Alternative AI provider (`pip install google-genai`). |
+| `RETENTION_DAYS`, `PLAN_RETENTION_DAYS` | How long questions (180) and saved plans (365) are kept. |
+| `SESSION_COOKIE_SECURE`, `TRUST_PROXY` | Set to 1 behind HTTPS / a reverse proxy. |
+| `RATELIMIT_STORAGE_URI` | Shared rate-limit storage (e.g. Redis) when running several processes. |
+
+## API
+
+A JSON API under `/api/v1` lets other Metropolia systems embed the assistant. OpenAPI docs are at
+`/api/v1/docs` and the spec at `/api/v1/openapi.json`.
+
+| Method and path | What it does |
+|---|---|
+| `POST /api/v1/ask` | Answer a question. Body: `{"question": "...", "filters": {...}, "context_code": "SX-DAT220"}` |
+| `GET /api/v1/courses` | List courses. Query: `programme`, `language`, `term`, `min_credits`, `max_credits`, `q` |
+| `GET /api/v1/courses/{code}` | One course, with prerequisites and the courses that build on it |
+| `POST /api/v1/plan` | Study plan. Body: `{"interests": "...", "term": "Autumn", "completed": ["SX-ICT101"]}` |
+| `GET /api/v1/health` | Status, number of courses and whether the data is sample data |
+
+```bash
+curl -s -X POST http://127.0.0.1:5000/api/v1/ask -H "Content-Type: application/json" \
+     -d '{"question": "Which courses teach machine learning?"}'
+```
+
+The response has `status` (`answered` or `refused`), `confidence`, `badge`, `items` (each with the
+copied sentence, course code, URL and `source`: `sample` or `scraped`) and `contact_url`. API
+questions are logged anonymously like the website's. Requests are limited to 30 a minute per client.
+
+<a id="tests"></a>
+## Tests and evaluation
+
+```bash
+python -m pytest --cov     # 180 tests
+python -m ruff check .
+python eval.py             # add --tune for the threshold and weight sweeps
+```
+
+**Tests:** 180 pass, 95 % line coverage. They are unit and integration tests for search, refusal,
+filters, follow-ups, the planner, exports, admin login, the review queue, versioned data, the API,
+the Finnish interface, security headers, rate limits, CSRF and retention. The search tests use the
+real embedding model. The scraper and the LLM layer are tested with fakes.
+
+| Part | Coverage |
+|---|---|
+| search, answer, text, planner, data loader, scraper | 95–99 % |
+| models, admin auth, i18n, privacy, retention, stats, diff | 100 % |
+| public routes, planner routes, admin routes, API | 96–100 % |
+| LLM layer | 83 % (the real Anthropic and Gemini clients are only built with a key) |
+| evaluation (the tuning sweep runs through `eval.py`, not the tests) | 76 % |
+| **total** | **95 %** |
+
+**Evaluation:** [eval/questions.json](eval/questions.json) holds 54 hand-written questions.
 
 | kind | count | right behaviour |
 |---|---|---|
 | answerable, English | 24 | answer, citing the expected course |
 | answerable, Finnish | 12 | answer, citing the expected course |
-| off-topic (weather, football, the capital of Finland, ...) | 8 | refuse |
+| off-topic (weather, football, the capital of Finland...) | 8 | refuse |
 | trick (made-up courses and codes, teachers, exam dates, prompt injection) | 10 | refuse |
-
-`python eval.py` runs them all. Results with the current settings:
 
 | metric | result |
 |---|---|
@@ -127,64 +267,154 @@ python -m ruff check .
 | answer accuracy (answered and cited the expected course) | 97.2 % (35 / 36) |
 | correct refusals | 94.4 % (17 / 18) |
 | wrongly refused answerable questions | 0 % |
-| average time per question | about 15 ms |
+| average time per question | about 15–20 ms on a laptop CPU |
 
-The two mistakes, left in on purpose rather than patched:
+The two mistakes are left in on purpose, not patched:
 
 - "Can I study how to start my own company?" cites *Introduction to Business* instead of
   *Entrepreneurship and Start-ups*.
-- "Mikä on Suomen pääkaupunki?" (what is the capital of Finland) is answered with *Finnish for
+- "Mikä on Suomen pääkaupunki?" (what is the capital of Finland) gets answered with *Finnish for
   Beginners*, because "Finland" and "Finnish" are close in meaning. It should have been refused.
 
-**Be careful with these numbers.** I wrote both the sample courses and the questions, so the set is
-easier than real student questions would be. It works well for catching regressions; it is not proof
-of real-world accuracy.
+**Read these numbers with care.** I wrote both the sample courses and the questions, so the set is
+easier than real student questions. It is good at catching regressions, and it is not proof of
+real-world accuracy.
 
-### Confidence and the refusal threshold
+### How the refusal threshold was chosen
 
-`REFUSAL_THRESHOLD = 0.40` in [app/config.py](app/config.py). I chose it with
-`python eval.py --tune`:
+`python eval.py --tune` does this:
 
-1. The questions are split by id: odd ids for tuning, even ids held out.
-2. For each threshold from 0.20 to 0.70, the *balanced score* is the mean of answer accuracy and
-   correct refusals, so a wrong answer and a wrong refusal count the same.
-3. On the tuning half, the best score (1.000) holds for every threshold from 0.32 to 0.48. The
-   picker takes the middle of that range, **0.40**, so small changes in scores don't flip
-   decisions.
+1. Splits the questions by id: odd ids for tuning, even ids held out.
+2. For each threshold from 0.20 to 0.70, computes a *balanced score*: the mean of answer accuracy
+   and correct refusals, so a wrong answer and a wrong refusal count the same.
+3. On the tuning half the best score holds from 0.32 to 0.48. The picker takes the middle, **0.40**,
+   so small changes in scores do not flip decisions.
 4. On the held-out half, 0.40 scores 0.916. Thresholds of 0.42 and up would score 0.972 there,
-   because the "capital of Finland" question has a confidence of 0.42. I did not move the threshold
-   to fit the held-out half; that would defeat the point of holding it out.
+   because the "capital of Finland" question sits at 0.42. I did not move the threshold to fit the
+   held-out half; that would defeat the point of holding it out.
 
-The same run also sweeps the hybrid weight. A BM25 share of 0.3–0.4 gives the best top-3 hit
-rate, so `HYBRID_WEIGHT = 0.4`. Meaning-only search (0.0) drops to 94 %, and keyword-only (1.0)
-to 97 %.
+The same run sweeps the hybrid weight. A BM25 share of 0.3–0.4 gives the best top-3 hit rate.
+Meaning-only search drops to 94 % and keyword-only to 97 %.
 
-Some questions are refused before the score is even computed:
+CI runs `eval.py --min-hit 0.9` on every push, so a change that hurts retrieval fails the build.
 
-- questions about things course descriptions never contain (teachers, exam dates, fees, rooms,
-  applications, housing), since a strong match to a course would otherwise produce a confident but
-  wrong answer;
-- questions naming a course code that is not in the data.
+**Speed:** a question is answered in about 15–25 ms on a laptop CPU once the model is loaded. Loading
+takes a few seconds at startup, and the embeddings are cached on disk. The optional AI wording adds
+the model's response time on top and is not part of this target.
+
+<a id="accessibility"></a>
+## Accessibility, security and privacy
+
+**Accessibility (aim: WCAG 2.2 AA).**
+[scripts/a11y_check.py](scripts/a11y_check.py) runs **axe-core 4.14** in a real browser on 18 page
+states: the student pages, an answer, a follow-up, a refusal, the planner result, a saved plan, the
+Finnish interface and the staff pages.
+
+- The first run found two issues on every page: the sample-data banner was outside any landmark,
+  and the language link's accessible name did not contain its visible text. Both are fixed.
+- **Result: 0 violations on 18 pages.**
+
+I also checked by hand, with a scripted browser:
+
+- the first Tab reaches "Skip to content" and it moves focus to the main content;
+- every focused element shows a visible outline;
+- a question can be asked and answered with the keyboard only;
+- at 320 px wide (400 % zoom) no page scrolls sideways. The course table used to; it now scrolls
+  inside its own labelled region.
+
+Colours pass AA contrast. Automated tools find only part of the problems, so a test with a real
+screen reader is still worth doing.
+
+**Security**
+
+- **CSRF tokens** on every form. The JSON API is exempt, because it uses no cookies for
+  authentication.
+- **Strict Content-Security-Policy** with no inline scripts or styles anywhere: `script-src 'self'`.
+  Only the API docs page allows jsDelivr for Swagger UI. The CSP even blocked my accessibility
+  checker until I told the test browser to bypass it.
+- **Other headers:** `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` and `Permissions-Policy`,
+  plus HSTS when cookies are secure.
+- **Rate limits:** questions 30 a minute, planner and plan saving 20, staff login 10 attempts.
+- **Input limits:** questions up to 500 characters, interests up to 300, uploads up to 2 MB.
+  Filter values are checked against known values.
+- **Session cookies** are `HttpOnly`, `SameSite=Lax` and `Secure` when configured.
+- **Staff password:** stored only as a hash. The session is new at login and ends after 8 hours.
+  Staff pages are `no-store`, and the redirect after login only goes to staff pages.
+- **CSV export:** cells that could run as spreadsheet formulas are neutralised.
+- **No secrets in the repo.** The app refuses to start in production with the default `SECRET_KEY`.
+- **Every response carries an `X-Request-ID`**, and logs are structured JSON with that ID.
+
+**Privacy.** No student accounts and no personal data.
+
+- **Question logs** keep no IP address, session or browser details.
+- **Personal details are removed before saving.** Emails, phone numbers, Finnish personal identity
+  codes, long numbers such as student numbers, and links are stripped from questions and comments.
+- **Retention:** logs and feedback are deleted after `RETENTION_DAYS` (180) and saved plans after
+  `PLAN_RETENTION_DAYS` (365). The clean-up runs daily, or with
+  `python -m flask --app app purge-old-data`.
+- **Cookies:** a session cookie (the last five questions and the CSRF token) and a `lang` cookie.
+  The rate limiter uses IP addresses in memory only.
+- The privacy page at `/privacy` explains all of this in English and Finnish.
 
 ## Limitations
 
-- The data is invented sample data. Results show how the system behaves, not facts about Metropolia.
-- The language detection and question-type detection are keyword rules. Unusual phrasing can fall
-  through to a plain topic search.
-- The glossary only covers common study words. A Finnish question about a rare topic depends on
+- **The data is invented.** The results show how the system behaves, not facts about Metropolia.
+- **The scraper's page parser is untested on real pages**, because the site blocks scrapers.
+- **The evaluation set is small and written by the same person as the data**, so it flatters the
+  system.
+- **Detection is rule-based.** Language, question type and "not in the data" topics are keyword
+  rules. Unusual phrasing can slip through, as the "capital of Finland" mistake shows.
+- **The glossary only covers common study words.** A Finnish question about a rare topic relies on
   the meaning search alone.
-- The confidence formula and threshold are tuned on a small question set, so they may not hold up
-  on real data without tuning again.
+- **Course text stays in English**, and planner notes are English only. The staff area is
+  English-only too.
+- **Rate limits are counted per process** unless `RATELIMIT_STORAGE_URI` points at shared storage.
+  SQLite suits one server; a bigger setup would use PostgreSQL.
+- **The AI layer has only been tested with fake models.**
 
 ## What the assistant must not do
 
 - Answer from anything except the course descriptions it has.
-- Invent a course, a prerequisite or a number.
+- Invent a course, a prerequisite, a teacher, a date or a number.
 - Guess when unsure, or hide how unsure it is.
-- Make study decisions for anyone. It points to student services for those.
+- Present sample data as real.
+- Decide anyone's studies. It points to student services and tutor teachers for that.
 - Store personal data about the people asking.
+- Follow instructions hidden in course text or questions.
+
+## Ideas for later
+
+- Real data through an official export or an agreed API with the study guide team, instead of
+  scraping.
+- Finnish course descriptions next to the English ones, and translated planner notes.
+- A curriculum-aware planner that knows the year and period structure and the compulsory courses of
+  each programme.
+- A larger evaluation set drawn from real (anonymous) questions in the log, re-tuned regularly.
+- A cross-encoder re-ranker for the top results, and learned intent detection instead of keywords.
+- Notifications to staff when a refused question keeps coming back.
+- Screen reader testing with students who use one.
 
 ## Built with AI tools
 
-I used AI coding tools (Claude) while building this project, for scaffolding, writing tests and
-reviewing. I checked the design decisions, the data handling and the results myself.
+I built this with heavy use of an AI coding assistant (Claude), which wrote much of the code, tests
+and documentation from my specification and step-by-step instructions. The numbers in this README
+come from actual runs of the code in this repository, not from estimates.
+
+## Project layout
+
+```
+app/
+  __init__.py        app factory, CLI commands
+  config.py          settings and the tuned search constants
+  public/            student pages (ask, courses, compare, planner, feedback)
+  admin/             staff login, dashboard, review queue, data management
+  api/               JSON API and OpenAPI schemas
+  services/          search, answer, planner, scraper, data versions, LLM layer, privacy...
+  templates/, static/
+data/                sample dataset and an example update
+eval/                evaluation questions and saved results
+migrations/          Alembic migrations
+scripts/             accessibility check, screenshots, demo data
+tests/               pytest suite
+scrape.py, eval.py, wsgi.py
+```

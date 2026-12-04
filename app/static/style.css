@@ -59,7 +59,7 @@ a:hover { text-decoration-thickness: 2px; }
   padding: .6rem 0; border-bottom: 1px solid #ecd9a3; }
 .data-banner a { color: var(--medium-ink); }
 
-main { padding-top: 2rem; padding-bottom: 3rem; }
+main.wrap { padding-top: 2rem; padding-bottom: 3rem; }
 main:focus { outline: none; }
 
 h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .75rem; }

@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    image: metropolia-study-guide-assistant
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      APP_ENV: production
+      LOG_JSON: "1"
+    volumes:
+      - app-data:/app/instance   # SQLite database and embedding cache survive restarts
+    restart: unless-stopped
+
+volumes:
+  app-data:

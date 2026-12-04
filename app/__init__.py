@@ -107,6 +107,17 @@ def _register_cli(app):
 
         click.echo(f"Deleted: {purge()}")
 
+    @app.cli.command("init-data")
+    def init_data_command():
+        """Load the labelled sample dataset if the database has no courses yet."""
+        from .models import Course
+        from .services.data_loader import load_sample
+
+        if Course.query.count():
+            click.echo(f"Database already has {Course.query.count()} courses.")
+        else:
+            click.echo(f"No courses yet. Sample data loaded: {load_sample()}")
+
     @app.cli.command("load-sample")
     def load_sample_command():
         """Load the labelled sample dataset into the database."""

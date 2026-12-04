@@ -108,8 +108,10 @@ def test_compare_two_and_three(client):
 
 
 def test_compare_validation(client):
-    assert client.get("/compare").status_code == 400
-    assert client.get("/compare?code=SX-DAT210").status_code == 400
+    # An empty or one-course compare page is a normal page (nav link, "compare with another").
+    assert client.get("/compare").status_code == 200
+    r = client.get("/compare?code=SX-DAT210")
+    assert r.status_code == 200 and "Pick at least two" in r.get_data(as_text=True)
     r = client.get("/compare?" + "&".join(f"code=SX-GEN2{n}0" for n in range(1, 6)))
     assert r.status_code == 400
     r = client.get("/compare?code=SX-DAT210&code=NOPE999")

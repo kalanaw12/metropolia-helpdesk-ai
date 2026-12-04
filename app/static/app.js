@@ -11,11 +11,11 @@
       var done = function (msg) { if (status) { status.textContent = msg; } };
       if (navigator.clipboard) {
         navigator.clipboard.writeText(input.value).then(
-          function () { done("Link copied."); },
-          function () { done("Press Ctrl+C to copy the selected link."); }
+          function () { done(btn.dataset.copied); },
+          function () { done(btn.dataset.fallback); }
         );
       } else {
-        done("Press Ctrl+C to copy the selected link.");
+        done(btn.dataset.fallback);
       }
     });
   });

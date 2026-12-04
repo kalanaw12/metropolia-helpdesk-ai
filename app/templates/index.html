@@ -1,18 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Ask{% endblock %}
+{% block title %}{{ t('ask_title') }}{% endblock %}
 {% block content %}
 <section class="ask">
-  <h1>Ask about courses</h1>
-  <p class="lead">Ask in English or Finnish. Answers come only from course descriptions, and every
-    answer links to its source. If the assistant is not sure, it says so.</p>
+  <h1>{{ t('ask_h1') }}</h1>
+  <p class="lead">{{ t('ask_lead') }}</p>
 
   {% if history %}
   <section class="history" aria-labelledby="history-heading">
     <div class="history-head">
-      <h2 id="history-heading" class="small-heading">This conversation</h2>
+      <h2 id="history-heading" class="small-heading">{{ t('conversation') }}</h2>
       <form method="post" action="{{ url_for('public.clear_chat') }}">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" class="secondary small">Clear</button>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="secondary small">{{ t('clear') }}</button>
       </form>
     </div>
     <ol class="turns">
@@ -20,13 +19,13 @@
       <li>
         <span class="turn-q">{{ turn.q }}</span>
         <span class="turn-a">
-          {% if turn.status == 'refused' %}not sure
+          {% if turn.status == 'refused' %}{{ t('not_sure_short') }}
           {% else %}{% for code in turn.codes %}<a href="{{ url_for('public.course', code=code) }}">{{ turn.names[loop.index0] }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
         </span>
       </li>
       {% endfor %}
     </ol>
-    <p class="hint">Follow-up questions like "and its prerequisites?" refer to the last course mentioned.</p>
+    <p class="hint">{{ t('followup_hint') }}</p>
   </section>
   {% endif %}
 
@@ -36,28 +35,27 @@
 
   <form method="post" action="{{ url_for('public.ask') }}" class="ask-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label for="question">{% if history %}Ask a follow-up or a new question{% else %}Your question{% endif %}</label>
+    <label for="question">{{ t('followup_label') if history else t('your_question') }}</label>
     <div class="ask-row">
       <input id="question" name="question" type="text" required maxlength="500"
-             value="{{ question }}" autocomplete="off"
-             placeholder="e.g. Which courses teach machine learning?"
+             value="{{ question }}" autocomplete="off" placeholder="{{ t('placeholder') }}"
              {% if error %}aria-invalid="true" aria-describedby="question-error"{% endif %}>
-      <button type="submit">Ask</button>
+      <button type="submit">{{ t('ask_button') }}</button>
     </div>
     {% if error %}<p id="question-error" class="field-error">{{ error }}</p>{% endif %}
     <details class="filter-box" {% if filters %}open{% endif %}>
-      <summary>Filters{% if filters %} ({{ filters|length }} on){% endif %}</summary>
+      <summary>{{ t('filters') }}{% if filters %} ({{ t('filters_on', n=filters|length) }}){% endif %}</summary>
       {% include "_filters.html" %}
     </details>
   </form>
 
   {% if not answer and not history %}
   <div class="examples">
-    <h2 class="small-heading">Try</h2>
+    <h2 class="small-heading">{{ t('try') }}</h2>
     <ul>
       <li>Which courses teach machine learning?</li>
       <li>What are the prerequisites for Deep Learning and Neural Networks?</li>
-      <li>Mitä kursseja on tietoturvasta?</li>
+      <li lang="fi">Mitä kursseja on tietoturvasta?</li>
       <li>How many credits is the internship?</li>
     </ul>
   </div>

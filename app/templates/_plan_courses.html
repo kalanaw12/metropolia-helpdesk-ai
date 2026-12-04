@@ -1,6 +1,6 @@
 {# Course rows of a plan. Set `selectable` to show keep/remove checkboxes. #}
 {% if plan.notes %}
-<div class="plan-notes" role="note">
+<div class="plan-notes" role="note" lang="en">
   <ul>{% for n in plan.notes %}<li>{{ n }}</li>{% endfor %}</ul>
 </div>
 {% endif %}
@@ -10,37 +10,37 @@
     <div class="plan-item-head">
       {% if selectable %}
       <input type="checkbox" name="code" value="{{ c.code }}" id="keep-{{ c.code }}" checked>
-      <label for="keep-{{ c.code }}" class="plan-title">{{ c.name }} <span class="code">{{ c.code }}</span></label>
+      <label for="keep-{{ c.code }}" class="plan-title" lang="en">{{ c.name }} <span class="code">{{ c.code }}</span></label>
       {% else %}
-      <span class="plan-title"><a href="{{ url_for('public.course', code=c.code) }}">{{ c.name }}</a>
+      <span class="plan-title" lang="en"><a href="{{ url_for('public.course', code=c.code) }}">{{ c.name }}</a>
         <span class="code">{{ c.code }}</span></span>
       {% endif %}
       <span class="plan-credits">{{ c.credits|credits }} ECTS</span>
     </div>
-    <p class="plan-reason">{{ c.reason }}
-      <a href="{{ url_for('public.course', code=c.code) }}" class="source">Source{% if selectable %}<span class="visually-hidden">: {{ c.name }}</span>{% endif %}</a></p>
+    <p class="plan-reason"><span lang="en">{{ c.reason }}</span>
+      <a href="{{ url_for('public.course', code=c.code) }}" class="source">{{ t('source') }}<span class="visually-hidden">: {{ c.name }}</span></a></p>
     <ul class="checks">
       {% for ch in c.checks %}
       <li class="check check-{{ ch.status }}">
         <span class="check-label">
-          {% if ch.status == 'met' %}Done{% elif ch.status == 'missing' %}Missing{% else %}Can't verify{% endif %}:
+          {% if ch.status == 'met' %}{{ t('done') }}{% elif ch.status == 'missing' %}{{ t('missing') }}{% else %}{{ t('cant_verify') }}{% endif %}:
         </span>
         {% if ch.code and ch.name %}
-          <a href="{{ url_for('public.course', code=ch.code) }}">{{ ch.name }} ({{ ch.code }})</a>
-          {% if ch.status == 'missing' %}<span class="hint">not marked as completed</span>{% endif %}
+          <a href="{{ url_for('public.course', code=ch.code) }}" lang="en">{{ ch.name }} ({{ ch.code }})</a>
+          {% if ch.status == 'missing' %}<span class="hint">{{ t('not_marked') }}</span>{% endif %}
         {% elif ch.code %}
-          {{ ch.code }} <span class="hint">not in the data</span>
+          {{ ch.code }} <span class="hint">{{ t('not_in_data') }}</span>
         {% else %}
-          "{{ ch.note }}"
+          <span lang="en">"{{ ch.note }}"</span>
         {% endif %}
       </li>
       {% else %}
-      <li class="check check-met"><span class="check-label">Prerequisites:</span> none listed</li>
+      <li class="check check-met"><span class="check-label">{{ t('prerequisites') }}:</span> {{ t('none_listed') }}</li>
       {% endfor %}
     </ul>
   </li>
   {% endfor %}
 </ol>
 {% if plan.courses %}
-<p class="plan-total"><strong>Total: {{ plan.total_credits|credits }} ECTS</strong> in {{ plan.courses|length }} courses</p>
+<p class="plan-total"><strong>{{ t('total_plan', n=plan.total_credits|credits) }}</strong> {{ t('in_courses', n=plan.courses|length) }}</p>
 {% endif %}

@@ -1,76 +1,73 @@
 <section class="answer" aria-live="polite" aria-labelledby="answer-heading">
   {% if answer.refused %}
   <div class="not-sure">
-    <h2 id="answer-heading">I'm not sure</h2>
+    <h2 id="answer-heading">{{ t('not_sure') }}</h2>
     {% if answer.reason == 'unknown_code' %}
-      <p>I could not find a course with the code
-        <strong>{{ answer.signals.codes|join(', ') }}</strong> in the data I have.</p>
+      {% set codes %}<strong>{{ answer.signals.codes|join(', ') }}</strong>{% endset %}
+      <p>{{ t('ref_unknown_code', codes=codes) }}</p>
     {% elif answer.reason == 'not_in_data' %}
-      <p>Course descriptions do not include information about
-        <strong>{{ answer.signals.topic }}</strong>, so I can't answer this reliably.</p>
+      {% set topic %}<strong>{{ answer.signals.topic }}</strong>{% endset %}
+      <p>{{ t('ref_not_in_data', topic=topic) }}</p>
     {% elif answer.reason == 'no_results' %}
-      <p>No courses match these filters.</p>
+      <p>{{ t('ref_no_results') }}</p>
     {% else %}
-      <p>I could not find a clear answer to this in the course descriptions, so I won't guess.</p>
+      <p>{{ t('ref_low') }}</p>
     {% endif %}
-    <p>Please ask <a href="{{ contact_url }}">Metropolia student services</a>, or try asking
-      with different words.</p>
+    {% set link %}<a href="{{ contact_url }}">{{ t('ref_ask_link') }}</a>{% endset %}
+    <p>{{ t('ref_ask', link=link) }}</p>
     {% if log_id %}
     <form method="post" action="{{ url_for('public.send_to_staff') }}" class="inline-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="log_id" value="{{ log_id }}">
-      <button type="submit" class="secondary">Send this question to staff</button>
-      <span class="hint">Anonymous. It helps staff see what the course information is missing.</span>
+      <button type="submit" class="secondary">{{ t('send_staff') }}</button>
+      <span class="hint">{{ t('send_staff_hint') }}</span>
     </form>
     {% endif %}
   </div>
   {% else %}
   <div class="answer-head">
-    <h2 id="answer-heading">Answer</h2>
-    <span class="badge badge-{{ answer.badge }}">
-      <span class="visually-hidden">Confidence: </span>{{ answer.badge|capitalize }} confidence
-    </span>
+    <h2 id="answer-heading">{{ t('answer') }}</h2>
+    <span class="badge badge-{{ answer.badge }}">{{ t('badge_' ~ answer.badge) }}</span>
   </div>
-  {% if answer.lang == 'fi' %}
-    <p class="note">Kurssikuvaukset ovat englanniksi. (Course descriptions are in English.)</p>
+  {% if answer.lang == 'fi' or lang == 'fi' %}
+    <p class="note">{{ t('descriptions_english') }}</p>
   {% endif %}
   {% if answer.llm and answer.llm.ok %}
   <div class="ai-summary">
-    <p class="ai-label">AI summary <span class="hint">({{ answer.llm.model }}, checked: every course
-      it cites is one of the sources below)</span></p>
+    <p class="ai-label">{{ t('ai_summary') }} <span class="hint">({{ answer.llm.model }}, {{ t('ai_checked') }})</span></p>
     <p>{{ answer.llm.text }}</p>
   </div>
-  <h3 class="small-heading">From the course descriptions</h3>
+  <h3 class="small-heading">{{ t('from_descriptions') }}</h3>
   {% elif answer.llm %}
-  <p class="note">{{ answer.llm.note }}</p>
+  <p class="note">{{ t('ai_not_used') if answer.llm.reason else t('ai_unavailable') }}</p>
   {% endif %}
   <ul class="answer-items">
     {% for item in answer.items %}
     <li>
-      <p class="item-text">{{ item.text }}</p>
-      <p class="source">Source:
-        <a href="{{ item.url or url_for('public.course', code=item.code) }}">{{ item.name }} ({{ item.code }})</a>,
+      <p class="item-text" lang="en">{{ item.text }}</p>
+      <p class="source">{{ t('source') }}:
+        <a href="{{ item.url or url_for('public.course', code=item.code) }}" lang="en">{{ item.name }} ({{ item.code }})</a>,
         {{ item.credits|credits }} ECTS
-        {% if item.source == 'sample' %}<span class="tag">sample data</span>{% endif %}
+        {% if item.source == 'sample' %}<span class="tag">{{ t('sample_tag') }}</span>{% endif %}
       </p>
     </li>
     {% endfor %}
   </ul>
   {% if answer.items|length >= 2 %}
-  <p><a href="{{ url_for('public.compare') }}?{% for item in answer.items %}code={{ item.code }}{% if not loop.last %}&amp;{% endif %}{% endfor %}">Compare these courses side by side</a></p>
+  <p><a href="{{ url_for('public.compare') }}?{% for item in answer.items %}code={{ item.code }}{% if not loop.last %}&amp;{% endif %}{% endfor %}">{{ t('compare_these') }}</a></p>
   {% endif %}
   {% if answer.signals.follow_up_of %}
-  <p class="note">Answered as a follow-up about {{ answer.signals.follow_up_of }}.</p>
+  <p class="note">{{ t('followup_of', code=answer.signals.follow_up_of) }}</p>
   {% endif %}
   {% if answer.prerequisites %}
-  <h3 class="small-heading">Prerequisite courses</h3>
+  <h3 class="small-heading">{{ t('prereq_courses') }}</h3>
   <ul class="prereq-list">
     {% for p in answer.prerequisites %}
     <li>
       {% if p.in_data %}
-        <a href="{{ url_for('public.course', code=p.code) }}">{{ p.name }} ({{ p.code }})</a>
+        <a href="{{ url_for('public.course', code=p.code) }}" lang="en">{{ p.name }} ({{ p.code }})</a>
       {% else %}
-        {{ p.code }} <span class="tag">not in the data, could not verify</span>
+        {{ p.code }} <span class="tag">{{ t('not_in_data_verify') }}</span>
       {% endif %}
     </li>
     {% endfor %}
@@ -78,10 +75,9 @@
   {% endif %}
   {% endif %}
   <details class="why">
-    <summary>Why this confidence?</summary>
-    <p>Confidence {{ '%.2f'|format(answer.confidence) }}. It combines how strongly the best course
-      matches, how clearly it beats the next one and how many of your words appear in the course text.
-      {% if took_ms is not none %}Answered in {{ took_ms }} ms.{% endif %}</p>
+    <summary>{{ t('why_conf') }}</summary>
+    <p>{{ t('why_conf_text', c='%.2f'|format(answer.confidence)) }}
+      {% if took_ms is not none %}{{ t('answered_in', ms=took_ms) }}{% endif %}</p>
     {% if answer.signals %}
     <dl class="signals">
       {% for k, v in answer.signals.items() %}<dt>{{ k|replace('_', ' ') }}</dt><dd>{{ v }}</dd>{% endfor %}
@@ -93,15 +89,12 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="log_id" value="{{ log_id }}">
     <fieldset>
-      <legend>Was this helpful?</legend>
-      <label for="fb-comment" class="visually-hidden">Comment (optional)</label>
-      <input id="fb-comment" name="comment" type="text" maxlength="500"
-             placeholder="Optional comment. Please don't include personal details.">
+      <legend>{{ t('helpful_q') }}</legend>
+      <label for="fb-comment" class="visually-hidden">{{ t('comment_label') }}</label>
+      <input id="fb-comment" name="comment" type="text" maxlength="500" placeholder="{{ t('comment_ph') }}">
       <div class="feedback-buttons">
-        <button type="submit" name="helpful" value="yes" class="secondary">
-          <span aria-hidden="true">👍</span> Yes</button>
-        <button type="submit" name="helpful" value="no" class="secondary">
-          <span aria-hidden="true">👎</span> No</button>
+        <button type="submit" name="helpful" value="yes" class="secondary"><span aria-hidden="true">👍</span> {{ t('yes') }}</button>
+        <button type="submit" name="helpful" value="no" class="secondary"><span aria-hidden="true">👎</span> {{ t('no') }}</button>
       </div>
     </fieldset>
   </form>

@@ -3,7 +3,8 @@ import secrets
 
 from flask import Response, abort, redirect, render_template, request, url_for
 
-from ..extensions import db
+from ..extensions import db, limiter
+from ..i18n import tp
 from ..models import Course, SavedPlan
 from ..services import catalog
 from ..services.data_loader import data_status
@@ -32,6 +33,7 @@ def planner():
 
 
 @bp.post("/planner")
+@limiter.limit("20 per minute")
 def planner_suggest():
     interests = (request.form.get("interests") or "").strip()
     term = request.form.get("term") or ""
@@ -39,11 +41,11 @@ def planner_suggest():
     ctx = _form_context()
     error = None
     if not interests:
-        error = "Tell me what you are interested in."
+        error = tp("err_interests")
     elif len(interests) > MAX_INTERESTS:
-        error = f"Please keep it under {MAX_INTERESTS} characters."
+        error = tp("err_interests_long", n=MAX_INTERESTS)
     elif term not in ctx["options"]["terms"]:
-        error = "Choose a term."
+        error = tp("err_term")
     if error:
         return render_template("planner.html", plan=None, error=error, interests=interests[:MAX_INTERESTS],
                                term=term, completed=completed, **ctx), 400
@@ -53,6 +55,7 @@ def planner_suggest():
 
 
 @bp.post("/plan/save")
+@limiter.limit("20 per minute")
 def plan_save():
     interests = (request.form.get("interests") or "").strip()[:MAX_INTERESTS]
     term = request.form.get("term") or ""

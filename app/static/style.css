@@ -159,7 +159,8 @@ thead th { border-bottom: 2px solid #8a8a96; }
 .compare-table td, .compare-table thead th { min-width: 12rem; }
 .compare-pick { margin-top: 2rem; }
 .compare-pick button { margin-top: 1rem; }
-.course-table + button { margin-top: 1rem; }
+.course-table + button, .table-scroll + button { margin-top: 1rem; }
+.table-scroll:focus-visible { outline-offset: 4px; }
 
 textarea { width: 100%; resize: vertical; }
 label.inline { display: inline-flex; align-items: center; gap: .4rem; font-weight: 400;

@@ -1,7 +1,9 @@
 import time
 
-from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, make_response, redirect, render_template, request, url_for
 
+from ..extensions import limiter
+from ..i18n import COOKIE, LANGS, tp
 from ..models import Course
 from ..services import catalog, chat, question_log
 from ..services.answer import answer_question
@@ -28,16 +30,17 @@ def index():
 
 
 @bp.post("/ask")
+@limiter.limit("30 per minute")
 def ask():
     question = (request.form.get("question") or "").strip()
     filters = catalog.parse_filters(request.form)
     limit = current_app.config["MAX_QUESTION_LENGTH"]
     if not question:
-        return _ask_page(question=question, error="Please type a question.", filters=filters,
+        return _ask_page(question=question, error=tp("err_empty"), filters=filters,
                          status=400)
     if len(question) > limit:
         return _ask_page(question=question[:limit], filters=filters, status=400,
-                         error=f"Please keep the question under {limit} characters.")
+                         error=tp("err_long", n=limit))
 
     started = time.perf_counter()
     engine = get_engine()
@@ -85,13 +88,13 @@ def course(code):
 def compare():
     codes = list(dict.fromkeys(c.strip().upper() for c in request.args.getlist("code") if c.strip()))
     error = None
-    if len(codes) < 2:
-        error = "Pick at least two courses to compare."
+    if len(codes) == 1:
+        error = tp("compare_min")  # a hint, not a failed request
     elif len(codes) > MAX_COMPARE:
-        error = f"You can compare up to {MAX_COMPARE} courses at a time."
+        error = tp("compare_max", n=MAX_COMPARE)
     picked = catalog.courses_by_codes(codes[:MAX_COMPARE])
     missing = [c for c in codes[:MAX_COMPARE] if c not in {p.code for p in picked}]
-    status = 400 if error else 200
+    status = 400 if len(codes) > MAX_COMPARE else 200
     return render_template("compare.html", courses=picked, missing=missing, error=error,
                            all_courses=Course.query.order_by(Course.code).all(),
                            codes=codes), status
@@ -100,3 +103,22 @@ def compare():
 @bp.get("/about")
 def about():
     return render_template("about.html")
+
+
+@bp.get("/privacy")
+def privacy():
+    return render_template("privacy.html")
+
+
+@bp.get("/lang/<code>")
+def set_language(code):
+    """Switch the interface language and remember it in a cookie (only "en" or "fi")."""
+    if code not in LANGS:
+        abort(404)
+    target = request.args.get("next") or url_for("public.index")
+    if not target.startswith("/") or target.startswith("//") or "\\" in target:
+        target = url_for("public.index")
+    response = make_response(redirect(target))
+    response.set_cookie(COOKIE, code, max_age=365 * 24 * 3600, samesite="Lax", httponly=True,
+                        secure=current_app.config.get("SESSION_COOKIE_SECURE", False))
+    return response

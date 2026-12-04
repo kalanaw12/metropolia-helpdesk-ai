@@ -1,43 +1,43 @@
 <!doctype html>
-<html lang="{{ ui_lang|default('en') }}">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Study Guide Assistant{% endblock %} · Metropolia Study Guide Assistant</title>
+  <title>{% block title %}{{ t('brand') }}{% endblock %} · Metropolia {{ t('brand') }}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">{{ t('skip') }}</a>
   <header class="site-header">
     <div class="wrap header-row">
-      <a class="brand" href="{{ url_for('public.index') }}">Study Guide Assistant</a>
-      <nav aria-label="Main">
+      <a class="brand" href="{{ url_for('public.index') }}">{{ t('brand') }}</a>
+      <nav aria-label="{{ t('nav_main') }}">
         <ul class="nav">
           {% set ep = request.endpoint %}
-          <li><a href="{{ url_for('public.index') }}" {% if ep == 'public.index' or ep == 'public.ask' %}aria-current="page"{% endif %}>Ask</a></li>
-          <li><a href="{{ url_for('public.courses') }}" {% if ep == 'public.courses' %}aria-current="page"{% endif %}>Courses</a></li>
-          <li><a href="{{ url_for('public.compare') }}" {% if ep == 'public.compare' %}aria-current="page"{% endif %}>Compare</a></li>
-          <li><a href="{{ url_for('public.planner') }}" {% if ep and ep.startswith('public.plan') %}aria-current="page"{% endif %}>Planner</a></li>
-          <li><a href="{{ url_for('public.about') }}" {% if ep == 'public.about' %}aria-current="page"{% endif %}>How it works</a></li>
+          <li><a href="{{ url_for('public.index') }}" {% if ep == 'public.index' or ep == 'public.ask' %}aria-current="page"{% endif %}>{{ t('nav_ask') }}</a></li>
+          <li><a href="{{ url_for('public.courses') }}" {% if ep == 'public.courses' %}aria-current="page"{% endif %}>{{ t('nav_courses') }}</a></li>
+          <li><a href="{{ url_for('public.compare') }}" {% if ep == 'public.compare' %}aria-current="page"{% endif %}>{{ t('nav_compare') }}</a></li>
+          <li><a href="{{ url_for('public.planner') }}" {% if ep and ep.startswith('public.plan') %}aria-current="page"{% endif %}>{{ t('nav_planner') }}</a></li>
+          <li><a href="{{ url_for('public.about') }}" {% if ep == 'public.about' %}aria-current="page"{% endif %}>{{ t('nav_about') }}</a></li>
           {% if is_admin %}
-          <li><a href="{{ url_for('admin.dashboard') }}" {% if ep and ep.startswith('admin.') %}aria-current="page"{% endif %}>Staff</a></li>
+          <li><a href="{{ url_for('admin.dashboard') }}" {% if ep and ep.startswith('admin.') %}aria-current="page"{% endif %}>{{ t('nav_staff') }}</a></li>
           {% endif %}
+          <li><a href="{{ url_for('public.set_language', code='fi' if lang == 'en' else 'en', next=request.full_path) }}"
+                 lang="{{ 'fi' if lang == 'en' else 'en' }}" hreflang="{{ 'fi' if lang == 'en' else 'en' }}" class="lang-switch">{{ t('lang_switch') }}</a></li>
         </ul>
       </nav>
     </div>
-  </header>
-  {% block subnav %}{% endblock %}
-
   {% if data_status.sample_count %}
   <div class="data-banner" role="note">
     <div class="wrap">
-      <strong>Sample data.</strong> The real study guide blocks automated access, so this demo
-      runs on {% if data_status.source == 'mixed' %}partly {% endif %}invented example courses
-      (codes start with SX-). Do not use them to plan real studies.
-      <a href="{{ url_for('public.about') }}#data">Why?</a>
+      {{ t('banner_sample', partly=t('partly') if data_status.source == 'mixed' else '') }}
+      <a href="{{ url_for('public.about') }}#data">{{ t('why') }}</a>
     </div>
   </div>
   {% endif %}
+  </header>
+  {% block subnav %}{% endblock %}
+
 
   <main id="main" class="wrap" tabindex="-1">
     {% with messages = get_flashed_messages() %}
@@ -49,28 +49,29 @@
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
-  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 
   <footer class="site-footer">
     <div class="wrap">
       <p>
         {% if data_status.source == 'sample' %}
-          Data: labelled sample dataset ({{ data_status.count }} invented courses), not real Metropolia courses.
+          {{ t('footer_sample', count=data_status.count) }}
         {% elif data_status.source == 'scraped' %}
-          Data: {{ data_status.count }} public course descriptions from
-          <a href="{{ study_guide_url }}">opinto-opas.metropolia.fi</a>,
-          last loaded {{ data_status.loaded_at.strftime('%Y-%m-%d') if data_status.loaded_at else 'unknown' }}.
+          {% set link %}<a href="{{ study_guide_url }}">opinto-opas.metropolia.fi</a>{% endset %}
+          {{ t('footer_scraped', count=data_status.count, link=link,
+               date=data_status.loaded_at.strftime('%Y-%m-%d') if data_status.loaded_at else '-') }}
         {% elif data_status.source == 'mixed' %}
-          Data: {{ data_status.count }} courses, of which {{ data_status.sample_count }} are labelled
-          sample data (invented, codes start with SX-).
+          {{ t('footer_mixed', count=data_status.count, sample=data_status.sample_count) }}
         {% else %}
-          No course data loaded yet.
+          {{ t('footer_none') }}
         {% endif %}
       </p>
-      <p>Not an official Metropolia service. For anything important, check with
-        <a href="{{ contact_url }}">Metropolia student services</a>.</p>
-      <p>{% if not is_admin %}<a href="{{ url_for('admin.login') }}">Staff login</a>{% endif %}</p>
+      {% set link %}<a href="{{ contact_url }}">{{ t('student_services') }}</a>{% endset %}
+      <p>{{ t('footer_unofficial', link=link) }}</p>
+      <p><a href="{{ url_for('public.privacy') }}">{{ t('nav_privacy') }}</a>
+        {% if not is_admin %} · <a href="{{ url_for('admin.login') }}">{{ t('staff_login') }}</a>{% endif %}
+        · <a href="{{ url_for('api-docs.openapi_swagger_ui') }}">API</a></p>
     </div>
   </footer>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body>
 </html>

@@ -61,6 +61,26 @@ class Config:
     GEMINI_MODEL = os.environ.get("GEMINI_MODEL")
     LLM_TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "20"))
 
+    # Privacy: how long anonymous question logs/feedback and saved plans are kept.
+    RETENTION_DAYS = int(os.environ.get("RETENTION_DAYS", "180"))
+    PLAN_RETENTION_DAYS = int(os.environ.get("PLAN_RETENTION_DAYS", "365"))
+
+    # Rate limits are counted in memory by default. With several worker
+    # processes, point this at Redis (e.g. redis://redis:6379) so they share counts.
+    RATELIMIT_STORAGE_URI = os.environ.get("RATELIMIT_STORAGE_URI", "memory://")
+    RATELIMIT_HEADERS_ENABLED = True
+    # Set when running behind one reverse proxy, so client IPs and https are seen correctly.
+    TRUST_PROXY = _bool("TRUST_PROXY", False)
+
+    # OpenAPI docs (flask-smorest)
+    API_TITLE = "Metropolia Study Guide Assistant API"
+    API_VERSION = "v1"
+    OPENAPI_VERSION = "3.0.3"
+    OPENAPI_URL_PREFIX = "/api/v1"
+    OPENAPI_JSON_PATH = "openapi.json"
+    OPENAPI_SWAGGER_UI_PATH = "/docs"
+    OPENAPI_SWAGGER_UI_URL = "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/"
+
     MAX_QUESTION_LENGTH = 500
     # Largest accepted request body (course import files).
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024
@@ -81,6 +101,7 @@ class Config:
 
 class TestConfig(Config):
     TESTING = True
+    RATELIMIT_ENABLED = False
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     WTF_CSRF_ENABLED = False
     LOG_JSON = False

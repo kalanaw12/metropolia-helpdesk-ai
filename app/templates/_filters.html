@@ -1,47 +1,47 @@
 {# Filter controls, shared by the ask form and the course list. #}
 <fieldset class="filters">
-  <legend>Filters <span class="hint">(optional)</span></legend>
+  <legend>{{ t('filters') }} <span class="hint">({{ t('optional') }})</span></legend>
   <div class="filter-grid">
     <div>
-      <label for="f-programme">Degree programme</label>
+      <label for="f-programme">{{ t('f_programme') }}</label>
       <select id="f-programme" name="programme">
-        <option value="">Any</option>
+        <option value="">{{ t('any') }}</option>
         {% for p in options.programmes %}
         <option value="{{ p }}" {% if filters.programme == p %}selected{% endif %}>{{ p }}</option>
         {% endfor %}
       </select>
     </div>
     <div>
-      <label for="f-language">Language of instruction</label>
+      <label for="f-language">{{ t('f_language') }}</label>
       <select id="f-language" name="language">
-        <option value="">Any</option>
+        <option value="">{{ t('any') }}</option>
         {% for l in options.languages %}
         <option value="{{ l }}" {% if filters.language == l %}selected{% endif %}>{{ l }}</option>
         {% endfor %}
       </select>
     </div>
     <div>
-      <label for="f-term">Term</label>
+      <label for="f-term">{{ t('f_term') }}</label>
       <select id="f-term" name="term">
-        <option value="">Any</option>
-        {% for t in options.terms %}
-        <option value="{{ t }}" {% if filters.term == t %}selected{% endif %}>{{ t }}</option>
+        <option value="">{{ t('any') }}</option>
+        {% for term in options.terms %}
+        <option value="{{ term }}" {% if filters.term == term %}selected{% endif %}>{{ term }}</option>
         {% endfor %}
       </select>
     </div>
     <div>
-      <label for="f-min">Min credits</label>
+      <label for="f-min">{{ t('f_min') }}</label>
       <select id="f-min" name="min_credits">
-        <option value="">Any</option>
+        <option value="">{{ t('any') }}</option>
         {% for c in options.credits %}
         <option value="{{ c }}" {% if filters.min_credits == c %}selected{% endif %}>{{ c }}</option>
         {% endfor %}
       </select>
     </div>
     <div>
-      <label for="f-max">Max credits</label>
+      <label for="f-max">{{ t('f_max') }}</label>
       <select id="f-max" name="max_credits">
-        <option value="">Any</option>
+        <option value="">{{ t('any') }}</option>
         {% for c in options.credits %}
         <option value="{{ c }}" {% if filters.max_credits == c %}selected{% endif %}>{{ c }}</option>
         {% endfor %}

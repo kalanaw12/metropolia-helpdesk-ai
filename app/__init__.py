@@ -7,8 +7,9 @@ from dotenv import load_dotenv
 from flask import Flask
 
 from .config import Config
-from .extensions import csrf, db, migrate
+from .extensions import csrf, db, limiter, migrate
 from .logging_setup import setup_logging
+from .security import init_security
 
 
 def create_app(config_object=None):
@@ -16,22 +17,31 @@ def create_app(config_object=None):
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_object or Config)
     os.makedirs(app.instance_path, exist_ok=True)
+    if os.environ.get("APP_ENV") == "production" and app.config["SECRET_KEY"] == "dev-only-change-me":
+        raise RuntimeError("Set SECRET_KEY: the development default must not be used in production.")
 
     setup_logging(app)
     db.init_app(app)
     migrate.init_app(app, db, directory=os.path.join(os.path.dirname(__file__), "..", "migrations"))
     csrf.init_app(app)
+    limiter.init_app(app)
+    init_security(app)
 
     from . import models  # noqa: F401 - register tables for Alembic
     from .admin import data_routes  # noqa: F401 - adds data management to the admin blueprint
     from .admin.auth import init_admin_auth
     from .admin.routes import bp as admin_bp
+    from .api import api
+    from .api.routes import blp as api_bp
     from .public import feedback_routes, planner_routes  # noqa: F401 - add routes to the blueprint
     from .public.routes import bp as public_bp
 
     init_admin_auth(app)
     app.register_blueprint(public_bp)
     app.register_blueprint(admin_bp)
+    api.init_app(app)
+    api.register_blueprint(api_bp)
+    csrf.exempt(api_bp)  # JSON API: no cookie login, so no CSRF risk
 
     _register_template_helpers(app)
     _register_cli(app)
@@ -41,17 +51,22 @@ def create_app(config_object=None):
 def preload_index(app):
     """Load the model and build the index at startup so the first answer is fast."""
     from .services.engine import get_engine
+    from .services.retention import purge_if_due
 
     with app.app_context():
         try:
             get_engine()
+            purge_if_due()
         except Exception:  # e.g. the database is not migrated yet
             app.logger.warning("search index not preloaded", exc_info=True)
 
 
 def _register_template_helpers(app):
-    from .config import METROPOLIA_CONTACT_URL, STUDY_GUIDE_URL
+    from .config import STUDY_GUIDE_URL
+    from .i18n import contact_url, get_lang, t
     from .services.data_loader import data_status
+
+    app.jinja_env.globals["t"] = t
 
     @app.template_filter("credits")
     def credits_filter(value):
@@ -67,9 +82,12 @@ def _register_template_helpers(app):
 
         return {
             "data_status": status,
-            "contact_url": METROPOLIA_CONTACT_URL,
+            "contact_url": contact_url(),
             "study_guide_url": STUDY_GUIDE_URL,
             "is_admin": is_admin(),
+            "lang": get_lang(),
+            "retention_days": app.config["RETENTION_DAYS"],
+            "plan_retention_days": app.config["PLAN_RETENTION_DAYS"],
         }
 
 
@@ -81,6 +99,13 @@ def _register_cli(app):
         from werkzeug.security import generate_password_hash
 
         click.echo(generate_password_hash(password))
+
+    @app.cli.command("purge-old-data")
+    def purge_command():
+        """Delete question logs, feedback and plans older than the retention settings."""
+        from .services.retention import purge
+
+        click.echo(f"Deleted: {purge()}")
 
     @app.cli.command("load-sample")
     def load_sample_command():

@@ -2,52 +2,53 @@
 {% block title %}{{ course.name }}{% endblock %}
 {% block content %}
 <article class="course">
-  <p class="crumbs"><a href="{{ url_for('public.index') }}">Ask</a> / Course</p>
-  <h1>{{ course.name }} <span class="code">{{ course.code }}</span></h1>
+  <p class="crumbs"><a href="{{ url_for('public.index') }}">{{ t('nav_ask') }}</a> / {{ t('crumb_course') }}</p>
+  <h1 lang="en">{{ course.name }} <span class="code">{{ course.code }}</span></h1>
   {% if course.source == 'sample' %}
-  <p class="tag">Sample data: an invented example course, not a real Metropolia course.</p>
+  <p class="tag">{{ t('sample_course') }}</p>
   {% endif %}
 
   <dl class="facts">
-    <dt>Credits</dt><dd>{{ course.credits|credits }} ECTS</dd>
-    <dt>Degree programme</dt><dd>{{ course.programme }}</dd>
-    <dt>Language of instruction</dt><dd>{{ course.language }}</dd>
-    <dt>Term</dt><dd>{{ course.term }}</dd>
-    <dt>Last checked</dt><dd>{{ course.last_checked.strftime('%Y-%m-%d') }}</dd>
+    <dt>{{ t('col_credits') }}</dt><dd>{{ course.credits|credits }} ECTS</dd>
+    <dt>{{ t('f_programme') }}</dt><dd lang="en">{{ course.programme }}</dd>
+    <dt>{{ t('f_language') }}</dt><dd lang="en">{{ course.language }}</dd>
+    <dt>{{ t('f_term') }}</dt><dd lang="en">{{ course.term }}</dd>
+    <dt>{{ t('last_checked') }}</dt><dd>{{ course.last_checked.strftime('%Y-%m-%d') }}</dd>
   </dl>
 
-  <h2>Objectives</h2>
-  <p>{{ course.objectives or 'Not stated.' }}</p>
-  <h2>Content</h2>
-  <p>{{ course.content or 'Not stated.' }}</p>
-  <h2>Prerequisites</h2>
-  <p>{{ course.prerequisites_text or 'Not stated.' }}</p>
+  <div lang="en">
+  <h2>{{ t('objectives') }}</h2>
+  <p>{{ course.objectives or t('not_stated') }}</p>
+  <h2>{{ t('content') }}</h2>
+  <p>{{ course.content or t('not_stated') }}</p>
+  <h2>{{ t('prerequisites') }}</h2>
+  <p>{{ course.prerequisites_text or t('not_stated') }}</p>
   {% if prereqs %}
   <ul>
     {% for code, p in prereqs %}
     <li>{% if p %}<a href="{{ url_for('public.course', code=code) }}">{{ p.name }} ({{ code }})</a>
-        {% else %}{{ code }} <span class="tag">not in the data, could not verify</span>{% endif %}</li>
+        {% else %}{{ code }} <span class="tag">{{ t('not_in_data_verify') }}</span>{% endif %}</li>
     {% endfor %}
   </ul>
   {% endif %}
-  <h2>Assessment</h2>
-  <p>{{ course.assessment or 'Not stated.' }}</p>
+  <h2>{{ t('assessment') }}</h2>
+  <p>{{ course.assessment or t('not_stated') }}</p>
+  </div>
 
-  <h2>Courses that build on this</h2>
+  <h2>{{ t('builds_on') }}</h2>
   {% if building_on %}
   <ul>
     {% for b in building_on %}
-    <li><a href="{{ url_for('public.course', code=b.code) }}">{{ b.name }} ({{ b.code }})</a></li>
+    <li><a href="{{ url_for('public.course', code=b.code) }}" lang="en">{{ b.name }} ({{ b.code }})</a></li>
     {% endfor %}
   </ul>
   {% else %}
-  <p>No course in the data lists this one as a prerequisite.</p>
+  <p>{{ t('builds_on_none') }}</p>
   {% endif %}
 
-  <p><a class="button secondary" href="{{ url_for('public.compare', code=course.code) }}">Compare with another course</a></p>
-
+  <p><a class="button secondary" href="{{ url_for('public.compare', code=course.code) }}">{{ t('compare_with') }}</a></p>
   {% if course.url %}
-  <p><a href="{{ course.url }}">Original page in the study guide</a></p>
+  <p><a href="{{ course.url }}">{{ t('original_page') }}</a></p>
   {% endif %}
 </article>
 {% endblock %}

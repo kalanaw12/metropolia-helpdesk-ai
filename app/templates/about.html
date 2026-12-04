@@ -1,7 +1,35 @@
 {% extends "base.html" %}
-{% block title %}How it works{% endblock %}
+{% block title %}{{ t('nav_about') }}{% endblock %}
 {% block content %}
 <article class="prose">
+{% if lang == 'fi' %}
+  <h1>Miten tämä toimii</h1>
+  <p>Avustaja hakee kurssikuvauksista kahdella tavalla yhtä aikaa. Avainsanahaku (BM25) löytää kurssit,
+    joissa käytetään samoja sanoja kuin kysymyksessäsi. Monikielinen lausemalli löytää kurssit, jotka
+    tarkoittavat samaa asiaa, joten suomenkielinen kysymys löytää myös englanninkielisen kuvauksen.
+    Tulokset yhdistetään.</p>
+  <p>Vastaus kopioidaan kurssin omasta tekstistä, sitä ei keksitä, ja jokaisella rivillä on linkki
+    kurssiin. Varmuusmerkintä kertoo, kuinka varma avustaja on. Jos varmuus jää liian matalaksi,
+    avustaja sanoo "En ole varma" ja ohjaa opiskelijapalveluihin arvaamisen sijaan.</p>
+  <h2 id="data">Datasta</h2>
+  {% if data_status.sample_count %}
+  <p><strong>Tämä demo käyttää esimerkkidataa.</strong> Julkisen opinto-oppaan
+    (<a href="{{ study_guide_url }}">opinto-opas.metropolia.fi</a>) robots.txt sallii haun, mutta
+    jokainen sivu on JavaScript-selaintarkistuksen takana. Tarkistuksen kiertäminen ei olisi kohteliasta,
+    joten hakuohjelma pysähtyy ja sovellus käyttää {{ data_status.sample_count }} keksittyä esimerkkikurssia.
+    Niiden koodit alkavat <code>SX-</code>. Ne näyttävät, miten avustaja toimii, mutta eivät kerro mitään
+    Metropolian oikeista kursseista.</p>
+  {% else %}
+  <p>Kurssikuvaukset tulevat julkisesta opinto-oppaasta. Jokaisella kurssisivulla näkyy, milloin se on
+    tarkistettu viimeksi.</p>
+  {% endif %}
+  <h2>Mitä avustaja ei tee</h2>
+  <ul>
+    <li>Ei vastaa muun kuin käytössään olevien kurssikuvausten perusteella.</li>
+    <li>Ei arvaa, kun se ei ole varma.</li>
+    <li>Ei tee päätöksiä opinnoistasi. Tarkista suunnitelmat tutoropettajaltasi tai opiskelijapalveluista.</li>
+  </ul>
+{% else %}
   <h1>How it works</h1>
   <p>The assistant searches course descriptions in two ways at once. Keyword search (BM25) finds
     courses that use your words. A multilingual sentence model finds courses that mean the same thing,
@@ -9,7 +37,6 @@
   <p>The answer is copied from the matching course text, never made up, and every line links to the
     course it came from. A confidence score shows how sure the assistant is. If the score is too low,
     it says "I'm not sure" and points you to student services instead of guessing.</p>
-
   <h2 id="data">About the data</h2>
   {% if data_status.sample_count %}
   <p><strong>This demo uses sample data.</strong> The public study guide at
@@ -23,12 +50,12 @@
   {% else %}
   <p>Course descriptions come from the public study guide. Each course page shows when it was last checked.</p>
   {% endif %}
-
   <h2>What it will not do</h2>
   <ul>
     <li>Answer from anything other than the course descriptions it has.</li>
     <li>Guess when it is unsure.</li>
     <li>Make decisions about your studies. Check plans with your tutor teacher or student services.</li>
   </ul>
+{% endif %}
 </article>
 {% endblock %}

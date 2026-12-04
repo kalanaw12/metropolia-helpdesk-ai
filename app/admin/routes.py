@@ -3,9 +3,9 @@ import io
 
 from flask import Blueprint, Response, flash, redirect, render_template, request, url_for
 
-from ..extensions import db
+from ..extensions import db, limiter
 from ..models import QuestionLog, StaffRequest, utcnow
-from ..services import stats
+from ..services import retention, stats
 from .auth import admin_enabled, admin_required, check_password, log_in, log_out, safe_next
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -19,6 +19,7 @@ def no_cache(response):
 
 
 @bp.route("/login", methods=["GET", "POST"])
+@limiter.limit("10 per minute", methods=["POST"])
 def login():
     error = None
     if request.method == "POST":
@@ -41,6 +42,7 @@ def logout():
 def dashboard():
     days = request.args.get("days", "30")
     days = int(days) if days in ("7", "30", "365") else None
+    retention.purge_if_due()
     return render_template("admin/dashboard.html", s=stats.dashboard(days))
 
 

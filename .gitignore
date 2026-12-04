@@ -13,3 +13,4 @@ data/cache/
 .agents/
 .claude/
 skills-lock.json
+a11y-report.json

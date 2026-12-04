@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title }}</title>
+  <link href="{{ swagger_ui_url }}swagger-ui.css" rel="stylesheet">
+</head>
+<body>
+  <div id="swagger-ui-container" data-spec-url="{{ spec_url }}"></div>
+  <script src="{{ swagger_ui_url }}swagger-ui-bundle.js"></script>
+  <script src="{{ url_for('static', filename='swagger-init.js') }}"></script>
+</body>
+</html>

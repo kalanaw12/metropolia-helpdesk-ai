@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_privacy') }}{% endblock %}
+{% block content %}
+<article class="prose">
+{% if lang == 'fi' %}
+  <h1>Tietosuoja</h1>
+  <p>Avustajan käyttö ei vaadi tiliä, eikä se kerää henkilötietoja.</p>
+  <h2>Mitä tallennetaan</h2>
+  <ul>
+    <li><strong>Kysymykset</strong> tallennetaan nimettöminä, jotta henkilökunta näkee, mitä kurssitiedoista
+      puuttuu. Mukaan tallennetaan kieli, kysymystyyppi, varmuus ja vastauksena käytetty kurssi.
+      Sähköpostiosoitteet, puhelinnumerot, henkilötunnukset, pitkät numerot (kuten opiskelijanumerot)
+      ja linkit poistetaan tekstistä ennen tallennusta.</li>
+    <li><strong>Palaute</strong> (peukku ja vapaaehtoinen kommentti) tallennetaan samalla tavalla nimettömänä.</li>
+    <li><strong>Tallennetut suunnitelmat</strong> sisältävät vain kurssikoodit, lukukauden ja kiinnostuksen
+      kohteet. Suunnitelman näkee vain satunnaisella linkillä.</li>
+  </ul>
+  <h2>Mitä ei tallenneta</h2>
+  <p>IP-osoitetta, selaintietoja, tiliä tai istuntotunnusta ei tallenneta lokeihin. Pyyntöjen määrän
+    rajoitus käyttää IP-osoitetta hetkellisesti muistissa, mutta sitä ei kirjoiteta tietokantaan.</p>
+  <h2>Evästeet</h2>
+  <p>Allekirjoitettu istuntoeväste pitää muistissa viisi viimeistä kysymystäsi (jatkokysymyksiä varten)
+    ja lomakkeiden suojatunnisteen. <code>lang</code>-eväste muistaa kielivalintasi. Seuranta- tai
+    mainosevästeitä ei käytetä.</p>
+  <h2>Säilytysaika</h2>
+  <p>Kysymykset ja palaute poistetaan {{ retention_days }} päivän jälkeen, tallennetut suunnitelmat
+    {{ plan_retention_days }} päivän jälkeen.</p>
+  <p><strong>Älä kirjoita kysymyksiin henkilötietoja.</strong> Henkilökohtaisissa asioissa ota yhteyttä
+    <a href="{{ contact_url }}">opiskelijapalveluihin</a>.</p>
+{% else %}
+  <h1>Privacy</h1>
+  <p>You do not need an account to use the assistant, and it does not collect personal data.</p>
+  <h2>What is stored</h2>
+  <ul>
+    <li><strong>Questions</strong> are stored anonymously so staff can see what the course information is
+      missing, together with the language, question type, confidence and the course used in the answer.
+      Email addresses, phone numbers, Finnish personal identity codes, long numbers (such as student
+      numbers) and links are removed from the text before it is saved.</li>
+    <li><strong>Feedback</strong> (thumbs up or down and an optional comment) is stored the same way.</li>
+    <li><strong>Saved plans</strong> hold only course codes, the term and your interests. A plan can only be
+      found through its random link.</li>
+  </ul>
+  <h2>What is not stored</h2>
+  <p>No IP address, browser details, account or session ID is written to the logs. Rate limiting uses
+    the IP address briefly in memory, but it is never written to the database.</p>
+  <h2>Cookies</h2>
+  <p>A signed session cookie remembers your last five questions (for follow-up questions) and a
+    form security token. A <code>lang</code> cookie remembers your language. There are no tracking or
+    advertising cookies.</p>
+  <h2>How long data is kept</h2>
+  <p>Questions and feedback are deleted after {{ retention_days }} days, saved plans after
+    {{ plan_retention_days }} days.</p>
+  <p><strong>Please do not put personal details in your questions.</strong> For personal matters, contact
+    <a href="{{ contact_url }}">student services</a>.</p>
+{% endif %}
+</article>
+{% endblock %}

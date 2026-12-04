@@ -7,7 +7,7 @@ carries the course it came from. Nothing is generated here.
 from dataclasses import asdict, dataclass, field
 
 from ..config import HIGH_CONFIDENCE, MAX_ANSWER_COURSES, REFUSAL_THRESHOLD
-from .text import detect_intent, detect_language, find_codes
+from .text import detect_intent, detect_language, find_codes, not_in_data_topic
 
 # Courses whose score is within this distance of the best one are listed too.
 TOPIC_SPREAD = 0.15
@@ -45,12 +45,19 @@ class Answer:
         return asdict(self)
 
 
-def badge_for(confidence):
-    if confidence >= HIGH_CONFIDENCE:
+def badge_for(confidence, threshold=REFUSAL_THRESHOLD):
+    if confidence >= max(HIGH_CONFIDENCE, threshold):
         return "high"
-    if confidence >= REFUSAL_THRESHOLD:
+    if confidence >= threshold:
         return "medium"
     return "low"
+
+
+def retrieve_codes(engine, question, k=3, filters=None):
+    """Top-k course codes for a question, as the answer step sees them."""
+    known = [c for c in find_codes(question) if engine.course_index(c) is not None]
+    codes = known[:1] + [h.course["code"] for h in engine.search(question, k=k + 1, filters=filters)]
+    return list(dict.fromkeys(codes))[:k]
 
 
 def compute_confidence(engine, question, hits, lang):
@@ -86,7 +93,8 @@ def _scale(value, low, high):
     return min(max((value - low) / (high - low), 0.0), 1.0)
 
 
-def answer_question(engine, question, filters=None):
+def answer_question(engine, question, filters=None, threshold=None):
+    threshold = REFUSAL_THRESHOLD if threshold is None else threshold
     question = " ".join((question or "").split())
     lang = detect_language(question)
     intent = detect_intent(question)
@@ -97,6 +105,10 @@ def answer_question(engine, question, filters=None):
 
     if not question:
         return refuse("empty")
+
+    missing = not_in_data_topic(question)
+    if missing:
+        return refuse("not_in_data", signals={"topic": missing})
 
     # A course code in the question is the strongest signal there is.
     codes = find_codes(question)
@@ -116,11 +128,11 @@ def answer_question(engine, question, filters=None):
     if not hits:
         return refuse("no_results")
     confidence, signals = compute_confidence(engine, question, hits, lang)
-    if confidence < REFUSAL_THRESHOLD:
+    if confidence < threshold:
         return refuse("low_confidence", confidence, signals)
 
-    answer = Answer(question, lang, intent, "answered", confidence, badge_for(confidence),
-                    signals=signals)
+    answer = Answer(question, lang, intent, "answered", confidence,
+                    badge_for(confidence, threshold), signals=signals)
     if intent == "topic":
         best = hits[0].score
         for rank, hit in enumerate(hits[:MAX_ANSWER_COURSES]):

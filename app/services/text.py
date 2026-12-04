@@ -122,6 +122,33 @@ INTENT_KEYWORDS = {
 }
 
 
+# Things people ask about that course descriptions do not contain. If the
+# question is about one of these, a matching course is still not an answer.
+NOT_IN_DATA = {
+    "teachers": ["who teaches", "teacher", "lecturer", "instructor", "professor",
+                 "kuka opettaa", "opettaja", "luennoit"],
+    "exam dates": ["exam date", "when is the exam", "exam day", "tenttipäiv", "milloin on tentti",
+                   "tentin päivä"],
+    "fees": ["tuition", " fee", "fees", "price", "how much does", "cost of", "lukukausimaksu",
+             "maksaa", "hinta", "paljonko maksa"],
+    "rooms and timetables": ["which room", "classroom", "timetable", "what time", "luokkahuone",
+                             "lukujärjestys", "mihin aikaan"],
+    # Not plain "application": "mobile application development" is a real topic.
+    "applications": ["apply for", "how do i apply", "application deadline", "admission",
+                     "entrance exam", "hakea", "haku ", "pääsykoe", "hakemus"],
+    "housing": ["apartment", "housing", "accommodation", "asunto", "asuminen"],
+}
+
+
+def not_in_data_topic(text):
+    """The kind of information the question asks for, if the data cannot have it."""
+    lowered = f" {(text or '').lower()} "
+    for topic, keys in NOT_IN_DATA.items():
+        if any(k in lowered for k in keys):
+            return topic
+    return None
+
+
 def tokenize(text, keep_stopwords=False):
     tokens = [t.lower() for t in WORD_RE.findall(text or "")]
     if keep_stopwords:

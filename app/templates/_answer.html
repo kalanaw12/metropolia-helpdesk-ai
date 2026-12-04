@@ -5,6 +5,9 @@
     {% if answer.reason == 'unknown_code' %}
       <p>I could not find a course with the code
         <strong>{{ answer.signals.codes|join(', ') }}</strong> in the data I have.</p>
+    {% elif answer.reason == 'not_in_data' %}
+      <p>Course descriptions do not include information about
+        <strong>{{ answer.signals.topic }}</strong>, so I can't answer this reliably.</p>
     {% elif answer.reason == 'no_results' %}
       <p>No courses match these filters.</p>
     {% else %}

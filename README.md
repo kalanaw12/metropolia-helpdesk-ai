@@ -106,7 +106,65 @@ python -m pytest --cov
 python -m ruff check .
 ```
 
-Step 1: 58 tests, 94 % line coverage.
+65 tests, 94 % line coverage.
+
+## Evaluation
+
+[eval/questions.json](eval/questions.json) holds 54 hand-written questions:
+
+| kind | count | right behaviour |
+|---|---|---|
+| answerable, English | 24 | answer, citing the expected course |
+| answerable, Finnish | 12 | answer, citing the expected course |
+| off-topic (weather, football, the capital of Finland, ...) | 8 | refuse |
+| trick (made-up courses and codes, teachers, exam dates, prompt injection) | 10 | refuse |
+
+`python eval.py` runs them all. Results with the current settings:
+
+| metric | result |
+|---|---|
+| top-3 hit rate (expected course in the first three results) | 100 % (English 100 %, Finnish 100 %) |
+| answer accuracy (answered and cited the expected course) | 97.2 % (35 / 36) |
+| correct refusals | 94.4 % (17 / 18) |
+| wrongly refused answerable questions | 0 % |
+| average time per question | about 15 ms |
+
+The two mistakes, left in on purpose rather than patched:
+
+- "Can I study how to start my own company?" cites *Introduction to Business* instead of
+  *Entrepreneurship and Start-ups*.
+- "Mikä on Suomen pääkaupunki?" (what is the capital of Finland) is answered with *Finnish for
+  Beginners*, because "Finland" and "Finnish" are close in meaning. It should have been refused.
+
+**Be careful with these numbers.** I wrote both the sample courses and the questions, so the set is
+easier than real student questions would be. It works well for catching regressions; it is not proof
+of real-world accuracy.
+
+### Confidence and the refusal threshold
+
+`REFUSAL_THRESHOLD = 0.40` in [app/config.py](app/config.py). I chose it with
+`python eval.py --tune`:
+
+1. The questions are split by id: odd ids for tuning, even ids held out.
+2. For each threshold from 0.20 to 0.70, the *balanced score* is the mean of answer accuracy and
+   correct refusals, so a wrong answer and a wrong refusal count the same.
+3. On the tuning half, the best score (1.000) holds for every threshold from 0.32 to 0.48. The
+   picker takes the middle of that range, **0.40**, so small changes in scores don't flip
+   decisions.
+4. On the held-out half, 0.40 scores 0.916. Thresholds of 0.42 and up would score 0.972 there,
+   because the "capital of Finland" question has a confidence of 0.42. I did not move the threshold
+   to fit the held-out half; that would defeat the point of holding it out.
+
+The same run also sweeps the hybrid weight. A BM25 share of 0.3–0.4 gives the best top-3 hit
+rate, so `HYBRID_WEIGHT = 0.4`. Meaning-only search (0.0) drops to 94 %, and keyword-only (1.0)
+to 97 %.
+
+Some questions are refused before the score is even computed:
+
+- questions about things course descriptions never contain (teachers, exam dates, fees, rooms,
+  applications, housing), since a strong match to a course would otherwise produce a confident but
+  wrong answer;
+- questions naming a course code that is not in the data.
 
 ## Limitations
 

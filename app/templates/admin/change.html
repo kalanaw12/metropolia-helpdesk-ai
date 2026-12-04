@@ -1,0 +1,39 @@
+{% extends "admin/_base.html" %}
+{% block title %}Review change{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('admin.data') }}">Data</a> / Review change</p>
+<h1>{{ v.data.name }} <span class="code">{{ v.code }}</span></h1>
+<p><span class="tag change-{{ v.change }}">{{ v.change }}</span>
+  found {{ v.created_at.strftime('%Y-%m-%d %H:%M') }} from {{ v.source }}{% if v.run %} (run {{ v.run.id }}){% endif %}
+  · status <strong>{{ v.status }}</strong></p>
+
+{% if v.change == 'removed' %}
+<p>This course is missing from a full course list. Approving removes it from the data students see.</p>
+{% elif v.change == 'added' %}
+<p>A course that is not in the data yet.</p>
+{% endif %}
+
+{% if diffs %}
+<table class="diff-table">
+  <caption>{{ diffs|length }} field{{ '' if diffs|length == 1 else 's' }} {{ 'set' if v.change == 'added' else 'changed' }}.
+    Removed words are <del>struck through</del>, added words are <ins>underlined</ins>.</caption>
+  <thead><tr><th scope="col">Field</th><th scope="col">Change</th></tr></thead>
+  <tbody>
+    {% for d in diffs %}
+    <tr><th scope="row">{{ d.label }}</th><td class="diff">{{ d.html }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No field differences.</p>
+{% endif %}
+
+{% if v.status == 'pending' %}
+<form method="post" action="{{ url_for('admin.data_change_decide', version_id=v.id) }}" class="button-row">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" name="action" value="approve">Approve</button>
+  <button type="submit" name="action" value="reject" class="secondary">Reject</button>
+</form>
+{% endif %}
+<p><a href="{{ url_for('admin.data_history', code=v.code) }}">Full history of {{ v.code }}</a></p>
+{% endblock %}

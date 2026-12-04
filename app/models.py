@@ -59,6 +59,52 @@ class Course(db.Model):
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
+class ScrapeRun(db.Model):
+    """One data refresh: a live scrape, a re-read of the sample file or an import."""
+
+    __tablename__ = "scrape_run"
+
+    id = db.Column(db.Integer, primary_key=True)
+    started_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+    finished_at = db.Column(db.DateTime, nullable=True)
+    source = db.Column(db.String(16), nullable=False)  # live / sample / import
+    status = db.Column(db.String(16), nullable=False, default="running")  # running/done/blocked/failed
+    message = db.Column(db.Text, nullable=False, default="")
+    full_snapshot = db.Column(db.Boolean, nullable=False, default=False)
+    added = db.Column(db.Integer, nullable=False, default=0)
+    changed = db.Column(db.Integer, nullable=False, default=0)
+    removed = db.Column(db.Integer, nullable=False, default=0)
+    unchanged = db.Column(db.Integer, nullable=False, default=0)
+
+    versions = db.relationship("CourseVersion", backref="run", lazy="dynamic")
+
+
+class CourseVersion(db.Model):
+    """History of a course. Pending versions wait for staff approval."""
+
+    __tablename__ = "course_version"
+
+    id = db.Column(db.Integer, primary_key=True)
+    code = db.Column(db.String(32), nullable=False, index=True)
+    run_id = db.Column(db.Integer, db.ForeignKey("scrape_run.id"), nullable=True, index=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+    change = db.Column(db.String(10), nullable=False)  # added / updated / removed
+    status = db.Column(db.String(10), nullable=False, index=True)  # pending/approved/rejected
+    data_json = db.Column(db.Text, nullable=False)
+    previous_json = db.Column(db.Text, nullable=True)
+    content_hash = db.Column(db.String(64), nullable=False)
+    source = db.Column(db.String(16), nullable=False)
+    reviewed_at = db.Column(db.DateTime, nullable=True)
+
+    @property
+    def data(self):
+        return json.loads(self.data_json)
+
+    @property
+    def previous(self):
+        return json.loads(self.previous_json) if self.previous_json else None
+
+
 class SavedPlan(db.Model):
     """A study plan saved for sharing. Holds no personal data, only course codes.
 

@@ -34,7 +34,9 @@ def main(argv=None):
         if args.import_json:
             payload = json.loads(args.import_json.read_text(encoding="utf-8"))
             records = payload["courses"] if isinstance(payload, dict) else payload
-            counts = load_courses(records, source="scraped")
+            # A file that says {"sample": true} holds invented courses and keeps that label.
+            is_sample = isinstance(payload, dict) and payload.get("sample") is True
+            counts = load_courses(records, source="sample" if is_sample else "scraped")
             print(f"Imported {args.import_json}: {counts}")
             return 0
         if args.sample:

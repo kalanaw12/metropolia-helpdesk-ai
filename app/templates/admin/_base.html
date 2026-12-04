@@ -6,6 +6,7 @@
     <ul>
       <li><a href="{{ url_for('admin.dashboard') }}" {% if ep == 'admin.dashboard' %}aria-current="page"{% endif %}>Dashboard</a></li>
       <li><a href="{{ url_for('admin.queue') }}" {% if ep == 'admin.queue' %}aria-current="page"{% endif %}>Review queue</a></li>
+      <li><a href="{{ url_for('admin.data') }}" {% if ep and ep.startswith('admin.data') %}aria-current="page"{% endif %}>Data</a></li>
       {% block subnav_extra %}{% endblock %}
       <li><a href="{{ url_for('admin.export_csv') }}">Export CSV</a></li>
     </ul>

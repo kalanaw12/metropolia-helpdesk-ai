@@ -28,11 +28,12 @@
   </header>
   {% block subnav %}{% endblock %}
 
-  {% if data_status.source == 'sample' %}
+  {% if data_status.sample_count %}
   <div class="data-banner" role="note">
     <div class="wrap">
       <strong>Sample data.</strong> The real study guide blocks automated access, so this demo
-      runs on invented example courses (codes start with SX-). Do not use them to plan real studies.
+      runs on {% if data_status.source == 'mixed' %}partly {% endif %}invented example courses
+      (codes start with SX-). Do not use them to plan real studies.
       <a href="{{ url_for('public.about') }}#data">Why?</a>
     </div>
   </div>
@@ -59,6 +60,9 @@
           Data: {{ data_status.count }} public course descriptions from
           <a href="{{ study_guide_url }}">opinto-opas.metropolia.fi</a>,
           last loaded {{ data_status.loaded_at.strftime('%Y-%m-%d') if data_status.loaded_at else 'unknown' }}.
+        {% elif data_status.source == 'mixed' %}
+          Data: {{ data_status.count }} courses, of which {{ data_status.sample_count }} are labelled
+          sample data (invented, codes start with SX-).
         {% else %}
           No course data loaded yet.
         {% endif %}

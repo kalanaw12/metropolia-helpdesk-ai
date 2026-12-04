@@ -4,8 +4,9 @@ import secrets
 from flask import Response, abort, redirect, render_template, request, url_for
 
 from ..extensions import db
-from ..models import Course, Meta, SavedPlan
+from ..models import Course, SavedPlan
 from ..services import catalog
+from ..services.data_loader import data_status
 from ..services.engine import get_engine
 from ..services.plan_export import plan_pdf, plan_text
 from ..services.planner import MAX_COURSES, make_plan, plan_from_codes
@@ -86,7 +87,7 @@ def plan_view(token):
 @bp.get("/plan/<token>.txt")
 def plan_txt(token):
     _saved, plan = _load(token)
-    body = plan_text(plan, Meta.get("data_source") == "sample",
+    body = plan_text(plan, data_status()["sample_count"] > 0,
                      url_for("public.plan_view", token=token, _external=True))
     return Response(body, mimetype="text/plain; charset=utf-8", headers={
         "Content-Disposition": f'attachment; filename="study-plan-{token[:6]}.txt"'})
@@ -95,7 +96,7 @@ def plan_txt(token):
 @bp.get("/plan/<token>.pdf")
 def plan_pdf_view(token):
     _saved, plan = _load(token)
-    body = plan_pdf(plan, Meta.get("data_source") == "sample",
+    body = plan_pdf(plan, data_status()["sample_count"] > 0,
                     url_for("public.plan_view", token=token, _external=True))
     return Response(body, mimetype="application/pdf", headers={
         "Content-Disposition": f'attachment; filename="study-plan-{token[:6]}.pdf"'})

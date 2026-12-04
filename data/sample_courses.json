@@ -1,4 +1,5 @@
 {
+  "sample": true,
   "notice": "SAMPLE DATA. These are invented example courses written for a coding assignment because the real study guide (opinto-opas.metropolia.fi) blocks automated access with a browser check. They are NOT real Metropolia courses. Codes start with SX- so they cannot be mistaken for real ones.",
   "courses": [
     {

@@ -1,0 +1,27 @@
+{% extends "admin/_base.html" %}
+{% block title %}History {{ code }}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('admin.data') }}">Data</a> / History</p>
+<h1>History of {{ code }}</h1>
+{% if course %}
+<p>Live now: <a href="{{ url_for('public.course', code=code) }}">{{ course.name }}</a>,
+  last checked {{ course.last_checked.strftime('%Y-%m-%d %H:%M') }}.</p>
+{% else %}
+<p>This course is not in the live data.</p>
+{% endif %}
+<table>
+  <caption class="visually-hidden">Versions, newest first</caption>
+  <thead><tr><th scope="col">Date (UTC)</th><th scope="col">Change</th><th scope="col">Source</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Details</span></th></tr></thead>
+  <tbody>
+    {% for v in versions %}
+    <tr>
+      <td>{{ v.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td><span class="tag change-{{ v.change }}">{{ v.change }}</span></td>
+      <td>{{ v.source }}</td>
+      <td>{{ v.status }}{% if v.reviewed_at and v.status != 'pending' %} {{ v.reviewed_at.strftime('%Y-%m-%d') }}{% endif %}</td>
+      <td><a href="{{ url_for('admin.data_change', version_id=v.id) }}">Show<span class="visually-hidden"> version {{ v.id }}</span></a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

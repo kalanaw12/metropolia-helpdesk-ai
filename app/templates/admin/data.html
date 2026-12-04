@@ -1,0 +1,110 @@
+{% extends "admin/_base.html" %}
+{% block title %}Data{% endblock %}
+{% block content %}
+<h1>Course data</h1>
+<p class="hint">Refreshes never change what students see by themselves. New, changed and removed
+  courses wait here until you approve them.</p>
+
+<section aria-labelledby="refresh-heading">
+  <h2 id="refresh-heading">Refresh</h2>
+  <div class="refresh-grid">
+    <form method="post" action="{{ url_for('admin.data_refresh') }}" class="refresh-card">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="source" value="live">
+      <h3 class="small-heading">Re-scrape the study guide</h3>
+      <p class="hint">Obeys robots.txt and waits at least 10 s between pages. At the moment the site
+        answers with a browser check, so this ends as "blocked".</p>
+      <button type="submit" {% if live_running %}disabled{% endif %}>
+        {% if live_running %}Running (run {{ live_running.id }})…{% else %}Run re-scrape{% endif %}</button>
+    </form>
+    <form method="post" action="{{ url_for('admin.data_refresh') }}" class="refresh-card">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="source" value="sample">
+      <h3 class="small-heading">Re-check the sample file</h3>
+      <p class="hint">Compares <code>data/sample_courses.json</code> with the live data.</p>
+      <button type="submit" class="secondary">Re-check</button>
+    </form>
+    <form method="post" action="{{ url_for('admin.data_refresh') }}" enctype="multipart/form-data" class="refresh-card">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="source" value="import">
+      <h3 class="small-heading">Import a JSON file</h3>
+      <label for="import-file">Course file (.json, max 2 MB)</label>
+      <input id="import-file" name="file" type="file" accept=".json,application/json" required>
+      <label class="inline"><input type="checkbox" name="full" value="1"> This is the full course list
+        (courses missing from it were removed)</label>
+      <button type="submit" class="secondary">Import and compare</button>
+    </form>
+  </div>
+</section>
+
+<section aria-labelledby="pending-heading">
+  <div class="dash-head">
+    <h2 id="pending-heading">Waiting for review ({{ pending|length }})</h2>
+    {% if pending|length > 1 %}
+    <form method="post" action="{{ url_for('admin.data_approve_all') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="secondary small">Approve all {{ pending|length }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if pending %}
+  <table>
+    <caption class="visually-hidden">Changes waiting for review</caption>
+    <thead><tr><th scope="col">Course</th><th scope="col">Change</th><th scope="col">Found (UTC)</th><th scope="col">From</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+    <tbody>
+      {% for v in pending %}
+      <tr>
+        <td>{{ v.data.name }} <span class="code">{{ v.code }}</span></td>
+        <td><span class="tag change-{{ v.change }}">{{ v.change }}</span></td>
+        <td>{{ v.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>{{ v.source }}</td>
+        <td><a href="{{ url_for('admin.data_change', version_id=v.id) }}">Review<span class="visually-hidden"> {{ v.code }}</span></a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p>Nothing to review.</p>{% endif %}
+</section>
+
+<section aria-labelledby="runs-heading">
+  <h2 id="runs-heading">Recent runs</h2>
+  {% if runs %}
+  <table>
+    <caption class="visually-hidden">Recent refresh runs</caption>
+    <thead><tr><th scope="col">Run</th><th scope="col">Started (UTC)</th><th scope="col">Source</th><th scope="col">Result</th><th scope="col">Details</th></tr></thead>
+    <tbody>
+      {% for r in runs %}
+      <tr>
+        <td>{{ r.id }}</td>
+        <td>{{ r.started_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>{{ r.source }}</td>
+        <td><span class="tag run-{{ r.status }}">{{ r.status }}</span></td>
+        <td>{{ r.message }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p>No refreshes run from here yet.</p>{% endif %}
+</section>
+
+<section aria-labelledby="checked-heading">
+  <h2 id="checked-heading">When each course was last checked</h2>
+  <p class="hint">Oldest first.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Courses by last checked date">
+  <table>
+    <caption class="visually-hidden">Courses and the date they were last checked</caption>
+    <thead><tr><th scope="col">Course</th><th scope="col">Data</th><th scope="col">Last checked (UTC)</th><th scope="col"><span class="visually-hidden">History</span></th></tr></thead>
+    <tbody>
+      {% for c in courses %}
+      <tr>
+        <td><a href="{{ url_for('public.course', code=c.code) }}">{{ c.name }}</a> <span class="code">{{ c.code }}</span></td>
+        <td>{{ c.source }}</td>
+        <td>{{ c.last_checked.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td><a href="{{ url_for('admin.data_history', code=c.code) }}">History<span class="visually-hidden"> of {{ c.code }}</span></a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

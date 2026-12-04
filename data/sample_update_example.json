@@ -1,0 +1,33 @@
+{
+  "sample": true,
+  "notice": "SAMPLE DATA for demonstrating the review flow. An invented 'next version' of three sample courses: two changed and one new. Not real Metropolia courses. Import it in Staff > Data > Import a JSON file (leave 'full course list' unticked).",
+  "courses": [
+    {
+      "code": "SX-DAT210", "name": "Machine Learning", "credits": 5,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Spring",
+      "objectives": "The student can train, evaluate and compare machine learning models with Python. The student understands overfitting, model validation and fairness in models.",
+      "content": "Supervised and unsupervised learning. Linear and logistic regression. Decision trees, random forests and gradient boosting. Clustering. Model evaluation and cross-validation. scikit-learn.",
+      "prerequisites_text": "Introduction to Artificial Intelligence (SX-DAT200) and Mathematics for Engineers 2 (SX-GEN221).",
+      "prerequisite_codes": ["SX-DAT200", "SX-GEN221"],
+      "assessment": "Exercises 50 % and machine learning project 50 %. Graded 0-5."
+    },
+    {
+      "code": "SX-ICT131", "name": "Cyber Security Basics", "credits": 5,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Autumn",
+      "objectives": "The student recognises common security threats and knows how to protect systems and data. The student understands encryption and secure software basics.",
+      "content": "Threats, vulnerabilities and risk. Cryptography basics. Authentication and access control. Secure web applications and the OWASP Top 10. Security policies and GDPR.",
+      "prerequisites_text": "Computer Networks (SX-ICT130) or Web Development Fundamentals (SX-ICT120).",
+      "prerequisite_codes": ["SX-ICT130", "SX-ICT120"],
+      "assessment": "Exercises 40 %, capture-the-flag lab 20 % and exam 40 %. Graded 0-5."
+    },
+    {
+      "code": "SX-DAT250", "name": "AI Ethics and Regulation", "credits": 3,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Spring",
+      "objectives": "The student can assess the risks of an AI system and explain what the EU AI Act requires from it.",
+      "content": "Bias and fairness. Transparency and explainability. Privacy and data protection. The EU AI Act and risk classes. Case studies.",
+      "prerequisites_text": "Introduction to Artificial Intelligence (SX-DAT200).",
+      "prerequisite_codes": ["SX-DAT200"],
+      "assessment": "Case analysis 60 % and discussion 40 %. Graded pass/fail."
+    }
+  ]
+}

@@ -57,6 +57,8 @@ class Config:
     )
 
     MAX_QUESTION_LENGTH = 500
+    # Largest accepted request body (course import files).
+    MAX_CONTENT_LENGTH = 2 * 1024 * 1024
     LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
     LOG_JSON = _bool("LOG_JSON", True)
 

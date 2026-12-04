@@ -229,6 +229,23 @@ label.inline { display: inline-flex; align-items: center; gap: .4rem; font-weigh
 .queue-q { font-size: 1.1rem; margin: 0 0 .25rem; }
 .button-row { display: flex; gap: .5rem; margin-top: .5rem; flex-wrap: wrap; }
 
+.refresh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.refresh-card { border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem 1rem 1rem;
+  display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
+.refresh-card h3 { margin: 0; }
+.refresh-card input[type="file"] { max-width: 100%; font: inherit; }
+button[disabled] { opacity: .6; cursor: not-allowed; }
+.change-added { background: var(--high-bg); color: var(--high-ink); border-color: transparent; }
+.change-updated { background: var(--medium-bg); color: var(--medium-ink); border-color: transparent; }
+.change-removed { background: var(--low-bg); color: var(--low-ink); border-color: transparent; }
+.run-done { background: var(--high-bg); color: var(--high-ink); }
+.run-blocked, .run-failed { background: var(--low-bg); color: var(--low-ink); }
+.run-running { background: var(--medium-bg); color: var(--medium-ink); }
+.diff-table caption { text-align: left; color: var(--muted); padding-bottom: .5rem; }
+.diff-table th[scope="row"] { width: 10rem; background: var(--panel); }
+.diff del { background: var(--low-bg); color: var(--low-ink); text-decoration: line-through; }
+.diff ins { background: var(--high-bg); color: var(--high-ink); text-decoration: underline; }
+
 .site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem;
   padding: 1rem 0 2rem; }
 

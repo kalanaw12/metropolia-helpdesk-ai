@@ -23,6 +23,7 @@ def create_app(config_object=None):
     csrf.init_app(app)
 
     from . import models  # noqa: F401 - register tables for Alembic
+    from .admin import data_routes  # noqa: F401 - adds data management to the admin blueprint
     from .admin.auth import init_admin_auth
     from .admin.routes import bp as admin_bp
     from .public import feedback_routes, planner_routes  # noqa: F401 - add routes to the blueprint

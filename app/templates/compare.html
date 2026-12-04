@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Compare courses{% endblock %}
+{% block content %}
+<h1>Compare courses</h1>
+
+{% if error %}<p class="field-error" role="alert">{{ error }}</p>{% endif %}
+{% for code in missing %}
+<p class="field-error">{{ code }} is not in the data.</p>
+{% endfor %}
+
+{% if courses|length >= 2 %}
+<div class="table-scroll" tabindex="0" role="region" aria-label="Course comparison">
+<table class="compare-table">
+  <caption class="visually-hidden">Side by side comparison</caption>
+  <thead>
+    <tr><th scope="col"><span class="visually-hidden">Field</span></th>
+      {% for c in courses %}<th scope="col"><a href="{{ url_for('public.course', code=c.code) }}">{{ c.name }}</a>
+        <span class="code">{{ c.code }}</span></th>{% endfor %}</tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Credits</th>{% for c in courses %}<td>{{ c.credits|credits }} ECTS</td>{% endfor %}</tr>
+    <tr><th scope="row">Programme</th>{% for c in courses %}<td>{{ c.programme }}</td>{% endfor %}</tr>
+    <tr><th scope="row">Language</th>{% for c in courses %}<td>{{ c.language }}</td>{% endfor %}</tr>
+    <tr><th scope="row">Term</th>{% for c in courses %}<td>{{ c.term }}</td>{% endfor %}</tr>
+    <tr><th scope="row">Objectives</th>{% for c in courses %}<td>{{ c.objectives or 'Not stated.' }}</td>{% endfor %}</tr>
+    <tr><th scope="row">Content</th>{% for c in courses %}<td>{{ c.content or 'Not stated.' }}</td>{% endfor %}</tr>
+    <tr><th scope="row">Prerequisites</th>{% for c in courses %}<td>{{ c.prerequisites_text or 'Not stated.' }}</td>{% endfor %}</tr>
+    <tr><th scope="row">Assessment</th>{% for c in courses %}<td>{{ c.assessment or 'Not stated.' }}</td>{% endfor %}</tr>
+  </tbody>
+</table>
+</div>
+<p>Total: {{ courses|sum(attribute='credits')|credits }} ECTS.</p>
+{% endif %}
+
+<form method="get" action="{{ url_for('public.compare') }}" class="compare-pick">
+  <h2 class="small-heading">Choose courses</h2>
+  <div class="filter-grid">
+    {% for i in range(3) %}
+    <div>
+      <label for="pick-{{ i }}">Course {{ i + 1 }}{% if i == 2 %} (optional){% endif %}</label>
+      <select id="pick-{{ i }}" name="code">
+        <option value="">-</option>
+        {% for c in all_courses %}
+        <option value="{{ c.code }}" {% if codes|length > i and codes[i] == c.code %}selected{% endif %}>{{ c.code }} {{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endfor %}
+  </div>
+  <button type="submit">Compare</button>
+</form>
+{% endblock %}

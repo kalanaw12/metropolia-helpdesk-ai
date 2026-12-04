@@ -6,8 +6,35 @@
   <p class="lead">Ask in English or Finnish. Answers come only from course descriptions, and every
     answer links to its source. If the assistant is not sure, it says so.</p>
 
+  {% if history %}
+  <section class="history" aria-labelledby="history-heading">
+    <div class="history-head">
+      <h2 id="history-heading" class="small-heading">This conversation</h2>
+      <form method="post" action="{{ url_for('public.clear_chat') }}">
+        <button type="submit" class="secondary small">Clear</button>
+      </form>
+    </div>
+    <ol class="turns">
+      {% for turn in history %}
+      <li>
+        <span class="turn-q">{{ turn.q }}</span>
+        <span class="turn-a">
+          {% if turn.status == 'refused' %}not sure
+          {% else %}{% for code in turn.codes %}<a href="{{ url_for('public.course', code=code) }}">{{ turn.names[loop.index0] }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+        </span>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="hint">Follow-up questions like "and its prerequisites?" refer to the last course mentioned.</p>
+  </section>
+  {% endif %}
+
+  {% if answer %}
+    {% include "_answer.html" %}
+  {% endif %}
+
   <form method="post" action="{{ url_for('public.ask') }}" class="ask-form">
-    <label for="question">Your question</label>
+    <label for="question">{% if history %}Ask a follow-up or a new question{% else %}Your question{% endif %}</label>
     <div class="ask-row">
       <input id="question" name="question" type="text" required maxlength="500"
              value="{{ question }}" autocomplete="off"
@@ -16,9 +43,13 @@
       <button type="submit">Ask</button>
     </div>
     {% if error %}<p id="question-error" class="field-error">{{ error }}</p>{% endif %}
+    <details class="filter-box" {% if filters %}open{% endif %}>
+      <summary>Filters{% if filters %} ({{ filters|length }} on){% endif %}</summary>
+      {% include "_filters.html" %}
+    </details>
   </form>
 
-  {% if not answer %}
+  {% if not answer and not history %}
   <div class="examples">
     <h2 class="small-heading">Try</h2>
     <ul>
@@ -30,8 +61,4 @@
   </div>
   {% endif %}
 </section>
-
-{% if answer %}
-  {% include "_answer.html" %}
-{% endif %}
 {% endblock %}

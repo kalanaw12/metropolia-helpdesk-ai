@@ -1,38 +1,62 @@
 import time
 
-from flask import Blueprint, abort, current_app, render_template, request
+from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 
 from ..models import Course
+from ..services import catalog, chat
 from ..services.answer import answer_question
 from ..services.engine import get_engine
 
 bp = Blueprint("public", __name__)
 
+MAX_COMPARE = 3
+
+
+def _ask_page(answer=None, question="", error=None, took_ms=None, filters=None, status=200):
+    options = catalog.filter_options()
+    return render_template(
+        "index.html", answer=answer, question=question, error=error, took_ms=took_ms,
+        filters=filters or {}, options=options, history=chat.history(),
+    ), status
+
 
 @bp.get("/")
 def index():
-    return render_template("index.html", answer=None, question="")
+    return _ask_page()
 
 
 @bp.post("/ask")
 def ask():
     question = (request.form.get("question") or "").strip()
+    filters = catalog.parse_filters(request.form)
     limit = current_app.config["MAX_QUESTION_LENGTH"]
-    error = None
-    answer = None
-    took_ms = None
     if not question:
-        error = "Please type a question."
-    elif len(question) > limit:
-        error = f"Please keep the question under {limit} characters."
-    else:
-        started = time.perf_counter()
-        answer = answer_question(get_engine(), question)
-        took_ms = round((time.perf_counter() - started) * 1000)
-    status = 400 if error else 200
-    return render_template(
-        "index.html", answer=answer, question=question, error=error, took_ms=took_ms
-    ), status
+        return _ask_page(question=question, error="Please type a question.", filters=filters,
+                         status=400)
+    if len(question) > limit:
+        return _ask_page(question=question[:limit], filters=filters, status=400,
+                         error=f"Please keep the question under {limit} characters.")
+
+    started = time.perf_counter()
+    answer = answer_question(get_engine(), question, filters=filters,
+                             context_code=chat.context_code())
+    took_ms = round((time.perf_counter() - started) * 1000)
+    chat.add_turn(answer)
+    return _ask_page(answer=answer, question="", took_ms=took_ms, filters=filters)
+
+
+@bp.post("/chat/clear")
+def clear_chat():
+    chat.clear()
+    return redirect(url_for("public.index"))
+
+
+@bp.get("/courses")
+def courses():
+    options = catalog.filter_options()
+    filters = catalog.parse_filters(request.args, options)
+    rows = catalog.apply_filters(Course.query, filters).order_by(Course.programme, Course.code).all()
+    return render_template("courses.html", courses=rows, filters=filters, options=options)
 
 
 @bp.get("/course/<code>")
@@ -40,10 +64,26 @@ def course(code):
     course = Course.query.filter_by(code=code.upper()).first()
     if course is None:
         abort(404)
-    prereqs = []
-    for pcode in course.prerequisite_codes:
-        prereqs.append((pcode, Course.query.filter_by(code=pcode).first()))
-    return render_template("course.html", course=course, prereqs=prereqs)
+    return render_template(
+        "course.html", course=course, prereqs=catalog.prerequisite_links(course),
+        building_on=catalog.building_on(course.code),
+    )
+
+
+@bp.get("/compare")
+def compare():
+    codes = list(dict.fromkeys(c.strip().upper() for c in request.args.getlist("code") if c.strip()))
+    error = None
+    if len(codes) < 2:
+        error = "Pick at least two courses to compare."
+    elif len(codes) > MAX_COMPARE:
+        error = f"You can compare up to {MAX_COMPARE} courses at a time."
+    picked = catalog.courses_by_codes(codes[:MAX_COMPARE])
+    missing = [c for c in codes[:MAX_COMPARE] if c not in {p.code for p in picked}]
+    status = 400 if error else 200
+    return render_template("compare.html", courses=picked, missing=missing, error=error,
+                           all_courses=Course.query.order_by(Course.code).all(),
+                           codes=codes), status
 
 
 @bp.get("/about")

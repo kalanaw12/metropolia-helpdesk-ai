@@ -7,7 +7,7 @@ carries the course it came from. Nothing is generated here.
 from dataclasses import asdict, dataclass, field
 
 from ..config import HIGH_CONFIDENCE, MAX_ANSWER_COURSES, REFUSAL_THRESHOLD
-from .text import detect_intent, detect_language, find_codes, not_in_data_topic
+from .text import detect_intent, detect_language, find_codes, is_followup, not_in_data_topic
 
 # Courses whose score is within this distance of the best one are listed too.
 TOPIC_SPREAD = 0.15
@@ -93,7 +93,13 @@ def _scale(value, low, high):
     return min(max((value - low) / (high - low), 0.0), 1.0)
 
 
-def answer_question(engine, question, filters=None, threshold=None):
+def answer_question(engine, question, filters=None, threshold=None, context_code=None):
+    """Answer a question.
+
+    context_code is the course the previous turn was about. It is used only
+    when the question is a follow-up ("and its prerequisites?") with no topic
+    or course code of its own.
+    """
     threshold = REFUSAL_THRESHOLD if threshold is None else threshold
     question = " ".join((question or "").split())
     lang = detect_language(question)
@@ -115,12 +121,17 @@ def answer_question(engine, question, filters=None, threshold=None):
     known = [c for c in codes if engine.course_index(c) is not None]
     if codes and not known:
         return refuse("unknown_code", signals={"codes": codes})
+    signals = {}
+    if not codes and context_code and engine.course_index(context_code) is not None \
+            and is_followup(question):
+        known = [context_code]
+        signals["follow_up_of"] = context_code
     if known:
         course = engine.courses[engine.course_index(known[0])]
         hits = [h for h in engine.search(question, k=len(engine.courses))
                 if h.course["code"] == known[0]]
-        answer = Answer(question, lang, intent, "answered", 0.95, "high",
-                        signals={"exact_code": known[0]})
+        signals.setdefault("exact_code", known[0])
+        answer = Answer(question, lang, intent, "answered", 0.95, "high", signals=signals)
         _fill(answer, engine, course, hits[0] if hits else None, intent)
         return answer
 

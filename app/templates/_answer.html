@@ -38,6 +38,12 @@
     </li>
     {% endfor %}
   </ul>
+  {% if answer.items|length >= 2 %}
+  <p><a href="{{ url_for('public.compare') }}?{% for item in answer.items %}code={{ item.code }}{% if not loop.last %}&amp;{% endif %}{% endfor %}">Compare these courses side by side</a></p>
+  {% endif %}
+  {% if answer.signals.follow_up_of %}
+  <p class="note">Answered as a follow-up about {{ answer.signals.follow_up_of }}.</p>
+  {% endif %}
   {% if answer.prerequisites %}
   <h3 class="small-heading">Prerequisite courses</h3>
   <ul class="prereq-list">

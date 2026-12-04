@@ -33,6 +33,19 @@
   <h2>Assessment</h2>
   <p>{{ course.assessment or 'Not stated.' }}</p>
 
+  <h2>Courses that build on this</h2>
+  {% if building_on %}
+  <ul>
+    {% for b in building_on %}
+    <li><a href="{{ url_for('public.course', code=b.code) }}">{{ b.name }} ({{ b.code }})</a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No course in the data lists this one as a prerequisite.</p>
+  {% endif %}
+
+  <p><a class="button secondary" href="{{ url_for('public.compare', code=course.code) }}">Compare with another course</a></p>
+
   {% if course.url %}
   <p><a href="{{ course.url }}">Original page in the study guide</a></p>
   {% endif %}

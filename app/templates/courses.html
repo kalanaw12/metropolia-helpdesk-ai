@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<h1>Courses</h1>
+<form method="get" action="{{ url_for('public.courses') }}" class="course-filter">
+  {% include "_filters.html" %}
+  <button type="submit">Show courses</button>
+  {% if filters %}<a class="button secondary" href="{{ url_for('public.courses') }}">Reset</a>{% endif %}
+</form>
+
+<form method="get" action="{{ url_for('public.compare') }}">
+  <p class="result-count" role="status">{{ courses|length }} course{{ '' if courses|length == 1 else 's' }}
+    {% if filters %}match the filters{% endif %}.
+    Tick two or three to compare them.</p>
+  <table class="course-table">
+    <caption class="visually-hidden">Course list</caption>
+    <thead>
+      <tr><th scope="col"><span class="visually-hidden">Compare</span></th>
+        <th scope="col">Course</th><th scope="col">Credits</th><th scope="col">Programme</th>
+        <th scope="col">Language</th><th scope="col">Term</th></tr>
+    </thead>
+    <tbody>
+      {% for c in courses %}
+      <tr>
+        <td><input type="checkbox" name="code" value="{{ c.code }}" id="cmp-{{ c.code }}"
+                   aria-label="Compare {{ c.name }}"></td>
+        <td><a href="{{ url_for('public.course', code=c.code) }}">{{ c.name }}</a>
+          <span class="code">{{ c.code }}</span></td>
+        <td>{{ c.credits|credits }}</td>
+        <td>{{ c.programme }}</td>
+        <td>{{ c.language }}</td>
+        <td>{{ c.term }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if courses %}<button type="submit">Compare selected</button>{% endif %}
+</form>
+{% endblock %}

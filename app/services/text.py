@@ -140,6 +140,37 @@ NOT_IN_DATA = {
 }
 
 
+# Words that only say *what* is asked (credits, prerequisites...) or point back
+# to something said before. A question made only of these is a follow-up.
+FOLLOWUP_WORDS = set("""
+and what about how many much is are it its this that these those course one
+prerequisite prerequisites prereq prereqs requirement requirements needed need required
+credit credits ects point points worth
+assessed assessment assess grade grading graded exam evaluated evaluation pass
+language taught teaching instruction
+term semester when offered
+also then more tell
+entä mitä mikä mitkä se sen siihen siitä sitä tämä tämän tuo kurssin
+esitiedot esitietovaatimukset esitieto vaatimukset opintopisteet opintopistettä laajuus
+arviointi arvioidaan arvosana kieli opetuskieli kielellä milloin lukukausi
+""".split())
+# Not in the list on purpose: "english", "finnish", "autumn"... are real topics
+# ("Where can I learn Finnish?"). "Is it taught in English?" is still caught by
+# the pronoun rule below.
+PRONOUNS = set("it its this that these those one se sen siihen siitä sitä tämä tämän tuo".split())
+
+
+def is_followup(text):
+    """True if the question only makes sense with the previous turn as context."""
+    words = [w.lower() for w in WORD_RE.findall(text or "")]
+    if not words:
+        return False
+    content = [w for w in words if w not in FOLLOWUP_WORDS and w not in STOPWORDS]
+    if not content:
+        return True
+    return bool(PRONOUNS & set(words)) and len(content) <= 1 and len(words) <= 6
+
+
 def not_in_data_topic(text):
     """The kind of information the question asks for, if the data cannot have it."""
     lowered = f" {(text or '').lower()} "

@@ -22,6 +22,7 @@ def create_app(config_object=None):
     migrate.init_app(app, db, directory=os.path.join(os.path.dirname(__file__), "..", "migrations"))
 
     from . import models  # noqa: F401 - register tables for Alembic
+    from .public import planner_routes  # noqa: F401 - adds the planner routes to the blueprint
     from .public.routes import bp as public_bp
 
     app.register_blueprint(public_bp)

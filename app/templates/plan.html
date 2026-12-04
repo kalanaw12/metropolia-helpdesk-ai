@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Study plan{% endblock %}
+{% block content %}
+<h1>Study plan: {{ plan.term }}</h1>
+<p class="lead">Interests: {{ plan.interests or '-' }}{% if plan.completed %}<br>
+  Completed before: {{ plan.completed|join(', ') }}{% endif %}</p>
+
+<div class="share-box">
+  <label for="share-link">Link to this plan</label>
+  <div class="ask-row">
+    <input id="share-link" type="text" readonly value="{{ share_url }}">
+    <button type="button" class="secondary" data-copy="share-link">Copy link</button>
+  </div>
+  <p class="hint">Anyone with the link can see the plan. It contains no personal data.
+    <span data-copy-status role="status"></span></p>
+  <p>
+    <a class="button secondary" href="{{ url_for('public.plan_pdf_view', token=saved.token) }}">Download PDF</a>
+    <a class="button secondary" href="{{ url_for('public.plan_txt', token=saved.token) }}">Download text</a>
+  </p>
+</div>
+
+{% set selectable = false %}
+{% include "_plan_courses.html" %}
+
+<p class="hint">Suggested automatically from course descriptions on {{ saved.created_at.strftime('%Y-%m-%d') }}.
+  Course details shown are the current ones. Check the plan with your tutor teacher or
+  <a href="{{ contact_url }}">student services</a> before enrolling.</p>
+{% endblock %}

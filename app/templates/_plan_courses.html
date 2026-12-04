@@ -1,0 +1,46 @@
+{# Course rows of a plan. Set `selectable` to show keep/remove checkboxes. #}
+{% if plan.notes %}
+<div class="plan-notes" role="note">
+  <ul>{% for n in plan.notes %}<li>{{ n }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+<ol class="plan-list">
+  {% for c in plan.courses %}
+  <li class="plan-item{% if c.has_problems %} has-problems{% endif %}">
+    <div class="plan-item-head">
+      {% if selectable %}
+      <input type="checkbox" name="code" value="{{ c.code }}" id="keep-{{ c.code }}" checked>
+      <label for="keep-{{ c.code }}" class="plan-title">{{ c.name }} <span class="code">{{ c.code }}</span></label>
+      {% else %}
+      <span class="plan-title"><a href="{{ url_for('public.course', code=c.code) }}">{{ c.name }}</a>
+        <span class="code">{{ c.code }}</span></span>
+      {% endif %}
+      <span class="plan-credits">{{ c.credits|credits }} ECTS</span>
+    </div>
+    <p class="plan-reason">{{ c.reason }}
+      <a href="{{ url_for('public.course', code=c.code) }}" class="source">Source{% if selectable %}<span class="visually-hidden">: {{ c.name }}</span>{% endif %}</a></p>
+    <ul class="checks">
+      {% for ch in c.checks %}
+      <li class="check check-{{ ch.status }}">
+        <span class="check-label">
+          {% if ch.status == 'met' %}Done{% elif ch.status == 'missing' %}Missing{% else %}Can't verify{% endif %}:
+        </span>
+        {% if ch.code and ch.name %}
+          <a href="{{ url_for('public.course', code=ch.code) }}">{{ ch.name }} ({{ ch.code }})</a>
+          {% if ch.status == 'missing' %}<span class="hint">not marked as completed</span>{% endif %}
+        {% elif ch.code %}
+          {{ ch.code }} <span class="hint">not in the data</span>
+        {% else %}
+          "{{ ch.note }}"
+        {% endif %}
+      </li>
+      {% else %}
+      <li class="check check-met"><span class="check-label">Prerequisites:</span> none listed</li>
+      {% endfor %}
+    </ul>
+  </li>
+  {% endfor %}
+</ol>
+{% if plan.courses %}
+<p class="plan-total"><strong>Total: {{ plan.total_credits|credits }} ECTS</strong> in {{ plan.courses|length }} courses</p>
+{% endif %}

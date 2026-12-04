@@ -106,7 +106,7 @@ python -m pytest --cov
 python -m ruff check .
 ```
 
-87 tests, 94 % line coverage.
+99 tests, 95 % line coverage.
 
 ## Evaluation
 

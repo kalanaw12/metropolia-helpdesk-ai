@@ -17,6 +17,7 @@
           <li><a href="{{ url_for('public.index') }}" {% if ep == 'public.index' or ep == 'public.ask' %}aria-current="page"{% endif %}>Ask</a></li>
           <li><a href="{{ url_for('public.courses') }}" {% if ep == 'public.courses' %}aria-current="page"{% endif %}>Courses</a></li>
           <li><a href="{{ url_for('public.compare') }}" {% if ep == 'public.compare' %}aria-current="page"{% endif %}>Compare</a></li>
+          <li><a href="{{ url_for('public.planner') }}" {% if ep and ep.startswith('public.plan') %}aria-current="page"{% endif %}>Planner</a></li>
           <li><a href="{{ url_for('public.about') }}" {% if ep == 'public.about' %}aria-current="page"{% endif %}>How it works</a></li>
         </ul>
       </nav>
@@ -36,6 +37,7 @@
   <main id="main" class="wrap" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 
   <footer class="site-footer">
     <div class="wrap">

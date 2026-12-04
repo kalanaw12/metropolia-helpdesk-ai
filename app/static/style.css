@@ -161,6 +161,39 @@ thead th { border-bottom: 2px solid #8a8a96; }
 .compare-pick button { margin-top: 1rem; }
 .course-table + button { margin-top: 1rem; }
 
+textarea { width: 100%; resize: vertical; }
+label.inline { display: inline-flex; align-items: center; gap: .4rem; font-weight: 400;
+  margin: 0 1.25rem .35rem 0; min-height: 32px; }
+.term-pick { border: 0; padding: 0; margin: 1rem 0; }
+.term-pick legend { font-weight: 600; margin-bottom: .35rem; padding: 0; }
+.completed-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  max-height: 16rem; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: .5rem .75rem; margin-bottom: 1rem; }
+.planner-form button { margin-top: .5rem; }
+.plan { margin-top: 2rem; }
+.plan-notes { background: var(--medium-bg); color: var(--medium-ink); border-radius: var(--radius);
+  padding: .5rem 1rem; margin: 1rem 0; }
+.plan-notes ul { margin: .25rem 0; padding-left: 1.1rem; }
+.plan-list { list-style: none; padding: 0; margin: 1rem 0; }
+.plan-item { border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem 1rem; margin-bottom: .75rem; }
+.plan-item.has-problems { border-left: 4px solid #b7791f; }
+.plan-item-head { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.plan-item-head input { width: 1.25rem; height: 1.25rem; }
+.plan-title { font-weight: 600; margin: 0; flex: 1; }
+.plan-credits { font-weight: 600; white-space: nowrap; }
+.plan-reason { margin: .35rem 0; }
+.plan-reason .source { font-size: .9rem; margin-left: .25rem; }
+.checks { list-style: none; padding: 0; margin: .25rem 0 0; font-size: .92rem; }
+.check { padding: .1rem 0; }
+.check-label { font-weight: 600; }
+.check-met .check-label { color: var(--high-ink); }
+.check-missing .check-label { color: var(--low-ink); }
+.check-unverifiable .check-label { color: var(--medium-ink); }
+.plan-total { font-size: 1.05rem; }
+.share-box { background: var(--panel); border-radius: var(--radius); padding: 1rem 1.25rem; margin: 1rem 0 1.5rem; }
+.share-box input { flex: 1; min-width: 0; }
+.share-box .button { margin-right: .5rem; }
+
 .site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem;
   padding: 1rem 0 2rem; }
 

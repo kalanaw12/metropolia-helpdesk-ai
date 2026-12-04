@@ -51,12 +51,14 @@ class HybridSearch:
         # rank_bm25 divides by zero on an empty corpus.
         self.bm25 = BM25Okapi(self.doc_tokens) if self.courses else None
 
+        boilerplate = self._boilerplate(self.courses)
         self.units = []
         for i, c in enumerate(self.courses):
             self.units.append(Unit(i, "name", f"{c['name']} ({c['code']}), {c['programme']}"))
             for section in SECTIONS:
                 for sentence in split_sentences(c.get(section, "")):
-                    self.units.append(Unit(i, section, sentence))
+                    if sentence.lower() not in boilerplate:
+                        self.units.append(Unit(i, section, sentence))
         self.unit_tokens = [set(tokenize(u.sentence)) for u in self.units]
 
         self.index = None
@@ -67,6 +69,24 @@ class HybridSearch:
             vectors = self.embedder.encode_cached(texts)
             self.index = faiss.IndexFlatIP(vectors.shape[1])
             self.index.add(vectors)
+
+    @staticmethod
+    def _boilerplate(courses, share=0.15, minimum=5):
+        """Sentences repeated in many courses ("Graded 0-5.", "No prerequisites.").
+
+        They say nothing about a course, but prefixed with the course name
+        their embedding becomes mostly the name, which matches too much.
+        """
+        counts = {}
+        for c in courses:
+            seen = set()
+            for section in SECTIONS:
+                for sentence in split_sentences(c.get(section, "")):
+                    seen.add(sentence.lower())
+            for s in seen:
+                counts[s] = counts.get(s, 0) + 1
+        limit = max(minimum, share * len(courses))
+        return {s for s, n in counts.items() if n >= limit}
 
     @staticmethod
     def _doc_text(c):

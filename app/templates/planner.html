@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Study planner{% endblock %}
+{% block content %}
+<h1>Study planner</h1>
+<p class="lead">Tell me what you are interested in and pick a term. I'll suggest 4 to 6 courses,
+  add up the credits and check the prerequisites the data lets me check.</p>
+
+<form method="post" action="{{ url_for('public.planner_suggest') }}" class="planner-form">
+  <label for="interests">What are you interested in?</label>
+  <textarea id="interests" name="interests" rows="2" maxlength="300" required
+            {% if error %}aria-invalid="true" aria-describedby="planner-error"{% endif %}
+            placeholder="e.g. artificial intelligence and data analysis">{{ interests }}</textarea>
+
+  <fieldset class="term-pick">
+    <legend>Term</legend>
+    {% for t in options.terms %}
+    <label class="inline"><input type="radio" name="term" value="{{ t }}" {% if term == t %}checked{% endif %} required> {{ t }}</label>
+    {% endfor %}
+  </fieldset>
+
+  <details class="filter-box" {% if completed %}open{% endif %}>
+    <summary>Courses I have already completed{% if completed %} ({{ completed|length }}){% endif %}</summary>
+    <p class="hint">Used only to check prerequisites. Not stored unless you save the plan.</p>
+    <div class="completed-grid">
+      {% for c in all_courses %}
+      <label class="inline"><input type="checkbox" name="completed" value="{{ c.code }}"
+        {% if c.code in completed %}checked{% endif %}> {{ c.name }} <span class="code">{{ c.code }}</span></label>
+      {% endfor %}
+    </div>
+  </details>
+
+  {% if error %}<p id="planner-error" class="field-error" role="alert">{{ error }}</p>{% endif %}
+  <button type="submit">Suggest courses</button>
+</form>
+
+{% if plan %}
+<section class="plan" aria-labelledby="plan-heading">
+  <h2 id="plan-heading">Suggested for {{ plan.term }}</h2>
+  {% if plan.courses %}
+  <form method="post" action="{{ url_for('public.plan_save') }}">
+    <input type="hidden" name="interests" value="{{ plan.interests }}">
+    <input type="hidden" name="term" value="{{ plan.term }}">
+    {% for code in plan.completed %}<input type="hidden" name="completed" value="{{ code }}">{% endfor %}
+    {% set selectable = true %}
+    {% include "_plan_courses.html" %}
+    <p class="hint">Untick any course you don't want, then save to get a link you can share.</p>
+    <button type="submit">Save and share this plan</button>
+  </form>
+  {% else %}
+  {% include "_plan_courses.html" %}
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -59,6 +59,31 @@ class Course(db.Model):
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
+class SavedPlan(db.Model):
+    """A study plan saved for sharing. Holds no personal data, only course codes.
+
+    The token is the only way to find a plan, so it is long and random.
+    """
+
+    __tablename__ = "saved_plan"
+
+    id = db.Column(db.Integer, primary_key=True)
+    token = db.Column(db.String(32), unique=True, nullable=False, index=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow, index=True)
+    interests = db.Column(db.String(300), nullable=False, default="")
+    term = db.Column(db.String(32), nullable=False)
+    completed_json = db.Column(db.Text, nullable=False, default="[]")
+    codes_json = db.Column(db.Text, nullable=False, default="[]")
+
+    @property
+    def completed(self):
+        return json.loads(self.completed_json)
+
+    @property
+    def codes(self):
+        return json.loads(self.codes_json)
+
+
 class Meta(db.Model):
     """Small key/value table, e.g. where the current data came from."""
 

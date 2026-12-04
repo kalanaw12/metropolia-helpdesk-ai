@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ course.name }}{% endblock %}
+{% block content %}
+<article class="course">
+  <p class="crumbs"><a href="{{ url_for('public.index') }}">Ask</a> / Course</p>
+  <h1>{{ course.name }} <span class="code">{{ course.code }}</span></h1>
+  {% if course.source == 'sample' %}
+  <p class="tag">Sample data: an invented example course, not a real Metropolia course.</p>
+  {% endif %}
+
+  <dl class="facts">
+    <dt>Credits</dt><dd>{{ course.credits|credits }} ECTS</dd>
+    <dt>Degree programme</dt><dd>{{ course.programme }}</dd>
+    <dt>Language of instruction</dt><dd>{{ course.language }}</dd>
+    <dt>Term</dt><dd>{{ course.term }}</dd>
+    <dt>Last checked</dt><dd>{{ course.last_checked.strftime('%Y-%m-%d') }}</dd>
+  </dl>
+
+  <h2>Objectives</h2>
+  <p>{{ course.objectives or 'Not stated.' }}</p>
+  <h2>Content</h2>
+  <p>{{ course.content or 'Not stated.' }}</p>
+  <h2>Prerequisites</h2>
+  <p>{{ course.prerequisites_text or 'Not stated.' }}</p>
+  {% if prereqs %}
+  <ul>
+    {% for code, p in prereqs %}
+    <li>{% if p %}<a href="{{ url_for('public.course', code=code) }}">{{ p.name }} ({{ code }})</a>
+        {% else %}{{ code }} <span class="tag">not in the data, could not verify</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <h2>Assessment</h2>
+  <p>{{ course.assessment or 'Not stated.' }}</p>
+
+  {% if course.url %}
+  <p><a href="{{ course.url }}">Original page in the study guide</a></p>
+  {% endif %}
+</article>
+{% endblock %}

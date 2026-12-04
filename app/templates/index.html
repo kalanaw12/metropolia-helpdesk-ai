@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Ask{% endblock %}
+{% block content %}
+<section class="ask">
+  <h1>Ask about courses</h1>
+  <p class="lead">Ask in English or Finnish. Answers come only from course descriptions, and every
+    answer links to its source. If the assistant is not sure, it says so.</p>
+
+  <form method="post" action="{{ url_for('public.ask') }}" class="ask-form">
+    <label for="question">Your question</label>
+    <div class="ask-row">
+      <input id="question" name="question" type="text" required maxlength="500"
+             value="{{ question }}" autocomplete="off"
+             placeholder="e.g. Which courses teach machine learning?"
+             {% if error %}aria-invalid="true" aria-describedby="question-error"{% endif %}>
+      <button type="submit">Ask</button>
+    </div>
+    {% if error %}<p id="question-error" class="field-error">{{ error }}</p>{% endif %}
+  </form>
+
+  {% if not answer %}
+  <div class="examples">
+    <h2 class="small-heading">Try</h2>
+    <ul>
+      <li>Which courses teach machine learning?</li>
+      <li>What are the prerequisites for Deep Learning and Neural Networks?</li>
+      <li>Mitä kursseja on tietoturvasta?</li>
+      <li>How many credits is the internship?</li>
+    </ul>
+  </div>
+  {% endif %}
+</section>
+
+{% if answer %}
+  {% include "_answer.html" %}
+{% endif %}
+{% endblock %}

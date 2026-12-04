@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="{{ ui_lang|default('en') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Study Guide Assistant{% endblock %} · Metropolia Study Guide Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="{{ url_for('public.index') }}">Study Guide Assistant</a>
+      <nav aria-label="Main">
+        <ul class="nav">
+          <li><a href="{{ url_for('public.index') }}">Ask</a></li>
+          <li><a href="{{ url_for('public.about') }}">How it works</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  {% if data_status.source == 'sample' %}
+  <div class="data-banner" role="note">
+    <div class="wrap">
+      <strong>Sample data.</strong> The real study guide blocks automated access, so this demo
+      runs on invented example courses (codes start with SX-). Do not use them to plan real studies.
+      <a href="{{ url_for('public.about') }}#data">Why?</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <main id="main" class="wrap" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>
+        {% if data_status.source == 'sample' %}
+          Data: labelled sample dataset ({{ data_status.count }} invented courses), not real Metropolia courses.
+        {% elif data_status.source == 'scraped' %}
+          Data: {{ data_status.count }} public course descriptions from
+          <a href="{{ study_guide_url }}">opinto-opas.metropolia.fi</a>,
+          last loaded {{ data_status.loaded_at.strftime('%Y-%m-%d') if data_status.loaded_at else 'unknown' }}.
+        {% else %}
+          No course data loaded yet.
+        {% endif %}
+      </p>
+      <p>Not an official Metropolia service. For anything important, check with
+        <a href="{{ contact_url }}">Metropolia student services</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

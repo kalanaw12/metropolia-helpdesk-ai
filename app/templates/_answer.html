@@ -1,0 +1,64 @@
+<section class="answer" aria-live="polite" aria-labelledby="answer-heading">
+  {% if answer.refused %}
+  <div class="not-sure">
+    <h2 id="answer-heading">I'm not sure</h2>
+    {% if answer.reason == 'unknown_code' %}
+      <p>I could not find a course with the code
+        <strong>{{ answer.signals.codes|join(', ') }}</strong> in the data I have.</p>
+    {% elif answer.reason == 'no_results' %}
+      <p>No courses match these filters.</p>
+    {% else %}
+      <p>I could not find a clear answer to this in the course descriptions, so I won't guess.</p>
+    {% endif %}
+    <p>Please ask <a href="{{ contact_url }}">Metropolia student services</a>, or try asking
+      with different words.</p>
+  </div>
+  {% else %}
+  <div class="answer-head">
+    <h2 id="answer-heading">Answer</h2>
+    <span class="badge badge-{{ answer.badge }}">
+      <span class="visually-hidden">Confidence: </span>{{ answer.badge|capitalize }} confidence
+    </span>
+  </div>
+  {% if answer.lang == 'fi' %}
+    <p class="note">Kurssikuvaukset ovat englanniksi. (Course descriptions are in English.)</p>
+  {% endif %}
+  <ul class="answer-items">
+    {% for item in answer.items %}
+    <li>
+      <p class="item-text">{{ item.text }}</p>
+      <p class="source">Source:
+        <a href="{{ item.url or url_for('public.course', code=item.code) }}">{{ item.name }} ({{ item.code }})</a>,
+        {{ item.credits|credits }} ECTS
+        {% if item.source == 'sample' %}<span class="tag">sample data</span>{% endif %}
+      </p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if answer.prerequisites %}
+  <h3 class="small-heading">Prerequisite courses</h3>
+  <ul class="prereq-list">
+    {% for p in answer.prerequisites %}
+    <li>
+      {% if p.in_data %}
+        <a href="{{ url_for('public.course', code=p.code) }}">{{ p.name }} ({{ p.code }})</a>
+      {% else %}
+        {{ p.code }} <span class="tag">not in the data, could not verify</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% endif %}
+  <details class="why">
+    <summary>Why this confidence?</summary>
+    <p>Confidence {{ '%.2f'|format(answer.confidence) }}. It combines how strongly the best course
+      matches, how clearly it beats the next one and how many of your words appear in the course text.
+      {% if took_ms is not none %}Answered in {{ took_ms }} ms.{% endif %}</p>
+    {% if answer.signals %}
+    <dl class="signals">
+      {% for k, v in answer.signals.items() %}<dt>{{ k|replace('_', ' ') }}</dt><dd>{{ v }}</dd>{% endfor %}
+    </dl>
+    {% endif %}
+  </details>
+</section>

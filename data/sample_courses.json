@@ -1,0 +1,482 @@
+{
+  "notice": "SAMPLE DATA. These are invented example courses written for a coding assignment because the real study guide (opinto-opas.metropolia.fi) blocks automated access with a browser check. They are NOT real Metropolia courses. Codes start with SX- so they cannot be mistaken for real ones.",
+  "courses": [
+    {
+      "code": "SX-ICT101", "name": "Programming Basics with Python", "credits": 5,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Autumn",
+      "objectives": "After the course the student can write small Python programs. The student understands variables, conditions, loops and functions. The student can read error messages and fix simple bugs.",
+      "content": "Python syntax and data types. Conditions and loops. Functions and modules. Lists, dictionaries and files. Basic debugging and testing.",
+      "prerequisites_text": "No prior programming experience is needed.",
+      "prerequisite_codes": [],
+      "assessment": "Weekly programming exercises 60 % and a final programming exam 40 %. Graded 0-5."
+    },
+    {
+      "code": "SX-ICT102", "name": "Object-Oriented Programming with Java", "credits": 5,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Spring",
+      "objectives": "The student can design and implement object-oriented programs in Java. The student understands classes, objects, inheritance, interfaces and exceptions.",
+      "content": "Classes and objects. Encapsulation, inheritance and polymorphism. Interfaces and abstract classes. Collections and generics. Exception handling. Unit testing with JUnit.",
+      "prerequisites_text": "Programming Basics with Python (SX-ICT101) or equivalent programming skills.",
+      "prerequisite_codes": ["SX-ICT101"],
+      "assessment": "Programming assignments 50 % and a project 50 %. Graded 0-5."
+    },
+    {
+      "code": "SX-ICT110", "name": "Databases and SQL", "credits": 5,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Autumn",
+      "objectives": "The student can design a relational database and write SQL queries. The student understands normalisation, keys and transactions.",
+      "content": "Relational model and entity-relationship diagrams. SQL queries, joins and aggregation. Normalisation. Indexes and transactions. Introduction to NoSQL databases.",
+      "prerequisites_text": "Programming Basics with Python (SX-ICT101).",
+      "prerequisite_codes": ["SX-ICT101"],
+      "assessment": "Exercises 40 % and exam 60 %. Graded 0-5."
+    },
+    {
+      "code": "SX-ICT120", "name": "Web Development Fundamentals", "credits": 5,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Autumn",
+      "objectives": "The student can build accessible web pages with HTML, CSS and JavaScript. The student understands how the browser, HTTP and web servers work together.",
+      "content": "HTML structure and semantics. CSS layout and responsive design. JavaScript basics and the DOM. HTTP, forms and REST APIs. Web accessibility basics.",
+      "prerequisites_text": "Programming Basics with Python (SX-ICT101) recommended.",
+      "prerequisite_codes": ["SX-ICT101"],
+      "assessment": "Web project 70 % and exercises 30 %. Graded 0-5."
+    },
+    {
+      "code": "SX-ICT121", "name": "Full-Stack Web Applications", "credits": 10,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Spring",
+      "objectives": "The student can build and deploy a web application with a backend, a database and a frontend. The student can use version control in a team.",
+      "content": "Backend development with Node.js and Python Flask. REST API design. Authentication and sessions. Connecting to databases. Deployment to the cloud. Git workflows in teams.",
+      "prerequisites_text": "Web Development Fundamentals (SX-ICT120) and Databases and SQL (SX-ICT110).",
+      "prerequisite_codes": ["SX-ICT120", "SX-ICT110"],
+      "assessment": "Team project 80 % and peer review 20 %. Graded 0-5."
+    },
+    {
+      "code": "SX-ICT130", "name": "Computer Networks", "credits": 5,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Spring",
+      "objectives": "The student understands how computer networks work. The student can configure basic routers and switches and troubleshoot network problems.",
+      "content": "OSI and TCP/IP models. IP addressing and subnetting. Routing and switching. Wireless networks. Network troubleshooting tools.",
+      "prerequisites_text": "No prerequisites.",
+      "prerequisite_codes": [],
+      "assessment": "Lab exercises 50 % and exam 50 %. Graded 0-5."
+    },
+    {
+      "code": "SX-ICT131", "name": "Cyber Security Basics", "credits": 5,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Autumn",
+      "objectives": "The student recognises common security threats and knows how to protect systems and data. The student understands encryption and secure software basics.",
+      "content": "Threats, vulnerabilities and risk. Cryptography basics. Authentication and access control. Secure web applications and the OWASP Top 10. Security policies and GDPR.",
+      "prerequisites_text": "Computer Networks (SX-ICT130).",
+      "prerequisite_codes": ["SX-ICT130"],
+      "assessment": "Exercises 40 %, capture-the-flag lab 20 % and exam 40 %. Graded 0-5."
+    },
+    {
+      "code": "SX-ICT140", "name": "Cloud Services and DevOps", "credits": 5,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Spring",
+      "objectives": "The student can deploy applications to cloud platforms and automate building, testing and deployment.",
+      "content": "Cloud service models. Virtual machines and containers. Docker and Kubernetes basics. Continuous integration and delivery pipelines. Monitoring and logging.",
+      "prerequisites_text": "Computer Networks (SX-ICT130) and Programming Basics with Python (SX-ICT101).",
+      "prerequisite_codes": ["SX-ICT130", "SX-ICT101"],
+      "assessment": "Pipeline project 60 % and exercises 40 %. Graded 0-5."
+    },
+    {
+      "code": "SX-ICT150", "name": "Mobile Application Development", "credits": 5,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Autumn",
+      "objectives": "The student can design and build a mobile app for Android with Kotlin. The student understands mobile user interfaces and app life cycles.",
+      "content": "Android Studio and Kotlin. Activities, layouts and navigation. Storing data on the device. Using sensors and location. Publishing an app.",
+      "prerequisites_text": "Object-Oriented Programming with Java (SX-ICT102).",
+      "prerequisite_codes": ["SX-ICT102"],
+      "assessment": "Mobile app project 100 %. Graded 0-5."
+    },
+    {
+      "code": "SX-ICT160", "name": "Embedded Systems and IoT", "credits": 5,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Spring",
+      "objectives": "The student can program microcontrollers and connect sensors to the internet. The student understands the basics of Internet of Things systems.",
+      "content": "Microcontrollers and C programming. Sensors and actuators. Communication protocols such as MQTT. Low-power design. A small IoT project.",
+      "prerequisites_text": "Programming Basics with Python (SX-ICT101).",
+      "prerequisite_codes": ["SX-ICT101"],
+      "assessment": "Labs 40 % and IoT project 60 %. Graded 0-5."
+    },
+    {
+      "code": "SX-ICT170", "name": "Software Engineering Project", "credits": 10,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Autumn and Spring",
+      "objectives": "The student can work in an agile software team on a real customer project. The student can plan, implement, test and present software.",
+      "content": "Scrum and agile methods. Requirements and user stories. Testing and code review. Customer communication. Final demonstration.",
+      "prerequisites_text": "Object-Oriented Programming with Java (SX-ICT102) and Databases and SQL (SX-ICT110).",
+      "prerequisite_codes": ["SX-ICT102", "SX-ICT110"],
+      "assessment": "Project work, customer feedback and peer review. Graded 0-5."
+    },
+    {
+      "code": "SX-DAT200", "name": "Introduction to Artificial Intelligence", "credits": 5,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Autumn",
+      "objectives": "The student understands what artificial intelligence is and where it is used. The student can explain search, reasoning and learning methods and discuss the ethics of AI.",
+      "content": "History and applications of AI. Search algorithms. Knowledge representation. Introduction to machine learning. Large language models. AI ethics, bias and regulation.",
+      "prerequisites_text": "Programming Basics with Python (SX-ICT101).",
+      "prerequisite_codes": ["SX-ICT101"],
+      "assessment": "Exercises 50 % and essay on AI ethics 50 %. Graded 0-5."
+    },
+    {
+      "code": "SX-DAT210", "name": "Machine Learning", "credits": 5,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Spring",
+      "objectives": "The student can train, evaluate and compare machine learning models with Python. The student understands overfitting and model validation.",
+      "content": "Supervised and unsupervised learning. Linear and logistic regression. Decision trees and random forests. Clustering. Model evaluation and cross-validation. scikit-learn.",
+      "prerequisites_text": "Introduction to Artificial Intelligence (SX-DAT200) and Mathematics for Engineers 2 (SX-GEN221).",
+      "prerequisite_codes": ["SX-DAT200", "SX-GEN221"],
+      "assessment": "Exercises 50 % and machine learning project 50 %. Graded 0-5."
+    },
+    {
+      "code": "SX-DAT220", "name": "Deep Learning and Neural Networks", "credits": 5,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Autumn",
+      "objectives": "The student can build neural networks for images and text. The student understands how deep learning models are trained.",
+      "content": "Neural networks and backpropagation. Convolutional networks for computer vision. Recurrent networks and transformers for text. PyTorch. Training on GPUs.",
+      "prerequisites_text": "Machine Learning (SX-DAT210).",
+      "prerequisite_codes": ["SX-DAT210"],
+      "assessment": "Assignments 40 % and deep learning project 60 %. Graded 0-5."
+    },
+    {
+      "code": "SX-DAT230", "name": "Data Analytics and Visualisation", "credits": 5,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Spring",
+      "objectives": "The student can clean, analyse and visualise data and present findings clearly.",
+      "content": "Data cleaning with pandas. Exploratory data analysis. Charts and dashboards. Storytelling with data. Introduction to Power BI.",
+      "prerequisites_text": "Programming Basics with Python (SX-ICT101) and Statistics (SX-GEN230).",
+      "prerequisite_codes": ["SX-ICT101", "SX-GEN230"],
+      "assessment": "Data analysis report 60 % and exercises 40 %. Graded 0-5."
+    },
+    {
+      "code": "SX-DAT240", "name": "Natural Language Processing", "credits": 5,
+      "programme": "Information and Communication Technology", "language": "English", "term": "Spring",
+      "objectives": "The student can build applications that understand and generate text, such as chatbots and search systems.",
+      "content": "Text preprocessing. Word embeddings. Text classification. Retrieval and question answering. Using large language models through APIs safely.",
+      "prerequisites_text": "Machine Learning (SX-DAT210).",
+      "prerequisite_codes": ["SX-DAT210"],
+      "assessment": "NLP project 70 % and exercises 30 %. Graded 0-5."
+    },
+    {
+      "code": "SX-BUS101", "name": "Introduction to Business", "credits": 5,
+      "programme": "Business Administration", "language": "English", "term": "Autumn",
+      "objectives": "The student understands how companies operate and how different business functions work together.",
+      "content": "Business models and company forms. Management and organisations. Marketing, finance and operations overview. The Finnish business environment.",
+      "prerequisites_text": "No prerequisites.",
+      "prerequisite_codes": [],
+      "assessment": "Group assignment 40 % and exam 60 %. Graded 0-5."
+    },
+    {
+      "code": "SX-BUS110", "name": "Financial Accounting", "credits": 5,
+      "programme": "Business Administration", "language": "English", "term": "Autumn",
+      "objectives": "The student can record business transactions and prepare a simple income statement and balance sheet.",
+      "content": "Double-entry bookkeeping. Income statement and balance sheet. VAT in Finland. Depreciation. Accounting software basics.",
+      "prerequisites_text": "No prerequisites.",
+      "prerequisite_codes": [],
+      "assessment": "Exercises 30 % and exam 70 %. Graded 0-5."
+    },
+    {
+      "code": "SX-BUS111", "name": "Management Accounting", "credits": 5,
+      "programme": "Business Administration", "language": "English", "term": "Spring",
+      "objectives": "The student can calculate product costs, prepare budgets and use accounting information for decisions.",
+      "content": "Cost behaviour and break-even analysis. Pricing calculations. Budgeting. Investment calculations. Key performance indicators.",
+      "prerequisites_text": "Financial Accounting (SX-BUS110).",
+      "prerequisite_codes": ["SX-BUS110"],
+      "assessment": "Exam 100 %. Graded 0-5."
+    },
+    {
+      "code": "SX-BUS120", "name": "Marketing Fundamentals", "credits": 5,
+      "programme": "Business Administration", "language": "English", "term": "Spring",
+      "objectives": "The student understands customer behaviour and can make a basic marketing plan.",
+      "content": "Marketing mix. Customer segmentation and targeting. Branding. Consumer behaviour. Marketing plan.",
+      "prerequisites_text": "Introduction to Business (SX-BUS101).",
+      "prerequisite_codes": ["SX-BUS101"],
+      "assessment": "Marketing plan 60 % and exam 40 %. Graded 0-5."
+    },
+    {
+      "code": "SX-BUS121", "name": "Digital Marketing and Social Media", "credits": 5,
+      "programme": "Business Administration", "language": "English", "term": "Autumn",
+      "objectives": "The student can plan and measure digital marketing campaigns across social media, search and email.",
+      "content": "Search engine optimisation and advertising. Social media strategy. Content marketing. Web analytics. Marketing automation and ethics of tracking.",
+      "prerequisites_text": "Marketing Fundamentals (SX-BUS120).",
+      "prerequisite_codes": ["SX-BUS120"],
+      "assessment": "Campaign project 70 % and analytics assignment 30 %. Graded 0-5."
+    },
+    {
+      "code": "SX-BUS130", "name": "Entrepreneurship and Start-ups", "credits": 5,
+      "programme": "Business Administration", "language": "English", "term": "Spring",
+      "objectives": "The student can develop a business idea, test it with customers and write a business plan.",
+      "content": "Idea generation and design thinking. Lean start-up and customer validation. Business model canvas. Funding a start-up in Finland. Pitching.",
+      "prerequisites_text": "Introduction to Business (SX-BUS101).",
+      "prerequisite_codes": ["SX-BUS101"],
+      "assessment": "Business plan 60 % and pitch 40 %. Graded pass/fail."
+    },
+    {
+      "code": "SX-BUS140", "name": "Human Resource Management", "credits": 5,
+      "programme": "Business Administration", "language": "English", "term": "Autumn",
+      "objectives": "The student understands recruitment, employee well-being and Finnish employment law basics.",
+      "content": "Recruitment and selection. Performance management. Employee well-being and motivation. Diversity at work. Employment contracts in Finland.",
+      "prerequisites_text": "Introduction to Business (SX-BUS101).",
+      "prerequisite_codes": ["SX-BUS101"],
+      "assessment": "Case assignments 50 % and exam 50 %. Graded 0-5."
+    },
+    {
+      "code": "SX-BUS150", "name": "Supply Chain and Logistics", "credits": 5,
+      "programme": "Business Administration", "language": "English", "term": "Spring",
+      "objectives": "The student understands how products move from suppliers to customers and how supply chains can be made efficient and sustainable.",
+      "content": "Purchasing and supplier relations. Inventory management. Transport and warehousing. ERP systems. Sustainable supply chains.",
+      "prerequisites_text": "Introduction to Business (SX-BUS101).",
+      "prerequisite_codes": ["SX-BUS101"],
+      "assessment": "Simulation game 40 % and exam 60 %. Graded 0-5."
+    },
+    {
+      "code": "SX-BUS160", "name": "Corporate Finance", "credits": 5,
+      "programme": "Business Administration", "language": "English", "term": "Autumn",
+      "objectives": "The student can evaluate investments and understand how companies are financed.",
+      "content": "Time value of money. Investment appraisal with net present value. Capital structure. Financial markets. Risk and return.",
+      "prerequisites_text": "Management Accounting (SX-BUS111) and Business Mathematics (SX-GEN210).",
+      "prerequisite_codes": ["SX-BUS111", "SX-GEN210"],
+      "assessment": "Exam 100 %. Graded 0-5."
+    },
+    {
+      "code": "SX-NUR101", "name": "Foundations of Nursing", "credits": 5,
+      "programme": "Nursing", "language": "English", "term": "Autumn",
+      "objectives": "The student understands the role of the nurse and the values of nursing. The student can carry out basic patient care safely.",
+      "content": "Nursing ethics and values. Basic patient care. Hygiene and infection prevention. Patient safety. Documentation.",
+      "prerequisites_text": "No prerequisites.",
+      "prerequisite_codes": [],
+      "assessment": "Simulation exercises and exam. Graded 0-5."
+    },
+    {
+      "code": "SX-NUR110", "name": "Anatomy and Physiology", "credits": 5,
+      "programme": "Nursing", "language": "English", "term": "Autumn",
+      "objectives": "The student knows the structure and function of the human body and can use this knowledge in patient care.",
+      "content": "Cells and tissues. Cardiovascular and respiratory systems. Nervous system. Digestion and metabolism. Musculoskeletal system.",
+      "prerequisites_text": "No prerequisites.",
+      "prerequisite_codes": [],
+      "assessment": "Two exams. Graded 0-5."
+    },
+    {
+      "code": "SX-NUR120", "name": "Pharmacology and Medication Safety", "credits": 5,
+      "programme": "Nursing", "language": "English", "term": "Spring",
+      "objectives": "The student can calculate medicine doses and give medication safely. The student understands how common medicines act in the body.",
+      "content": "Pharmacokinetics and pharmacodynamics. Medication calculations. Routes of administration. Adverse effects. Medication safety and documentation.",
+      "prerequisites_text": "Anatomy and Physiology (SX-NUR110) and Foundations of Nursing (SX-NUR101).",
+      "prerequisite_codes": ["SX-NUR110", "SX-NUR101"],
+      "assessment": "Medication calculation test (must be fully correct) and exam. Graded 0-5."
+    },
+    {
+      "code": "SX-NUR130", "name": "Mental Health Nursing", "credits": 5,
+      "programme": "Nursing", "language": "English", "term": "Spring",
+      "objectives": "The student can support people with mental health problems and work in a respectful, recovery-oriented way.",
+      "content": "Common mental health disorders. Interaction and therapeutic relationships. Substance use. Crisis intervention. Recovery-oriented care.",
+      "prerequisites_text": "Foundations of Nursing (SX-NUR101).",
+      "prerequisite_codes": ["SX-NUR101"],
+      "assessment": "Reflective assignment 50 % and exam 50 %. Graded 0-5."
+    },
+    {
+      "code": "SX-NUR140", "name": "Clinical Practice in Medical Nursing", "credits": 10,
+      "programme": "Nursing", "language": "Finnish", "term": "Autumn and Spring",
+      "objectives": "The student can plan and carry out nursing care for adult patients in a hospital ward under supervision.",
+      "content": "Supervised practical training in a hospital ward. Care planning. Working in a multi-professional team. Patient education.",
+      "prerequisites_text": "Pharmacology and Medication Safety (SX-NUR120) and Finnish for Working Life (SX-GEN102).",
+      "prerequisite_codes": ["SX-NUR120", "SX-GEN102"],
+      "assessment": "Assessment by the clinical supervisor and the teacher. Graded pass/fail."
+    },
+    {
+      "code": "SX-MEC101", "name": "Engineering Mechanics", "credits": 5,
+      "programme": "Mechanical Engineering", "language": "English", "term": "Autumn",
+      "objectives": "The student can calculate forces and moments in static structures.",
+      "content": "Forces and moments. Equilibrium. Free body diagrams. Trusses and beams. Friction.",
+      "prerequisites_text": "Mathematics for Engineers 1 (SX-GEN220).",
+      "prerequisite_codes": ["SX-GEN220"],
+      "assessment": "Exam 100 %. Graded 0-5."
+    },
+    {
+      "code": "SX-MEC110", "name": "Computer-Aided Design (CAD)", "credits": 5,
+      "programme": "Mechanical Engineering", "language": "English", "term": "Spring",
+      "objectives": "The student can model parts and assemblies in 3D CAD software and produce technical drawings.",
+      "content": "3D part modelling. Assemblies. Technical drawings and standards. Tolerances. Introduction to 3D printing.",
+      "prerequisites_text": "No prerequisites.",
+      "prerequisite_codes": [],
+      "assessment": "CAD exercises 50 % and modelling project 50 %. Graded 0-5."
+    },
+    {
+      "code": "SX-MEC120", "name": "Thermodynamics and Energy Technology", "credits": 5,
+      "programme": "Mechanical Engineering", "language": "English", "term": "Autumn",
+      "objectives": "The student understands the laws of thermodynamics and can analyse energy systems such as heat pumps and power plants.",
+      "content": "Energy, heat and work. Laws of thermodynamics. Heat transfer. Heat pumps and refrigeration. Renewable energy systems.",
+      "prerequisites_text": "Physics for Engineers (SX-GEN225).",
+      "prerequisite_codes": ["SX-GEN225"],
+      "assessment": "Exercises 30 % and exam 70 %. Graded 0-5."
+    },
+    {
+      "code": "SX-MEC130", "name": "Materials Engineering", "credits": 5,
+      "programme": "Mechanical Engineering", "language": "English", "term": "Spring",
+      "objectives": "The student can choose suitable materials for engineering products and knows how materials behave.",
+      "content": "Metals, polymers, ceramics and composites. Mechanical properties and testing. Corrosion. Material selection and recycling.",
+      "prerequisites_text": "No prerequisites.",
+      "prerequisite_codes": [],
+      "assessment": "Lab reports 40 % and exam 60 %. Graded 0-5."
+    },
+    {
+      "code": "SX-MEC140", "name": "Automation and Robotics", "credits": 5,
+      "programme": "Mechanical Engineering", "language": "English", "term": "Spring",
+      "objectives": "The student can program industrial robots and PLC-based automation systems.",
+      "content": "Sensors and actuators in automation. PLC programming. Industrial robots and safety. Machine vision basics. Collaborative robots.",
+      "prerequisites_text": "Engineering Mechanics (SX-MEC101) and Programming Basics with Python (SX-ICT101).",
+      "prerequisite_codes": ["SX-MEC101", "SX-ICT101"],
+      "assessment": "Robot programming labs 60 % and exam 40 %. Graded 0-5."
+    },
+    {
+      "code": "SX-MED101", "name": "Visual Design Basics", "credits": 5,
+      "programme": "Media and Design", "language": "English", "term": "Autumn",
+      "objectives": "The student understands composition, colour and typography and can create clear visual layouts.",
+      "content": "Composition and visual hierarchy. Colour theory. Typography. Layout for print and screen. Adobe Illustrator and Figma basics.",
+      "prerequisites_text": "No prerequisites.",
+      "prerequisite_codes": [],
+      "assessment": "Design portfolio 100 %. Graded 0-5."
+    },
+    {
+      "code": "SX-MED110", "name": "User Experience (UX) Design", "credits": 5,
+      "programme": "Media and Design", "language": "English", "term": "Spring",
+      "objectives": "The student can research user needs, design prototypes and test them with users.",
+      "content": "User research and interviews. Personas and user journeys. Wireframes and prototypes in Figma. Usability testing. Accessible design.",
+      "prerequisites_text": "Visual Design Basics (SX-MED101).",
+      "prerequisite_codes": ["SX-MED101"],
+      "assessment": "UX project 70 % and usability test report 30 %. Graded 0-5."
+    },
+    {
+      "code": "SX-MED120", "name": "Video Production", "credits": 5,
+      "programme": "Media and Design", "language": "English", "term": "Autumn",
+      "objectives": "The student can plan, shoot and edit short videos.",
+      "content": "Scriptwriting and storyboarding. Camera work and lighting. Sound recording. Editing with DaVinci Resolve. Publishing video online.",
+      "prerequisites_text": "No prerequisites.",
+      "prerequisite_codes": [],
+      "assessment": "Short film project 100 %. Graded 0-5."
+    },
+    {
+      "code": "SX-MED130", "name": "Game Design and Development", "credits": 10,
+      "programme": "Media and Design", "language": "English", "term": "Spring",
+      "objectives": "The student can design game mechanics and build a playable game prototype in a team.",
+      "content": "Game design principles and mechanics. Level design. Unity game engine and C# scripting. Playtesting. Team production.",
+      "prerequisites_text": "Programming Basics with Python (SX-ICT101) or other programming experience.",
+      "prerequisite_codes": ["SX-ICT101"],
+      "assessment": "Game prototype 80 % and design document 20 %. Graded 0-5."
+    },
+    {
+      "code": "SX-MED140", "name": "3D Modelling and Animation", "credits": 5,
+      "programme": "Media and Design", "language": "English", "term": "Autumn",
+      "objectives": "The student can model, texture and animate 3D objects and characters.",
+      "content": "Polygon modelling in Blender. Materials and texturing. Lighting and rendering. Character rigging. Keyframe animation.",
+      "prerequisites_text": "No prerequisites.",
+      "prerequisite_codes": [],
+      "assessment": "Animation project 100 %. Graded 0-5."
+    },
+    {
+      "code": "SX-GEN101", "name": "Finnish for Beginners", "credits": 5,
+      "programme": "General Studies", "language": "English", "term": "Autumn",
+      "objectives": "The student can use basic Finnish in everyday situations such as shopping, introducing themselves and asking for directions.",
+      "content": "Pronunciation. Basic grammar and vocabulary. Greetings and small talk. Numbers, time and dates. Everyday situations in Finland.",
+      "prerequisites_text": "No prior Finnish is needed. Intended for international students.",
+      "prerequisite_codes": [],
+      "assessment": "Active participation, oral test and written test. Graded 0-5."
+    },
+    {
+      "code": "SX-GEN102", "name": "Finnish for Working Life", "credits": 5,
+      "programme": "General Studies", "language": "Finnish", "term": "Spring",
+      "objectives": "The student can communicate in Finnish in common working-life situations in their own field.",
+      "content": "Workplace vocabulary. Phone calls and emails. Meetings. Customer service situations. Field-specific vocabulary.",
+      "prerequisites_text": "Finnish for Beginners (SX-GEN101) or level A2 Finnish.",
+      "prerequisite_codes": ["SX-GEN101"],
+      "assessment": "Oral and written tasks. Graded 0-5."
+    },
+    {
+      "code": "SX-GEN110", "name": "Swedish for Professionals", "credits": 3,
+      "programme": "General Studies", "language": "Finnish", "term": "Spring",
+      "objectives": "The student can use Swedish in their professional field at the level required of Finnish public sector employees.",
+      "content": "Professional vocabulary. Oral presentations. Written communication. Finnish public sector language requirements.",
+      "prerequisites_text": "Upper secondary school Swedish.",
+      "prerequisite_codes": [],
+      "assessment": "Oral exam and written exam, assessed separately. Graded 0-5."
+    },
+    {
+      "code": "SX-GEN120", "name": "Academic Writing and Communication", "credits": 3,
+      "programme": "General Studies", "language": "English", "term": "Autumn",
+      "objectives": "The student can write clear reports, cite sources correctly and give presentations.",
+      "content": "Structure of academic texts. Referencing and avoiding plagiarism. Responsible use of AI writing tools. Presentation skills. Giving feedback.",
+      "prerequisites_text": "No prerequisites.",
+      "prerequisite_codes": [],
+      "assessment": "Written report 60 % and presentation 40 %. Graded 0-5."
+    },
+    {
+      "code": "SX-GEN210", "name": "Business Mathematics", "credits": 5,
+      "programme": "General Studies", "language": "English", "term": "Autumn",
+      "objectives": "The student can use mathematics in business calculations such as interest, loans and percentages.",
+      "content": "Percentages and index numbers. Interest and loans. Annuities. Spreadsheet calculations.",
+      "prerequisites_text": "No prerequisites.",
+      "prerequisite_codes": [],
+      "assessment": "Exam 100 %. Graded 0-5."
+    },
+    {
+      "code": "SX-GEN220", "name": "Mathematics for Engineers 1", "credits": 5,
+      "programme": "General Studies", "language": "English", "term": "Autumn",
+      "objectives": "The student can use algebra, functions and trigonometry to solve engineering problems.",
+      "content": "Equations and functions. Trigonometry. Vectors. Exponential and logarithmic functions. Introduction to derivatives.",
+      "prerequisites_text": "No prerequisites.",
+      "prerequisite_codes": [],
+      "assessment": "Exam 100 %. Graded 0-5."
+    },
+    {
+      "code": "SX-GEN221", "name": "Mathematics for Engineers 2", "credits": 5,
+      "programme": "General Studies", "language": "English", "term": "Spring",
+      "objectives": "The student can use calculus and linear algebra in engineering and computing problems.",
+      "content": "Derivatives and integrals. Matrices and linear equations. Eigenvalues. Basic probability.",
+      "prerequisites_text": "Mathematics for Engineers 1 (SX-GEN220).",
+      "prerequisite_codes": ["SX-GEN220"],
+      "assessment": "Exam 100 %. Graded 0-5."
+    },
+    {
+      "code": "SX-GEN225", "name": "Physics for Engineers", "credits": 5,
+      "programme": "General Studies", "language": "English", "term": "Spring",
+      "objectives": "The student understands the basic laws of physics and can apply them to technical problems.",
+      "content": "Motion and forces. Energy and power. Electricity and circuits. Waves and optics. Laboratory measurements.",
+      "prerequisites_text": "Mathematics for Engineers 1 (SX-GEN220).",
+      "prerequisite_codes": ["SX-GEN220"],
+      "assessment": "Lab reports 30 % and exam 70 %. Graded 0-5."
+    },
+    {
+      "code": "SX-GEN230", "name": "Statistics", "credits": 5,
+      "programme": "General Studies", "language": "English", "term": "Autumn",
+      "objectives": "The student can describe data, calculate probabilities and test hypotheses.",
+      "content": "Descriptive statistics. Probability distributions. Sampling. Confidence intervals and hypothesis testing. Regression.",
+      "prerequisites_text": "No prerequisites.",
+      "prerequisite_codes": [],
+      "assessment": "Exercises 30 % and exam 70 %. Graded 0-5."
+    },
+    {
+      "code": "SX-GEN240", "name": "Research Methods", "credits": 5,
+      "programme": "General Studies", "language": "English", "term": "Spring",
+      "objectives": "The student can plan a small research project and choose suitable qualitative or quantitative methods.",
+      "content": "Research questions. Qualitative methods and interviews. Surveys and quantitative analysis. Research ethics and data protection.",
+      "prerequisites_text": "Academic Writing and Communication (SX-GEN120) and Statistics (SX-GEN230).",
+      "prerequisite_codes": ["SX-GEN120", "SX-GEN230"],
+      "assessment": "Research plan 100 %. Graded 0-5."
+    },
+    {
+      "code": "SX-GEN250", "name": "Sustainable Development", "credits": 3,
+      "programme": "General Studies", "language": "English", "term": "Autumn and Spring",
+      "objectives": "The student understands environmental, social and economic sustainability and can apply it in their own field.",
+      "content": "Climate change and planetary boundaries. Circular economy. UN Sustainable Development Goals. Sustainability in working life.",
+      "prerequisites_text": "No prerequisites.",
+      "prerequisite_codes": [],
+      "assessment": "Online assignments. Graded pass/fail."
+    },
+    {
+      "code": "SX-GEN260", "name": "Internship", "credits": 30,
+      "programme": "General Studies", "language": "English", "term": "Summer",
+      "objectives": "The student applies their skills in real working life and develops professional competence in their field.",
+      "content": "Supervised work in a company or organisation in the student's field. Internship report and reflection.",
+      "prerequisites_text": "At least 60 credits completed.",
+      "prerequisite_codes": [],
+      "assessment": "Internship report and workplace feedback. Graded pass/fail."
+    },
+    {
+      "code": "SX-GEN270", "name": "Bachelor's Thesis", "credits": 15,
+      "programme": "General Studies", "language": "English", "term": "Autumn and Spring",
+      "objectives": "The student can carry out an independent development or research project and report it in writing.",
+      "content": "Choosing a topic. Thesis plan. Carrying out the project. Writing the thesis. Maturity test and presentation.",
+      "prerequisites_text": "Research Methods (SX-GEN240) and at least 150 credits completed.",
+      "prerequisite_codes": ["SX-GEN240"],
+      "assessment": "Thesis evaluated by supervisor and second reader. Graded 0-5."
+    }
+  ]
+}

@@ -5,7 +5,8 @@ from flask import Blueprint, abort, current_app, redirect, render_template, requ
 from ..models import Course
 from ..services import catalog, chat, question_log
 from ..services.answer import answer_question
-from ..services.engine import get_engine
+from ..services.engine import get_engine, get_writer
+from ..services.llm import reword
 
 bp = Blueprint("public", __name__)
 
@@ -39,9 +40,16 @@ def ask():
                          error=f"Please keep the question under {limit} characters.")
 
     started = time.perf_counter()
-    answer = answer_question(get_engine(), question, filters=filters,
+    engine = get_engine()
+    answer = answer_question(engine, question, filters=filters,
                              context_code=chat.context_code())
     took_ms = round((time.perf_counter() - started) * 1000)
+    writer = get_writer()
+    if writer is not None and not answer.refused:
+        # Refusals never go to the model: if retrieval is unsure, so is the answer.
+        codes = list(dict.fromkeys(i.code for i in answer.items))
+        courses = [engine.courses[engine.course_index(c)] for c in codes]
+        answer.llm = reword(writer, question, courses)
     chat.add_turn(answer)
     entry = question_log.log_answer(answer, took_ms)
     return _ask_page(answer=answer, question="", took_ms=took_ms, filters=filters,

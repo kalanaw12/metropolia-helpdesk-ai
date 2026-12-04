@@ -24,6 +24,16 @@ def get_embedder():
     return state["embedder"]
 
 
+def get_writer():
+    """The optional LLM writer, or None when no API key is configured."""
+    state = _state()
+    if "writer" not in state:
+        from .llm import make_writer
+
+        state["writer"] = make_writer(current_app.config)
+    return state["writer"]
+
+
 def get_engine():
     state = _state()
     version = Meta.get("data_version", "0")

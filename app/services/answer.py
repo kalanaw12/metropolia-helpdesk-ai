@@ -36,6 +36,7 @@ class Answer:
     reason: str = ""
     signals: dict = field(default_factory=dict)
     prerequisites: list = field(default_factory=list)
+    llm: object = None  # LLMResult when the optional LLM layer ran
 
     @property
     def refused(self):

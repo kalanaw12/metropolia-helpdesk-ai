@@ -56,6 +56,11 @@ class Config:
         "EMBEDDING_CACHE_DIR", str(BASE_DIR / "instance" / "embeddings")
     )
 
+    # Optional LLM wording layer: on only if ANTHROPIC_API_KEY or GEMINI_API_KEY is set.
+    ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-opus-5-5")
+    GEMINI_MODEL = os.environ.get("GEMINI_MODEL")
+    LLM_TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "20"))
+
     MAX_QUESTION_LENGTH = 500
     # Largest accepted request body (course import files).
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024

@@ -194,6 +194,11 @@ label.inline { display: inline-flex; align-items: center; gap: .4rem; font-weigh
 .share-box input { flex: 1; min-width: 0; }
 .share-box .button { margin-right: .5rem; }
 
+.ai-summary { background: var(--panel); border-left: 4px solid var(--accent);
+  border-radius: var(--radius); padding: .5rem 1rem; margin: 1rem 0; }
+.ai-summary p { margin: .35rem 0; }
+.ai-label { font-weight: 600; }
+
 .flash { background: var(--high-bg); color: var(--high-ink); border-radius: var(--radius);
   padding: .5rem 1rem; margin-bottom: 1.25rem; }
 .flash p { margin: .25rem 0; }

@@ -34,6 +34,16 @@
   {% if answer.lang == 'fi' %}
     <p class="note">Kurssikuvaukset ovat englanniksi. (Course descriptions are in English.)</p>
   {% endif %}
+  {% if answer.llm and answer.llm.ok %}
+  <div class="ai-summary">
+    <p class="ai-label">AI summary <span class="hint">({{ answer.llm.model }}, checked: every course
+      it cites is one of the sources below)</span></p>
+    <p>{{ answer.llm.text }}</p>
+  </div>
+  <h3 class="small-heading">From the course descriptions</h3>
+  {% elif answer.llm %}
+  <p class="note">{{ answer.llm.note }}</p>
+  {% endif %}
   <ul class="answer-items">
     {% for item in answer.items %}
     <li>

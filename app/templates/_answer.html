@@ -15,6 +15,14 @@
     {% endif %}
     <p>Please ask <a href="{{ contact_url }}">Metropolia student services</a>, or try asking
       with different words.</p>
+    {% if log_id %}
+    <form method="post" action="{{ url_for('public.send_to_staff') }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="log_id" value="{{ log_id }}">
+      <button type="submit" class="secondary">Send this question to staff</button>
+      <span class="hint">Anonymous. It helps staff see what the course information is missing.</span>
+    </form>
+    {% endif %}
   </div>
   {% else %}
   <div class="answer-head">
@@ -70,4 +78,22 @@
     </dl>
     {% endif %}
   </details>
+  {% if log_id %}
+  <form method="post" action="{{ url_for('public.feedback') }}" class="feedback-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="log_id" value="{{ log_id }}">
+    <fieldset>
+      <legend>Was this helpful?</legend>
+      <label for="fb-comment" class="visually-hidden">Comment (optional)</label>
+      <input id="fb-comment" name="comment" type="text" maxlength="500"
+             placeholder="Optional comment. Please don't include personal details.">
+      <div class="feedback-buttons">
+        <button type="submit" name="helpful" value="yes" class="secondary">
+          <span aria-hidden="true">👍</span> Yes</button>
+        <button type="submit" name="helpful" value="no" class="secondary">
+          <span aria-hidden="true">👎</span> No</button>
+      </div>
+    </fieldset>
+  </form>
+  {% endif %}
 </section>

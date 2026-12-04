@@ -6,6 +6,7 @@ were chosen.
 """
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -62,6 +63,13 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = _bool("SESSION_COOKIE_SECURE", False)
+    # Staff sessions end after 8 hours.
+    PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
+
+    # Staff password: a werkzeug hash (preferred) or a plain password that is
+    # hashed at startup. Neither set = admin area off. See app/admin/auth.py.
+    ADMIN_PASSWORD_HASH = os.environ.get("ADMIN_PASSWORD_HASH")
+    ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
 
 
 class TestConfig(Config):
@@ -70,3 +78,5 @@ class TestConfig(Config):
     WTF_CSRF_ENABLED = False
     LOG_JSON = False
     SECRET_KEY = "test"
+    ADMIN_PASSWORD_HASH = None
+    ADMIN_PASSWORD = "test-password"

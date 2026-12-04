@@ -19,10 +19,14 @@
           <li><a href="{{ url_for('public.compare') }}" {% if ep == 'public.compare' %}aria-current="page"{% endif %}>Compare</a></li>
           <li><a href="{{ url_for('public.planner') }}" {% if ep and ep.startswith('public.plan') %}aria-current="page"{% endif %}>Planner</a></li>
           <li><a href="{{ url_for('public.about') }}" {% if ep == 'public.about' %}aria-current="page"{% endif %}>How it works</a></li>
+          {% if is_admin %}
+          <li><a href="{{ url_for('admin.dashboard') }}" {% if ep and ep.startswith('admin.') %}aria-current="page"{% endif %}>Staff</a></li>
+          {% endif %}
         </ul>
       </nav>
     </div>
   </header>
+  {% block subnav %}{% endblock %}
 
   {% if data_status.source == 'sample' %}
   <div class="data-banner" role="note">
@@ -35,6 +39,13 @@
   {% endif %}
 
   <main id="main" class="wrap" tabindex="-1">
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="flash" role="status">
+      {% for m in messages %}<p>{{ m }}</p>{% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
     {% block content %}{% endblock %}
   </main>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
@@ -54,6 +65,7 @@
       </p>
       <p>Not an official Metropolia service. For anything important, check with
         <a href="{{ contact_url }}">Metropolia student services</a>.</p>
+      <p>{% if not is_admin %}<a href="{{ url_for('admin.login') }}">Staff login</a>{% endif %}</p>
     </div>
   </footer>
 </body>

@@ -11,6 +11,7 @@
     <div class="history-head">
       <h2 id="history-heading" class="small-heading">This conversation</h2>
       <form method="post" action="{{ url_for('public.clear_chat') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" class="secondary small">Clear</button>
       </form>
     </div>
@@ -34,6 +35,7 @@
   {% endif %}
 
   <form method="post" action="{{ url_for('public.ask') }}" class="ask-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="question">{% if history %}Ask a follow-up or a new question{% else %}Your question{% endif %}</label>
     <div class="ask-row">
       <input id="question" name="question" type="text" required maxlength="500"

@@ -3,7 +3,7 @@ import time
 from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 
 from ..models import Course
-from ..services import catalog, chat
+from ..services import catalog, chat, question_log
 from ..services.answer import answer_question
 from ..services.engine import get_engine
 
@@ -12,11 +12,12 @@ bp = Blueprint("public", __name__)
 MAX_COMPARE = 3
 
 
-def _ask_page(answer=None, question="", error=None, took_ms=None, filters=None, status=200):
+def _ask_page(answer=None, question="", error=None, took_ms=None, filters=None, status=200,
+              log_id=None):
     options = catalog.filter_options()
     return render_template(
         "index.html", answer=answer, question=question, error=error, took_ms=took_ms,
-        filters=filters or {}, options=options, history=chat.history(),
+        filters=filters or {}, options=options, history=chat.history(), log_id=log_id,
     ), status
 
 
@@ -42,7 +43,9 @@ def ask():
                              context_code=chat.context_code())
     took_ms = round((time.perf_counter() - started) * 1000)
     chat.add_turn(answer)
-    return _ask_page(answer=answer, question="", took_ms=took_ms, filters=filters)
+    entry = question_log.log_answer(answer, took_ms)
+    return _ask_page(answer=answer, question="", took_ms=took_ms, filters=filters,
+                     log_id=entry.public_id)
 
 
 @bp.post("/chat/clear")

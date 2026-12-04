@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 from flask import Flask
 
 from .config import Config
-from .extensions import db, migrate
+from .extensions import csrf, db, migrate
 from .logging_setup import setup_logging
 
 
@@ -20,12 +20,17 @@ def create_app(config_object=None):
     setup_logging(app)
     db.init_app(app)
     migrate.init_app(app, db, directory=os.path.join(os.path.dirname(__file__), "..", "migrations"))
+    csrf.init_app(app)
 
     from . import models  # noqa: F401 - register tables for Alembic
-    from .public import planner_routes  # noqa: F401 - adds the planner routes to the blueprint
+    from .admin.auth import init_admin_auth
+    from .admin.routes import bp as admin_bp
+    from .public import feedback_routes, planner_routes  # noqa: F401 - add routes to the blueprint
     from .public.routes import bp as public_bp
 
+    init_admin_auth(app)
     app.register_blueprint(public_bp)
+    app.register_blueprint(admin_bp)
 
     _register_template_helpers(app)
     _register_cli(app)
@@ -57,14 +62,25 @@ def _register_template_helpers(app):
             status = data_status()
         except Exception:  # database not created yet
             status = {"source": "none", "loaded_at": None, "count": 0}
+        from .admin.auth import is_admin
+
         return {
             "data_status": status,
             "contact_url": METROPOLIA_CONTACT_URL,
             "study_guide_url": STUDY_GUIDE_URL,
+            "is_admin": is_admin(),
         }
 
 
 def _register_cli(app):
+    @app.cli.command("hash-password")
+    @click.password_option()
+    def hash_password_command(password):
+        """Print a hash for ADMIN_PASSWORD_HASH."""
+        from werkzeug.security import generate_password_hash
+
+        click.echo(generate_password_hash(password))
+
     @app.cli.command("load-sample")
     def load_sample_command():
         """Load the labelled sample dataset into the database."""

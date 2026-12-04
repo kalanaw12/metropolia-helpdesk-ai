@@ -1,0 +1,38 @@
+{% extends "admin/_base.html" %}
+{% block title %}Review queue{% endblock %}
+{% block content %}
+<h1>Review queue</h1>
+<p class="hint">Questions students sent to staff after the assistant could not answer them.
+  They are anonymous, so there is nobody to reply to. Use them to fix or add course information.</p>
+
+<ul class="tabs">
+  {% for key, label in [('open', 'Open'), ('resolved', 'Resolved'), ('all', 'All')] %}
+  <li><a href="{{ url_for('admin.queue', show=key) }}" {% if show == key %}aria-current="page"{% endif %}>{{ label }}</a></li>
+  {% endfor %}
+</ul>
+
+{% for item in items %}
+<article class="queue-item {{ item.status }}">
+  <h2 class="queue-q">{{ item.question }}</h2>
+  <p class="hint">Sent {{ item.created_at.strftime('%Y-%m-%d %H:%M') }} UTC
+    {% if item.log %}· confidence {{ '%.2f'|format(item.log.confidence) }} · {{ item.log.reason|replace('_', ' ') or 'answered' }}{% endif %}
+    · <strong>{{ item.status }}</strong>{% if item.resolved_at %} {{ item.resolved_at.strftime('%Y-%m-%d') }}{% endif %}</p>
+  <form method="post" action="{{ url_for('admin.queue_update', item_id=item.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="show" value="{{ show }}">
+    <label for="note-{{ item.id }}">Staff note</label>
+    <textarea id="note-{{ item.id }}" name="note" rows="2" maxlength="2000">{{ item.staff_note }}</textarea>
+    <div class="button-row">
+      {% if item.status == 'open' %}
+      <button type="submit" name="action" value="resolve">Mark resolved</button>
+      {% else %}
+      <button type="submit" name="action" value="reopen" class="secondary">Reopen</button>
+      {% endif %}
+      <button type="submit" name="action" value="save" class="secondary">Save note</button>
+    </div>
+  </form>
+</article>
+{% else %}
+<p>Nothing here.</p>
+{% endfor %}
+{% endblock %}

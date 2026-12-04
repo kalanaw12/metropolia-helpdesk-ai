@@ -6,6 +6,7 @@
   add up the credits and check the prerequisites the data lets me check.</p>
 
 <form method="post" action="{{ url_for('public.planner_suggest') }}" class="planner-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label for="interests">What are you interested in?</label>
   <textarea id="interests" name="interests" rows="2" maxlength="300" required
             {% if error %}aria-invalid="true" aria-describedby="planner-error"{% endif %}
@@ -38,6 +39,7 @@
   <h2 id="plan-heading">Suggested for {{ plan.term }}</h2>
   {% if plan.courses %}
   <form method="post" action="{{ url_for('public.plan_save') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="interests" value="{{ plan.interests }}">
     <input type="hidden" name="term" value="{{ plan.term }}">
     {% for code in plan.completed %}<input type="hidden" name="completed" value="{{ code }}">{% endfor %}

@@ -1,0 +1,75 @@
+"""Numbers for the staff dashboard."""
+
+import re
+from collections import Counter
+from datetime import timedelta
+
+from sqlalchemy import func
+
+from ..extensions import db
+from ..models import Course, Feedback, QuestionLog, StaffRequest, utcnow
+
+
+def _normalise(question):
+    return re.sub(r"[^\w\s]", "", question.lower()).strip()
+
+
+def dashboard(days=30):
+    since = utcnow() - timedelta(days=days) if days else None
+    q = QuestionLog.query
+    if since:
+        q = q.filter(QuestionLog.created_at >= since)
+    logs = q.all()
+    total = len(logs)
+    refused = [log for log in logs if log.status == "refused"]
+    answered = [log for log in logs if log.status == "answered"]
+
+    names = dict(db.session.query(Course.code, Course.name).all())
+    top_courses = [
+        {"code": code, "name": names.get(code, code), "count": n}
+        for code, n in Counter(log.top_code for log in answered if log.top_code).most_common(8)
+    ]
+    intents = Counter(log.intent for log in logs).most_common()
+    reasons = Counter(log.reason for log in refused).most_common()
+
+    # Content gaps: the same refused question asked again and again.
+    grouped = {}
+    for log in refused:
+        key = _normalise(log.question)
+        item = grouped.setdefault(key, {"question": log.question, "count": 0, "last": log.created_at})
+        item["count"] += 1
+        item["last"] = max(item["last"], log.created_at)
+    gaps = sorted(grouped.values(), key=lambda g: (-g["count"], g["question"]))[:10]
+
+    fb_q = db.session.query(Feedback.helpful, func.count()).join(QuestionLog)
+    if since:
+        fb_q = fb_q.filter(QuestionLog.created_at >= since)
+    fb = dict(fb_q.group_by(Feedback.helpful).all())
+    fb_total = fb.get(True, 0) + fb.get(False, 0)
+
+    today = utcnow().date()
+    span = min(days or 14, 14)
+    per_day = Counter(log.created_at.date() for log in logs)
+    daily = [{"day": today - timedelta(days=i), "count": per_day.get(today - timedelta(days=i), 0)}
+             for i in range(span - 1, -1, -1)]
+
+    return {
+        "days": days,
+        "total": total,
+        "answered": len(answered),
+        "refused": len(refused),
+        "refusal_rate": round(len(refused) / total, 3) if total else None,
+        "avg_confidence": round(sum(log.confidence for log in answered) / len(answered), 3)
+        if answered else None,
+        "avg_latency_ms": round(sum(log.latency_ms for log in logs) / total) if total else None,
+        "finnish_share": round(sum(1 for log in logs if log.lang == "fi") / total, 3) if total else None,
+        "top_courses": top_courses,
+        "intents": intents,
+        "refusal_reasons": reasons,
+        "gaps": gaps,
+        "feedback_total": fb_total,
+        "helpful_rate": round(fb.get(True, 0) / fb_total, 3) if fb_total else None,
+        "open_requests": StaffRequest.query.filter_by(status="open").count(),
+        "daily": daily,
+        "daily_max": max([d["count"] for d in daily] + [1]),
+    }

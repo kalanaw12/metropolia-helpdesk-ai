@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block subnav %}
+<nav class="subnav" aria-label="Staff">
+  <div class="wrap subnav-row">
+    {% set ep = request.endpoint %}
+    <ul>
+      <li><a href="{{ url_for('admin.dashboard') }}" {% if ep == 'admin.dashboard' %}aria-current="page"{% endif %}>Dashboard</a></li>
+      <li><a href="{{ url_for('admin.queue') }}" {% if ep == 'admin.queue' %}aria-current="page"{% endif %}>Review queue</a></li>
+      {% block subnav_extra %}{% endblock %}
+      <li><a href="{{ url_for('admin.export_csv') }}">Export CSV</a></li>
+    </ul>
+    <form method="post" action="{{ url_for('admin.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="secondary small">Log out</button>
+    </form>
+  </div>
+</nav>
+{% endblock %}

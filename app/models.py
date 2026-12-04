@@ -84,6 +84,57 @@ class SavedPlan(db.Model):
         return json.loads(self.codes_json)
 
 
+class QuestionLog(db.Model):
+    """One asked question. Anonymous: no IP, no session, no user agent.
+
+    The question text is scrubbed of emails, phone numbers and ID numbers
+    before it is stored (see services/privacy.py).
+    """
+
+    __tablename__ = "question_log"
+
+    id = db.Column(db.Integer, primary_key=True)
+    public_id = db.Column(db.String(32), unique=True, nullable=False, index=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow, index=True)
+    question = db.Column(db.String(500), nullable=False)
+    lang = db.Column(db.String(2), nullable=False)
+    intent = db.Column(db.String(16), nullable=False)
+    status = db.Column(db.String(10), nullable=False)  # answered / refused
+    reason = db.Column(db.String(32), nullable=False, default="")
+    confidence = db.Column(db.Float, nullable=False, default=0.0)
+    top_code = db.Column(db.String(32), nullable=True)
+    latency_ms = db.Column(db.Integer, nullable=False, default=0)
+
+    feedback = db.relationship("Feedback", backref="log", cascade="all, delete-orphan")
+
+
+class Feedback(db.Model):
+    __tablename__ = "feedback"
+
+    id = db.Column(db.Integer, primary_key=True)
+    log_id = db.Column(db.Integer, db.ForeignKey("question_log.id"), nullable=False, index=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+    helpful = db.Column(db.Boolean, nullable=False)
+    comment = db.Column(db.String(500), nullable=False, default="")
+
+
+class StaffRequest(db.Model):
+    """A question a student sent to staff for review."""
+
+    __tablename__ = "staff_request"
+
+    id = db.Column(db.Integer, primary_key=True)
+    log_id = db.Column(db.Integer, db.ForeignKey("question_log.id", ondelete="SET NULL"),
+                       nullable=True, index=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow, index=True)
+    question = db.Column(db.String(500), nullable=False)
+    status = db.Column(db.String(10), nullable=False, default="open", index=True)  # open / resolved
+    staff_note = db.Column(db.Text, nullable=False, default="")
+    resolved_at = db.Column(db.DateTime, nullable=True)
+
+    log = db.relationship("QuestionLog")
+
+
 class Meta(db.Model):
     """Small key/value table, e.g. where the current data came from."""
 

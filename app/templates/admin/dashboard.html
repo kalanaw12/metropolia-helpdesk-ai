@@ -1,0 +1,82 @@
+{% extends "admin/_base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% macro pct(v) %}{{ '-' if v is none else '%.0f %%'|format(v * 100) }}{% endmacro %}
+{% block content %}
+<div class="dash-head">
+  <h1>Dashboard</h1>
+  <form method="get" class="inline-form">
+    <label for="days" class="inline">Period
+      <select id="days" name="days">
+        {% for v, label in [('7', 'Last 7 days'), ('30', 'Last 30 days'), ('365', 'Last year'), ('all', 'All time')] %}
+        <option value="{{ v }}" {% if (s.days|string) == v or (s.days is none and v == 'all') %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="secondary small">Show</button>
+  </form>
+</div>
+
+<ul class="stat-grid">
+  <li><span class="stat-value">{{ s.total }}</span><span class="stat-label">questions</span></li>
+  <li><span class="stat-value">{{ pct(s.refusal_rate) }}</span><span class="stat-label">refused</span></li>
+  <li><span class="stat-value">{{ '-' if s.avg_confidence is none else '%.2f'|format(s.avg_confidence) }}</span>
+    <span class="stat-label">average confidence (answered)</span></li>
+  <li><span class="stat-value">{{ pct(s.helpful_rate) }}</span>
+    <span class="stat-label">helpful ({{ s.feedback_total }} votes)</span></li>
+  <li><span class="stat-value">{{ pct(s.finnish_share) }}</span><span class="stat-label">asked in Finnish</span></li>
+  <li><span class="stat-value"><a href="{{ url_for('admin.queue') }}">{{ s.open_requests }}</a></span>
+    <span class="stat-label">open in review queue</span></li>
+</ul>
+
+<h2>Questions per day</h2>
+<table class="bars">
+  <caption class="visually-hidden">Questions per day, last {{ s.daily|length }} days</caption>
+  <thead><tr><th scope="col">Day</th><th scope="col">Questions</th></tr></thead>
+  <tbody>
+    {% for d in s.daily %}
+    <tr><td>{{ d.day.strftime('%a %d.%m.') }}</td>
+      <td><progress max="{{ s.daily_max }}" value="{{ d.count }}" aria-hidden="true"></progress> {{ d.count }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="two-col">
+  <section>
+    <h2>Top topics</h2>
+    {% if s.top_courses %}
+    <table>
+      <caption class="visually-hidden">Most cited courses</caption>
+      <thead><tr><th scope="col">Course answered with</th><th scope="col">Times</th></tr></thead>
+      <tbody>
+        {% for c in s.top_courses %}
+        <tr><td><a href="{{ url_for('public.course', code=c.code) }}">{{ c.name }}</a> <span class="code">{{ c.code }}</span></td><td>{{ c.count }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p>No answered questions yet.</p>{% endif %}
+    <h3 class="small-heading">Question types</h3>
+    <p>{% for name, n in s.intents %}{{ name }}: {{ n }}{% if not loop.last %} · {% endif %}{% else %}-{% endfor %}</p>
+  </section>
+  <section>
+    <h2>Content gaps</h2>
+    <p class="hint">Questions the assistant refused most often. Each one is something the course
+      information may be missing or phrasing it cannot match.</p>
+    {% if s.gaps %}
+    <table>
+      <caption class="visually-hidden">Most refused questions</caption>
+      <thead><tr><th scope="col">Refused question</th><th scope="col">Times</th></tr></thead>
+      <tbody>
+        {% for g in s.gaps %}
+        <tr><td>{{ g.question }}</td><td>{{ g.count }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p>No refused questions yet.</p>{% endif %}
+    <h3 class="small-heading">Why questions were refused</h3>
+    <p>{% for name, n in s.refusal_reasons %}{{ name|replace('_', ' ') }}: {{ n }}{% if not loop.last %} · {% endif %}{% else %}-{% endfor %}</p>
+  </section>
+</div>
+<p class="hint">Average answer time: {{ s.avg_latency_ms if s.avg_latency_ms is not none else '-' }} ms.
+  Question logs are anonymous: no IP address, account or session is stored, and emails, phone numbers
+  and ID numbers are removed from the text before saving.</p>
+{% endblock %}

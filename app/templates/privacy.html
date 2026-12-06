@@ -4,7 +4,18 @@
 <article class="prose">
 {% if lang == 'fi' %}
   <h1>Tietosuoja</h1>
-  <p>Palvelun käyttö ei vaadi tiliä. Ainoat henkilötiedot ovat ne, jotka kirjoitat palvelupyyntölomakkeeseen.</p>
+  <p>Palvelun käyttö ei vaadi tiliä. Ilman tiliä ainoat henkilötiedot ovat ne, jotka kirjoitat palvelupyyntölomakkeeseen.</p>
+  <h2>Jos kirjaudut (vapaaehtoinen)</h2>
+  <ul>
+    <li><strong>Tili</strong>: nimi, sähköposti, salasanan tiiviste (ei itse salasanaa), koulutus, vuosikurssi ja kiinnostukset.</li>
+    <li><strong>Omat pyynnöt</strong>: viestit, tilamuutokset ja liitteet (kuvat ja PDF:t). Tekoälykeskustelusta lähetetty pyyntö
+      sisältää keskustelun tekstin ja tekoälyn yhteenvedon.</li>
+    <li><strong>Suunnitelma, arviot, suosikit, varaukset, muistilista ja ilmoitukset.</strong> Push-ilmoituksia varten selaimesi
+      tilaustunniste, jos otat ne käyttöön.</li>
+    <li><strong>Keskustelut tekoälyn kanssa</strong> tallentuvat vain selaimeesi, eivät palvelimelle.</li>
+  </ul>
+  <p>Profiilisivulla voit ladata kaikki tietosi JSON-tiedostona, poistaa laitteen keskustelut tai poistaa tilisi.
+    <a href="{{ url_for('accounts.profile') }}#privacy">Avaa tietosi</a></p>
   <h2>Mitä tallennetaan</h2>
   <ul>
     <li><strong>Palvelupyynnöt henkilökunnalle</strong> tallentavat antamasi nimen, sähköpostiosoitteen, aiheen
@@ -22,7 +33,7 @@
     rajoitus käyttää IP-osoitetta hetkellisesti muistissa, mutta sitä ei kirjoiteta tietokantaan.</p>
   <h2>Evästeet</h2>
   <p>Allekirjoitettu istuntoeväste pitää muistissa viisi viimeistä kysymystäsi (jatkokysymyksiä varten)
-    ja lomakkeiden suojatunnisteen. <code>lang</code>-eväste muistaa kielivalintasi. Seuranta- tai
+    ja lomakkeiden suojatunnisteen. <code>lang</code>-eväste muistaa kielivalintasi ja <code>prefs</code>-eväste teeman, tekstikoon ja kontrastin. Seuranta- tai
     mainosevästeitä ei käytetä.</p>
   <h2>Säilytysaika</h2>
   <p>Kysymykset, palaute ja palvelupyynnöt poistetaan {{ retention_days }} päivän jälkeen, tallennetut suunnitelmat
@@ -32,6 +43,17 @@
 {% else %}
   <h1>Privacy</h1>
   <p>You do not need an account. The only personal data is what you type into the service request form.</p>
+  <h2>If you log in (optional)</h2>
+  <ul>
+    <li><strong>Account</strong>: name, email, a hash of your password (never the password itself), programme, year and interests.</li>
+    <li><strong>Your requests</strong>: messages, status changes and attachments (images and PDFs). A request sent from the AI chat
+      includes the chat text and the AI's summary.</li>
+    <li><strong>Plan, reviews, saved courses, bookings, checklist and notifications.</strong> For push notifications, your
+      browser's subscription address, if you turn them on.</li>
+    <li><strong>Chats with the AI</strong> are kept in your browser only, not on the server.</li>
+  </ul>
+  <p>On your profile you can download all your data as JSON, delete the chats on this device or delete your account.
+    <a href="{{ url_for('accounts.profile') }}#privacy">Open your data</a></p>
   <h2>What is stored</h2>
   <ul>
     <li><strong>Requests to staff</strong> store the name, email address, category and message you enter, so staff
@@ -49,7 +71,7 @@
     the IP address briefly in memory, but it is never written to the database.</p>
   <h2>Cookies</h2>
   <p>A signed session cookie remembers your last five questions and chat turns (for follow-up questions) and a
-    form security token. A <code>lang</code> cookie remembers your language. There are no tracking or
+    form security token. A <code>lang</code> cookie remembers your language and a <code>prefs</code> cookie your theme, text size and contrast. There are no tracking or
     advertising cookies.</p>
   <h2>How long data is kept</h2>
   <p>Questions, feedback and requests to staff are deleted after {{ retention_days }} days, saved plans after

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ t('profile_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('profile_title') }}</h1>
+<p class="lead">{{ t('profile_lead') }}</p>
+{% set f = form or {} %}
+<form method="post" action="{{ url_for('accounts.profile') }}" class="measure" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field"><label for="p-name">{{ t('f_name') }}</label>
+    <input id="p-name" name="name" type="text" autocomplete="name" maxlength="100" required value="{{ f.name or user.name }}"
+           {% if errors.name %}aria-invalid="true" aria-describedby="e-name"{% endif %}>
+    {% if errors.name %}<p class="field-error" id="e-name">{{ errors.name }}</p>{% endif %}</div>
+  <p class="hint">{{ t('f_email') }}: {{ user.email }}</p>
+  <div class="field"><label for="p-programme">{{ t('f_programme') }}</label>
+    <select id="p-programme" name="programme" {% if errors.programme %}aria-invalid="true" aria-describedby="e-prog"{% endif %}>
+      <option value="">{{ t('choose') }}</option>
+      {% for p in programmes %}<option value="{{ p }}" {% if (f.programme or user.programme) == p %}selected{% endif %} lang="en">{{ p }}</option>{% endfor %}
+    </select>{% if errors.programme %}<p class="field-error" id="e-prog">{{ errors.programme }}</p>{% endif %}</div>
+  <div class="field"><label for="p-year">{{ t('f_year') }}</label>
+    <select id="p-year" name="year" {% if errors.year %}aria-invalid="true" aria-describedby="e-year"{% endif %}>
+      <option value="">{{ t('choose') }}</option>
+      {% for y in range(1, 6) %}<option value="{{ y }}" {% if (f.year or user.year)|string == y|string %}selected{% endif %}>{{ t('year_n', n=y) }}</option>{% endfor %}
+    </select>{% if errors.year %}<p class="field-error" id="e-year">{{ errors.year }}</p>{% endif %}</div>
+  <div class="field"><label for="p-interests">{{ t('interests_label') }}</label>
+    <textarea id="p-interests" name="interests" rows="2" maxlength="300" aria-describedby="h-interests">{{ f.interests or user.interests }}</textarea>
+    <p class="hint" id="h-interests">{{ t('profile_interests_hint') }}</p></div>
+  <button type="submit" class="button-full">{{ t('save') }}</button>
+</form>
+
+<section class="card-box" aria-labelledby="privacy-h" id="privacy">
+  <h2 id="privacy-h">{{ t('privacy_controls') }}</h2>
+  <p>{{ t('privacy_controls_lead') }} <a href="{{ url_for('public.privacy') }}">{{ t('nav_privacy') }}</a></p>
+  <div class="privacy-actions">
+    <a class="button secondary" href="{{ url_for('accounts.download_data') }}" download>{{ t('download_data') }}</a>
+    <button type="button" class="secondary" data-download-chats data-filename="my-chats.json">{{ t('download_chats') }}</button>
+    <button type="button" class="secondary" data-delete-chats data-confirm-text="{{ t('delete_chats_confirm') }}" data-done="{{ t('chats_deleted') }}">{{ t('delete_chats') }}</button>
+  </div>
+  <p class="hint" role="status" id="chats-status"></p>
+</section>
+
+<section class="card-box danger-box" aria-labelledby="delete-h" id="delete">
+  <h2 id="delete-h">{{ t('delete_account') }}</h2>
+  <p>{{ t('delete_account_lead') }}</p>
+  <form method="post" action="{{ url_for('accounts.delete_account') }}" data-confirm="{{ t('delete_account_confirm') }}" class="stack-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="del-pw">{{ t('f_password') }}</label>
+    <input id="del-pw" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit" class="danger-button">{{ t('delete_account') }}</button>
+  </form>
+</section>
+{% endblock %}

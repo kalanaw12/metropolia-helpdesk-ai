@@ -1,7 +1,7 @@
 import csv
 import io
 
-from flask import Blueprint, Response, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, current_app, flash, redirect, render_template, request, url_for
 
 from ..extensions import db, limiter
 from ..models import QuestionLog, StaffRequest, utcnow
@@ -21,14 +21,26 @@ def no_cache(response):
 @bp.route("/login", methods=["GET", "POST"])
 @limiter.limit("10 per minute", methods=["POST"])
 def login():
+    """Staff login: a staff account (email + password) or the shared staff password from the environment."""
+    accounts.ensure_demo_accounts()
     error = None
     if request.method == "POST":
-        if check_password(request.form.get("password", "")):
+        email = (request.form.get("email") or "").strip()
+        password = request.form.get("password", "")
+        if email:
+            user = accounts.authenticate(email, password)
+            if user is not None and user.is_staff:
+                accounts.log_in(user)
+                return redirect(safe_next(request.args.get("next")))
+            error = "Wrong email or password, or not a staff account."
+        elif check_password(password):
             log_in()
             return redirect(safe_next(request.args.get("next")))
-        error = "Wrong password." if admin_enabled() else "Admin login is not configured."
+        else:
+            error = "Wrong password." if admin_enabled() else "Shared staff password is not configured."
     status = 401 if error else 200
-    return render_template("admin/login.html", error=error, enabled=admin_enabled()), status
+    return render_template("admin/login.html", error=error, enabled=admin_enabled(),
+                           demo=current_app.config.get("DEMO_ACCOUNTS")), status
 
 
 @bp.post("/logout")

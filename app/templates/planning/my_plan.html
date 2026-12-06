@@ -99,6 +99,7 @@
 <section class="card-box build-box" aria-labelledby="build-h" id="build">
   <h2 id="build-h">{{ t('build_title') }}</h2>
   <p>{{ t('build_lead') }}</p>
+  <p class="hint">{{ t('ai_wrong_note') }} <a href="{{ url_for('campus.appointments', service='counsellor') }}">{{ t('book_counsellor') }}</a></p>
   {% if proposal %}
   <h3>{{ t('proposal_title', term=term) }}</h3>
   <p class="hint">{{ t('proposal_ai') if proposal.source == 'ai' else t('proposal_rules') }}</p>

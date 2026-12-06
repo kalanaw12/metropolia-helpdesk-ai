@@ -5,6 +5,7 @@
 {% if current_user %}<p class="lead">{{ current_user.name }}</p>{% else %}<p><a class="button" href="{{ url_for('accounts.login') }}">{{ t('log_in') }}</a></p>{% endif %}
 <ul class="more-list">
   {% if current_user %}
+  <li><a href="{{ url_for('accounts.profile') }}">{{ t('profile_title') }}</a></li>
   <li><a href="{{ url_for('requests.my_requests') }}">{{ t('my_requests') }}</a></li>
   <li><a href="{{ url_for('requests.notifications') }}">{{ t('notifications') }}{% if unread_count %} <span class="bell-count bell-count--inline">{{ unread_count }}</span>{% endif %}</a></li>
   <li><a href="{{ url_for('planning.saved') }}">{{ t('saved_title') }}</a></li>

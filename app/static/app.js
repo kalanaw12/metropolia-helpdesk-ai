@@ -6,6 +6,29 @@
   doc.classList.add("js");
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // ---------- privacy: the chats saved in this browser ----------
+  var chatsStatus = document.getElementById("chats-status");
+  document.querySelectorAll("[data-download-chats]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var data = "[]";
+      try { data = localStorage.getItem("hd-chats") || "[]"; } catch (e) { /* private mode */ }
+      var blob = new Blob([JSON.stringify(JSON.parse(data), null, 2)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = b.dataset.filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    });
+  });
+  document.querySelectorAll("[data-delete-chats]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (!window.confirm(b.dataset.confirmText)) { return; }
+      try { localStorage.removeItem("hd-chats"); sessionStorage.removeItem("hd-current"); } catch (e) { /* ignore */ }
+      if (chatsStatus) { chatsStatus.textContent = b.dataset.done; }
+    });
+  });
+
   // ---------- toast: a short in-app message (new notifications) ----------
   function toast(text, url) {
     var box = document.createElement(url ? "a" : "div");

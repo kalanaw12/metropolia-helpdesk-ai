@@ -34,6 +34,7 @@ from flask import (
 from ..extensions import limiter
 from ..i18n import get_lang, tp
 from ..services import question_log
+from ..services.accounts import current_user
 from ..services.assistant import course_cards, is_smalltalk, is_urgent, rewrite, run_chat
 from ..services.engine import get_assistant, get_embedder, get_engine
 from ..services.helpdesk import CATEGORIES, PRIORITIES, HelpdeskReply, draft_request, guess_category
@@ -244,7 +245,10 @@ def escalate():
     errors = {}
     if not name or len(name) > 100:
         errors["name"] = tp("err_name")
-    if not EMAIL_RE.match(email) or len(email) > 200:
+    user = current_user()
+    if user is not None and not email:
+        email = user.email  # logged in: the reply comes to My requests
+    elif not EMAIL_RE.match(email) or len(email) > 200:
         errors["email"] = tp("err_email")
     turns = _chat_turns(data)
     if not any(t.get("role") == "user" for t in turns):
@@ -263,12 +267,15 @@ def escalate():
     entry = question_log.find(str(data.get("log_id") or "")[:32])
     if entry is not None and entry.source != "chat":
         entry = None
+    user = current_user()
     req = question_log.create_request(
         name=name, email=email, category=category, message=" ".join(last_question.split())[:500],
-        source="chat", entry=entry, transcript=transcript, ai_summary=summary, priority=priority)
-    ticket = f"HD-{req.id:05d}"
-    return jsonify({"ok": True, "ticket": ticket, "id": req.id,
-                    "message": tp("hd_ticket", ticket=ticket, email=email)})
+        source="chat", entry=entry, transcript=transcript, ai_summary=summary, priority=priority,
+        user_id=user.id if user else None)
+    out = {"ok": True, "ticket": req.ref, "id": req.id, "message": tp("hd_ticket", ticket=req.ref, email=email)}
+    if user is not None:
+        out.update(url=url_for("requests.detail", req_id=req.id), link=tp("open_ticket"))
+    return jsonify(out)
 
 
 @bp.post("/chat/helped")

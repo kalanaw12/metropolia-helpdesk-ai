@@ -13,7 +13,7 @@
 
 {% for item in items %}
 <article class="queue-item {{ item.status }}">
-  <h2 class="queue-q">{{ item.question }}</h2>
+  <h2 class="queue-q"><a href="{{ url_for('admin.ticket', req_id=item.id) }}">{{ item.ref }} · {{ item.question }}</a></h2>
   <div class="queue-meta">
     {% if item.category %}<span class="tag">{{ item.category }}</span>{% endif %}
     <span class="tag">{{ {'form': 'Form', 'chat': 'From the chat', 'refusal': 'Unanswered question'}.get(item.source, item.source) }}</span>

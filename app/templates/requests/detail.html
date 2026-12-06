@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "requests/_status.html" import status_badge %}
+{% from "requests/_timeline.html" import timeline %}
+{% from "requests/_attach_field.html" import attach_field %}
+{% block title %}{{ req.ref }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="{{ t('breadcrumbs') }}">
+  <ol><li><a href="{{ url_for('requests.my_requests') }}">{{ t('my_requests') }}</a></li><li aria-current="page">{{ req.ref }}</li></ol>
+</nav>
+<div class="page-head">
+  <h1>{{ req.ref }}</h1>
+  {{ status_badge(req.status) }}
+</div>
+<p class="ticket-meta">{{ t('cat_' ~ cat_key(req.category)) if req.category else '' }} · {{ t('sent_on', date=req.created_at|dt('%d.%m.%Y')) }}</p>
+
+<h2 class="visually-hidden">{{ t('timeline') }}</h2>
+{{ timeline(req, 'student') }}
+
+{% if req.status == 'resolved' %}
+<section class="card-box rate-staff" aria-labelledby="rate-h">
+  {% if req.staff_rating %}
+  <p id="rate-h"><span class="stars-static" aria-hidden="true">{{ '★' * req.staff_rating }}{{ '☆' * (5 - req.staff_rating) }}</span> {{ t('your_rating', n=req.staff_rating) }}</p>
+  {% else %}
+  <form method="post" action="{{ url_for('requests.rate', req_id=req.id) }}" class="rating rating--page">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <fieldset>
+      <legend id="rate-h">{{ t('rate_staff_q') }}</legend>
+      <div class="stars">
+        {% for n in range(1, 6) %}<button type="submit" name="rating" value="{{ n }}" aria-label="{{ t('rate_star', n=n) }}">★</button>{% endfor %}
+      </div>
+    </fieldset>
+    <label for="rate-comment">{{ t('rating_comment') }}</label>
+    <input id="rate-comment" name="comment" type="text" maxlength="500">
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+<form method="post" action="{{ url_for('requests.reply', req_id=req.id) }}" enctype="multipart/form-data" class="reply-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="reply-msg">{{ t('reply_label') }}</label>
+    <textarea id="reply-msg" name="message" rows="3" maxlength="5000"
+              {% if errors.message %}aria-invalid="true" aria-describedby="e-reply"{% endif %}></textarea>
+    {% if errors.message %}<p class="field-error" id="e-reply">{{ errors.message }}</p>{% endif %}
+    {% if req.status == 'resolved' %}<p class="hint">{{ t('reply_reopens') }}</p>{% endif %}
+  </div>
+  {{ attach_field(errors.files) }}
+  <button type="submit" class="button-full">{{ t('reply_btn') }}</button>
+</form>
+{% endblock %}
+{% block actionbar %}{% endblock %}

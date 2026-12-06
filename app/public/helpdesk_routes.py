@@ -12,9 +12,10 @@ from flask import (
     url_for,
 )
 
-from ..extensions import limiter
+from ..extensions import db, limiter
 from ..i18n import tp
-from ..services import question_log
+from ..services import question_log, tickets
+from ..services.accounts import current_user
 from ..services.helpdesk import CATEGORIES, faq_by_category
 from .routes import bp
 
@@ -43,9 +44,11 @@ def faq():
 def staff_request():
     """Service request form. Prefilled from a chat answer via ?category=&message=&log=."""
     src = request.form if request.method == "POST" else request.args
+    user = current_user()
     form = {
-        "name": (src.get("name") or "").strip(),
-        "email": (src.get("email") or "").strip(),
+        "name": (src.get("name") or (user.name if user else "")).strip(),
+        "email": (src.get("email") or (user.email if user and "@" in user.email and "." in user.email.split("@")[-1]
+                                       else "")).strip(),
         "category": src.get("category") if src.get("category") in CATEGORIES else "",
         "message": (src.get("message") or "").strip()[:MAX_MESSAGE],
         "log": (src.get("log") or "").strip()[:32],
@@ -57,7 +60,9 @@ def staff_request():
     if request.method == "POST":
         if not form["name"] or len(form["name"]) > 100:
             errors["name"] = tp("err_name")
-        if not EMAIL_RE.match(form["email"]) or len(form["email"]) > 200:
+        if user is not None and not form["email"]:
+            pass  # logged in: staff reply in My requests, an email is optional
+        elif not EMAIL_RE.match(form["email"]) or len(form["email"]) > 200:
             errors["email"] = tp("err_email")
         if not form["category"]:
             errors["category"] = tp("err_category")
@@ -65,12 +70,21 @@ def staff_request():
             errors["message"] = tp("err_message")
         if not errors:
             req = question_log.create_request(
-                name=form["name"], email=form["email"], category=form["category"],
-                message=form["message"], source="chat" if entry else "form", entry=entry)
-            session["last_request"] = {"ref": f"HD-{req.id:05d}", "category": req.category}
-            return redirect(url_for("public.request_sent"), code=303)
+                name=form["name"], email=form["email"] or (user.email if user else ""), category=form["category"],
+                message=form["message"], source="chat" if entry else "form", entry=entry,
+                user_id=user.id if user else None)
+            try:
+                tickets.save_attachments(req, request.files.getlist("files"))
+            except tickets.AttachmentError as exc:
+                db.session.delete(req)
+                db.session.commit()
+                errors["files"] = tp(str(exc))
+            else:
+                db.session.commit()
+                session["last_request"] = {"ref": req.ref, "category": req.category, "id": req.id}
+                return redirect(url_for("public.request_sent"), code=303)
     return render_template("request.html", form=form, errors=errors, categories=CATEGORIES,
-                           cat_key=_cat_key, from_chat=entry is not None), (400 if errors else 200)
+                           cat_key=_cat_key, from_chat=entry is not None, user=user), (400 if errors else 200)
 
 
 @bp.get("/request/sent")
@@ -79,7 +93,7 @@ def request_sent():
     if not last:
         return redirect(url_for("public.staff_request"))
     return render_template("request_sent.html", ref=last["ref"], category=last["category"],
-                           cat_key=_cat_key)
+                           cat_key=_cat_key, req_id=last.get("id"), user=current_user())
 
 
 # --- PWA --------------------------------------------------------------------

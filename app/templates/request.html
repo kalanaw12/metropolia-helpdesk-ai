@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "requests/_attach_field.html" import attach_field %}
 {% block title %}{{ t('request_h1') }}{% endblock %}
 {% block content %}
 <nav class="crumbs" aria-label="{{ t('breadcrumbs') }}">
@@ -9,7 +10,8 @@
 {% if from_chat %}<p class="flash" role="status">{{ t('request_prefilled') }}</p>{% endif %}
 {% if errors %}<div class="error-box" role="alert">{{ t('request_errors', n=errors|length) }}</div>{% endif %}
 
-<form method="post" action="{{ url_for('public.staff_request') }}" novalidate class="measure" id="request-form">
+<form method="post" action="{{ url_for('public.staff_request') }}" novalidate class="measure" id="request-form"
+      enctype="multipart/form-data" data-similar="{{ url_for('requests.similar') }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <input type="hidden" name="log" value="{{ form.log }}">
 
@@ -22,10 +24,10 @@
 
   <div class="field">
     <label for="r-email">{{ t('f_email') }}</label>
-    <input id="r-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" required
+    <input id="r-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" {% if not user %}required{% endif %}
            value="{{ form.email }}" aria-describedby="h-email{% if errors.email %} e-email{% endif %}"
            {% if errors.email %}aria-invalid="true"{% endif %}>
-    <p class="hint" id="h-email">{{ t('f_email_hint') }}</p>
+    <p class="hint" id="h-email">{{ t('f_email_optional') if user else t('f_email_hint') }}</p>
     {% if errors.email %}<p class="field-error" id="e-email">{{ errors.email }}</p>{% endif %}
   </div>
 
@@ -46,6 +48,14 @@
               {% if errors.message %}aria-invalid="true" aria-describedby="e-message"{% endif %}>{{ form.message }}</textarea>
     {% if errors.message %}<p class="field-error" id="e-message">{{ errors.message }}</p>{% endif %}
   </div>
+
+  <section class="similar-box" id="similar-box" hidden aria-live="polite" aria-labelledby="similar-h">
+    <h2 id="similar-h">{{ t('similar_title') }}</h2>
+    <p class="hint">{{ t('similar_lead') }}</p>
+    <div id="similar-items"></div>
+  </section>
+
+  {{ attach_field(errors.files) }}
 
   <button type="submit" class="button-full">{{ t('send_request') }}</button>
   <p class="hint">{{ t('request_after') }}</p>

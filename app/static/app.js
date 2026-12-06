@@ -21,6 +21,55 @@
     });
   });
 
+  // ---------- new request: "Did one of these help?" while the student types ----------
+  var requestForm = document.getElementById("request-form");
+  if (requestForm && requestForm.dataset.similar) {
+    var box = document.getElementById("similar-box");
+    var itemsBox = document.getElementById("similar-items");
+    var msg = document.getElementById("r-message");
+    var timer = null, lastQ = "";
+    var lookUp = function () {
+      var q = msg.value.trim();
+      if (q.length < 12 || q === lastQ) { return; }
+      lastQ = q;
+      fetch(requestForm.dataset.similar + "?q=" + encodeURIComponent(q), { credentials: "same-origin" })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          itemsBox.textContent = "";
+          (data.items || []).forEach(function (item) {
+            var d = document.createElement("details");
+            d.className = "similar-item";
+            var sum = document.createElement("summary");
+            sum.textContent = item.q;
+            var a = document.createElement("p");
+            a.textContent = item.a;
+            d.appendChild(sum); d.appendChild(a);
+            itemsBox.appendChild(d);
+          });
+          box.hidden = !(data.items || []).length;
+        }).catch(function () { /* optional help only */ });
+    };
+    msg.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(lookUp, 600); });
+    if (msg.value.trim()) { lookUp(); }
+  }
+
+  // ---------- the bell: unread count, refreshed every minute ----------
+  var bell = document.querySelector("[data-bell]");
+  if (bell) {
+    var bellCount = bell.querySelector(".bell-count");
+    var refreshBell = function () {
+      if (document.hidden) { return; }
+      fetch(bell.dataset.countUrl, { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (d) {
+        bellCount.textContent = d.unread;
+        bellCount.hidden = !d.unread;
+        bell.setAttribute("aria-label", d.unread ? bell.dataset.labelUnread.replace("{n}", d.unread) : bell.dataset.label);
+        document.dispatchEvent(new CustomEvent("hd:notifications", { detail: d }));
+      }).catch(function () { /* offline */ });
+    };
+    setInterval(refreshBell, 60000);
+    document.addEventListener("visibilitychange", refreshBell);
+  }
+
   var panel = document.getElementById("chat-panel");
   var fab = document.getElementById("chat-fab");
   if (!panel || !fab || typeof panel.showModal !== "function") { registerWorker(); return; }
@@ -568,6 +617,9 @@
       }
       var nameIn = field("name", S.name, "text", "name");
       var emailIn = field("email", S.email, "email", "email");
+      nameIn.value = T.userName || "";
+      emailIn.value = T.userEmail || "";
+      if (T.userName) { emailIn.required = false; }   // logged in: the reply comes to My requests
       var buttons = el("div", "msg-actions");
       var sendBtn = el("button", null, S.send); sendBtn.type = "submit";
       var cancel = el("button", "secondary", S.cancel); cancel.type = "button";

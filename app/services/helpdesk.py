@@ -497,8 +497,8 @@ def _faq_bm25():
 _faq_vectors = {}
 
 
-def match_faq(question, embedder=None):
-    """Closest sample FAQ entry and a 0..1 score, or None if nothing is close enough."""
+def _faq_scores(question, embedder=None):
+    """Every FAQ entry with a 0..1 closeness score to the question."""
     items = load_faq()
     tokens = tokenize(question)
     bm = _faq_bm25().get_scores(tokens) if tokens else np.zeros(len(items))
@@ -513,9 +513,24 @@ def match_faq(question, embedder=None):
         scores = np.maximum(sem, 0.35 * bm + 0.65 * sem)
     else:
         scores = bm
+    return items, scores
+
+
+def match_faq(question, embedder=None):
+    """Closest sample FAQ entry and a 0..1 score, or None if nothing is close enough."""
+    items, scores = _faq_scores(question, embedder)
     best = int(np.argmax(scores))
     score = float(scores[best])
     return (items[best], score) if score >= FAQ_MATCH else None
+
+
+def similar_faq(question, embedder=None, k=3, min_score=0.42):
+    """Solved questions close to a new request, best first ("Did one of these help?")."""
+    if len(" ".join((question or "").split())) < 8:
+        return []
+    items, scores = _faq_scores(question, embedder)
+    order = np.argsort(-scores)[:k]
+    return [dict(items[i], score=round(float(scores[i]), 3)) for i in order if scores[i] >= min_score]
 
 
 CATEGORY_WORDS = {

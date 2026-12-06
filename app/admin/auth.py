@@ -49,7 +49,13 @@ def log_out():
 
 
 def is_admin():
-    return bool(session.get(SESSION_KEY)) and admin_enabled()
+    """Staff: the shared staff password, or a staff account (services/accounts.py)."""
+    if bool(session.get(SESSION_KEY)) and admin_enabled():
+        return True
+    from ..services.accounts import current_user
+
+    user = current_user()
+    return user is not None and user.is_staff
 
 
 def admin_required(view):

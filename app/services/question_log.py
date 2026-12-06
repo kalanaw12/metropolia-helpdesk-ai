@@ -49,7 +49,7 @@ def log_helpdesk(question, reply, lang, latency_ms):
 
 
 def create_request(*, name, email, category, message, source, entry=None, transcript="", ai_summary=None,
-                   priority="normal"):
+                   priority="normal", user_id=None):
     """Save a request from the staff form or the chat. A request started from a chat answer links to it."""
     req = StaffRequest(
         log=entry,
@@ -61,6 +61,7 @@ def create_request(*, name, email, category, message, source, entry=None, transc
         ai_summary=(ai_summary if ai_summary is not None else (entry.summary if entry is not None else ""))[:300],
         transcript=transcript[:20000],
         priority=priority if priority in ("low", "normal", "high") else "normal",
+        user_id=user_id,
         source=source,
     )
     db.session.add(req)

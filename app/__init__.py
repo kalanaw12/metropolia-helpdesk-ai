@@ -28,6 +28,7 @@ def create_app(config_object=None):
     init_security(app)
 
     from . import models  # noqa: F401 - register tables for Alembic
+    from .accounts import bp as accounts_bp
     from .admin import data_routes  # noqa: F401 - adds data management to the admin blueprint
     from .admin.auth import init_admin_auth
     from .admin.routes import bp as admin_bp
@@ -36,10 +37,13 @@ def create_app(config_object=None):
     from .chat import bp as chat_bp
     from .public import feedback_routes, helpdesk_routes, planner_routes  # noqa: F401 - add routes to the blueprint
     from .public.routes import bp as public_bp
+    from .requests import bp as requests_bp
 
     init_admin_auth(app)
     app.register_blueprint(public_bp)
     app.register_blueprint(chat_bp)
+    app.register_blueprint(accounts_bp)
+    app.register_blueprint(requests_bp)
     app.register_blueprint(admin_bp)
     api.init_app(app)
     api.register_blueprint(api_bp)
@@ -69,6 +73,19 @@ def _register_template_helpers(app):
     from .services.data_loader import data_status
 
     app.jinja_env.globals["t"] = t
+    from .chat.routes import cat_key
+
+    app.jinja_env.globals["cat_key"] = cat_key
+
+    @app.template_filter("dt")
+    def local_time(value, fmt="%d.%m.%Y %H:%M"):
+        """Stored times are UTC; show them in Helsinki time."""
+        from datetime import UTC
+        from zoneinfo import ZoneInfo
+
+        if value is None:
+            return ""
+        return value.replace(tzinfo=UTC).astimezone(ZoneInfo("Europe/Helsinki")).strftime(fmt)
 
     @app.template_filter("credits")
     def credits_filter(value):
@@ -81,8 +98,17 @@ def _register_template_helpers(app):
         except Exception:  # database not created yet
             status = {"source": "none", "loaded_at": None, "count": 0}
         from .admin.auth import is_admin
+        from .services.accounts import current_user
 
+        user = current_user()
+        unread = 0
+        if user is not None:
+            from .models import Notification
+
+            unread = Notification.query.filter_by(user_id=user.id, read=False).count()
         return {
+            "current_user": user,
+            "unread_count": unread,
             "data_status": status,
             "contact_url": contact_url(),
             "study_guide_url": STUDY_GUIDE_URL,

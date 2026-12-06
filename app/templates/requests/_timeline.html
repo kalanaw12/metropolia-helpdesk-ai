@@ -1,0 +1,40 @@
+{# The ticket timeline, shared by the student page and the staff page. viewer: "student" or "staff". #}
+{% macro timeline(req, viewer) -%}
+<ol class="timeline">
+  <li class="tl-item tl-student">
+    <div class="tl-head"><strong>{{ t('you') if viewer == 'student' else (req.name or 'Student') }}</strong>
+      <time datetime="{{ req.created_at.isoformat() }}">{{ req.created_at|dt('%d.%m.%Y %H:%M') }}</time></div>
+    <p class="tl-kind">{{ t('request_started') }}</p>
+    <p class="tl-body">{{ req.question }}</p>
+    {% if req.source == 'chat' and req.transcript %}<p class="hint">{{ t('from_chat_note') }}</p>{% endif %}
+    {% set first_files = req.attachments | selectattr('message_id', 'none') | list %}
+    {% if first_files %}{{ files(first_files) }}{% endif %}
+  </li>
+  {% for m in req.messages %}
+  {% if m.kind == 'status' %}
+  <li class="tl-item tl-status"{% if loop.last %} id="latest"{% endif %}>
+    <span>{{ t('status_changed', status=t('status_' ~ m.body)) }}</span>
+    <time datetime="{{ m.created_at.isoformat() }}">{{ m.created_at|dt('%d.%m. %H:%M') }}</time>
+  </li>
+  {% else %}
+  <li class="tl-item tl-{{ m.author_role }}"{% if loop.last %} id="latest"{% endif %}>
+    <div class="tl-head"><strong>{% if m.author_role == viewer %}{{ t('you') }}{% else %}{{ m.author_name or t('staff_label') }}{% endif %}{% if m.author_role == 'staff' and viewer == 'student' %} · {{ t('staff_label') }}{% endif %}</strong>
+      <time datetime="{{ m.created_at.isoformat() }}">{{ m.created_at|dt('%d.%m.%Y %H:%M') }}</time></div>
+    {% if m.body %}<p class="tl-body">{{ m.body }}</p>{% endif %}
+    {% if m.attachments %}{{ files(m.attachments) }}{% endif %}
+  </li>
+  {% endif %}
+  {% endfor %}
+</ol>
+{%- endmacro %}
+
+{% macro files(items) -%}
+<ul class="file-list" aria-label="{{ t('attachments') }}">
+  {% for a in items %}
+  <li><a href="{{ url_for('requests.attachment', att_id=a.id) }}" target="_blank" rel="noopener">
+    {% if a.mime.startswith('image/') %}<img src="{{ url_for('requests.attachment', att_id=a.id) }}" alt="" loading="lazy">{% else %}<span class="file-icon" aria-hidden="true">PDF</span>{% endif %}
+    <span>{{ a.filename }} <small>({{ (a.size / 1024)|round|int }} kB)</small></span></a></li>
+  {% endfor %}
+</ul>
+{%- endmacro %}
+{% block actionbar %}{% endblock %}

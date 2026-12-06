@@ -32,8 +32,18 @@
           <li><a href="{{ url_for('public.index') }}" {% if ep in ('public.index', 'public.ask') %}aria-current="page"{% endif %}>{{ t('nav_course_finder') }}</a></li>
           <li><a href="{{ url_for('public.planner') }}" {% if ep.startswith('public.plan') %}aria-current="page"{% endif %}>{{ t('nav_planner') }}</a></li>
           {% if is_admin %}<li><a href="{{ url_for('admin.dashboard') }}" {% if ep.startswith('admin.') %}aria-current="page"{% endif %}>{{ t('nav_staff') }}</a></li>{% endif %}
+          {% if current_user %}<li><a href="{{ url_for('requests.my_requests') }}" {% if ep.startswith('requests.') %}aria-current="page"{% endif %}>{{ t('my_requests') }}</a></li>
+          {% else %}<li><a href="{{ url_for('accounts.login') }}">{{ t('log_in') }}</a></li>{% endif %}
           <li><a class="button small" href="{{ url_for('public.staff_request') }}">{{ t('send_request') }}</a></li>
         </ul>
+        {% if current_user %}
+        <a class="bell" href="{{ url_for('requests.notifications') }}" data-bell data-count-url="{{ url_for('requests.notification_count') }}"
+           data-label="{{ t('notifications') }}" data-label-unread="{{ t('notif_unread', n='{n}') }}"
+           aria-label="{{ t('notif_unread', n=unread_count) if unread_count else t('notifications') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span class="bell-count" {% if not unread_count %}hidden{% endif %}>{{ unread_count }}</span>
+        </a>
+        {% endif %}
         <a href="{{ url_for('public.set_language', code='fi' if lang == 'en' else 'en', next=request.full_path) }}"
            lang="{{ 'fi' if lang == 'en' else 'en' }}" hreflang="{{ 'fi' if lang == 'en' else 'en' }}" class="lang-switch">{{ t('lang_switch') }}</a>
         <details class="menu">
@@ -44,6 +54,9 @@
               <li><a href="{{ url_for('chat.page') }}" {% if ep == 'chat.page' %}aria-current="page"{% endif %}>{{ t('ask_ai') }}</a></li>
               <li><a href="{{ url_for('public.staff_request') }}" {% if ep == 'public.staff_request' %}aria-current="page"{% endif %}>{{ t('send_request') }}</a></li>
               <li><a href="{{ url_for('public.faq') }}" {% if ep == 'public.faq' %}aria-current="page"{% endif %}>{{ t('nav_faq') }}</a></li>
+              {% if current_user %}
+              <li><a href="{{ url_for('requests.my_requests') }}" {% if ep.startswith('requests.') %}aria-current="page"{% endif %}>{{ t('my_requests') }}</a></li>
+              {% endif %}
             </ul>
             <p class="menu-group">{{ t('menu_courses') }}</p>
             <ul>
@@ -56,8 +69,17 @@
             <ul>
               <li><a href="{{ url_for('public.about') }}">{{ t('nav_about') }}</a></li>
               <li><a href="{{ url_for('public.privacy') }}">{{ t('nav_privacy') }}</a></li>
-              <li><a href="{{ url_for('admin.dashboard') if is_admin else url_for('admin.login') }}">{{ t('nav_staff') if is_admin else t('staff_login') }}</a></li>
+              {% if is_admin %}<li><a href="{{ url_for('admin.dashboard') }}">{{ t('nav_staff') }}</a></li>{% endif %}
             </ul>
+            {% if current_user %}
+            <form method="post" action="{{ url_for('accounts.logout') }}" class="menu-account">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <span>{{ current_user.name }}</span>
+              <button type="submit" class="secondary small">{{ t('log_out') }}</button>
+            </form>
+            {% else %}
+            <p class="menu-account"><a class="button small" href="{{ url_for('accounts.login') }}">{{ t('log_in') }}</a></p>
+            {% endif %}
           </div>
         </details>
       </nav>

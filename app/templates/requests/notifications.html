@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ t('notifications') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('notifications') }}</h1>
+  {% if items|selectattr('read', 'false')|list %}
+  <form method="post" action="{{ url_for('requests.notifications_read') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="secondary small">{{ t('mark_all_read') }}</button>
+  </form>
+  {% endif %}
+</div>
+{% if items %}
+<ul class="notif-list">
+  {% for n in items %}
+  <li><a class="notif {{ '' if n.read else 'is-unread' }}" href="{{ url_for('requests.open_notification', note_id=n.id) }}">
+    <span>{{ n.text }}</span><time datetime="{{ n.created_at.isoformat() }}">{{ n.created_at|dt('%d.%m. %H:%M') }}</time></a></li>
+  {% endfor %}
+</ul>
+{% else %}<p class="empty-state">{{ t('no_notifications') }}</p>{% endif %}
+{% endblock %}
+{% block actionbar %}{% endblock %}

@@ -1,0 +1,9 @@
+{% macro attach_field(error) -%}
+<div class="field">
+  <label for="f-files">{{ t('attach_files') }}</label>
+  <input id="f-files" name="files" type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf"
+         aria-describedby="h-files{% if error %} e-files{% endif %}" {% if error %}aria-invalid="true"{% endif %}>
+  <p class="hint" id="h-files">{{ t('attach_hint') }}</p>
+  {% if error %}<p class="field-error" id="e-files">{{ error }}</p>{% endif %}
+</div>
+{%- endmacro %}

@@ -1,0 +1,34 @@
+{% extends "admin/_base.html" %}
+{% from "requests/_status.html" import status_badge %}
+{% from "requests/_timeline.html" import timeline, files %}
+{% block title %}{{ req.ref }} · Staff{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumbs"><ol><li><a href="{{ url_for('admin.queue') }}">Ticket queue</a></li><li aria-current="page">{{ req.ref }}</li></ol></nav>
+<div class="page-head">
+  <h1>{{ req.ref }}</h1>
+  {{ status_badge(req.status) }}
+</div>
+<p class="ticket-meta">{{ req.category or 'No category' }} · priority <strong>{{ req.priority }}</strong> · {{ req.name }}{% if req.email %} · <a href="mailto:{{ req.email }}">{{ req.email }}</a>{% endif %}{% if not req.user_id %} · no student account: reply by email{% endif %}</p>
+{% if req.ai_summary %}<p class="card-box"><strong>AI summary:</strong> {{ req.ai_summary }}</p>{% endif %}
+{% if req.transcript %}<details class="transcript"><summary>Chat transcript</summary><pre>{{ req.transcript }}</pre></details>{% endif %}
+{% if req.staff_rating %}<p>Student rating: {{ '★' * req.staff_rating }}{{ '☆' * (5 - req.staff_rating) }}{% if req.staff_rating_comment %} “{{ req.staff_rating_comment }}”{% endif %}</p>{% endif %}
+
+<h2>Timeline</h2>
+{{ timeline(req, 'staff') }}
+
+{% if error %}<div class="error-box" role="alert">{{ error }}</div>{% endif %}
+<form method="post" action="{{ url_for('admin.ticket_reply', req_id=req.id) }}" class="reply-form" id="staff-reply">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="staff-msg">Reply to the student</label>
+    <textarea id="staff-msg" name="message" rows="5" maxlength="5000"></textarea>
+  </div>
+  <div class="field">
+    <label for="staff-status">Status</label>
+    <select id="staff-status" name="status">
+      {% for s in statuses %}<option value="{{ s }}" {% if s == req.status %}selected{% endif %}>{{ {'open': 'Sent', 'in_progress': 'In progress', 'resolved': 'Solved'}[s] }}</option>{% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="button-full">Send</button>
+</form>
+{% endblock %}

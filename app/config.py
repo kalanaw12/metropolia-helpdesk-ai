@@ -91,7 +91,10 @@ class Config:
 
     MAX_QUESTION_LENGTH = 500
     # Largest accepted request body (course import files).
-    MAX_CONTENT_LENGTH = 2 * 1024 * 1024
+    MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # three 5 MB attachments with a request
+    UPLOAD_DIR = os.environ.get("UPLOAD_DIR")  # default: instance/uploads
+    # Demo accounts (student@demo / demo123, staff@demo / demo123). Set DEMO_ACCOUNTS=0 to switch off.
+    DEMO_ACCOUNTS = os.environ.get("DEMO_ACCOUNTS", "1") == "1"
     LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
     LOG_JSON = _bool("LOG_JSON", True)
 

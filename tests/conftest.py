@@ -40,9 +40,10 @@ def bm25_engine(sample_courses):
 
 
 @pytest.fixture
-def app(embed_cache):
+def app(embed_cache, tmp_path):
     class Cfg(TestConfig):
         EMBEDDING_CACHE_DIR = embed_cache
+        UPLOAD_DIR = str(tmp_path / "uploads")
 
     app = create_app(Cfg)
     logging.getLogger("studyguide").setLevel(logging.WARNING)

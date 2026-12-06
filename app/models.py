@@ -183,7 +183,8 @@ class StaffRequest(db.Model):
                        nullable=True, index=True)
     created_at = db.Column(db.DateTime, nullable=False, default=utcnow, index=True)
     question = db.Column(db.String(500), nullable=False)
-    status = db.Column(db.String(10), nullable=False, default="open", index=True)  # open / resolved
+    # open ("Sent") / in_progress ("In progress") / resolved ("Solved")
+    status = db.Column(db.String(12), nullable=False, default="open", index=True)
     staff_note = db.Column(db.Text, nullable=False, default="")
     resolved_at = db.Column(db.DateTime, nullable=True)
     name = db.Column(db.String(100), nullable=False, default="", server_default="")
@@ -194,8 +195,94 @@ class StaffRequest(db.Model):
     priority = db.Column(db.String(10), nullable=False, default="normal", server_default="normal", index=True)
     # "form" (service request form), "chat" (from an AI answer) or "refusal" (an unanswered question)
     source = db.Column(db.String(10), nullable=False, default="refusal", server_default="refusal")
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"), nullable=True, index=True)
+    assigned_to_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"), nullable=True, index=True)
+    updated_at = db.Column(db.DateTime, nullable=True)
+    first_reply_at = db.Column(db.DateTime, nullable=True)  # for the average response time
+    staff_rating = db.Column(db.Integer, nullable=True)  # 1-5 from the student after "Solved"
+    staff_rating_comment = db.Column(db.String(500), nullable=False, default="", server_default="")
 
     log = db.relationship("QuestionLog")
+    user = db.relationship("User", foreign_keys=[user_id])
+    assigned_to = db.relationship("User", foreign_keys=[assigned_to_id])
+    messages = db.relationship("TicketMessage", back_populates="request", cascade="all, delete-orphan",
+                               order_by="TicketMessage.created_at")
+    attachments = db.relationship("Attachment", back_populates="request", cascade="all, delete-orphan",
+                                  order_by="Attachment.created_at")
+
+    @property
+    def ref(self):
+        return f"HD-{self.id:05d}"
+
+
+class User(db.Model):
+    """A student or a staff member. Passwords are stored as salted hashes only."""
+
+    __tablename__ = "user"
+
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(200), nullable=False, unique=True, index=True)
+    name = db.Column(db.String(100), nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(10), nullable=False, default="student", index=True)  # student / staff
+    programme = db.Column(db.String(120), nullable=False, default="", server_default="")
+    year = db.Column(db.Integer, nullable=True)
+    interests = db.Column(db.String(300), nullable=False, default="", server_default="")
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+
+    @property
+    def is_staff(self):
+        return self.role == "staff"
+
+
+class TicketMessage(db.Model):
+    """One entry in a ticket's timeline: a message or a status change."""
+
+    __tablename__ = "ticket_message"
+
+    id = db.Column(db.Integer, primary_key=True)
+    request_id = db.Column(db.Integer, db.ForeignKey("staff_request.id", ondelete="CASCADE"),
+                           nullable=False, index=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+    author_role = db.Column(db.String(10), nullable=False)  # student / staff / system
+    author_name = db.Column(db.String(100), nullable=False, default="")
+    kind = db.Column(db.String(10), nullable=False, default="message")  # message / status
+    body = db.Column(db.Text, nullable=False, default="")
+
+    request = db.relationship("StaffRequest", back_populates="messages")
+    attachments = db.relationship("Attachment", back_populates="message")
+
+
+class Attachment(db.Model):
+    """A file on a request: an image or a PDF, stored under instance/uploads with a random name."""
+
+    __tablename__ = "attachment"
+
+    id = db.Column(db.Integer, primary_key=True)
+    request_id = db.Column(db.Integer, db.ForeignKey("staff_request.id", ondelete="CASCADE"),
+                           nullable=False, index=True)
+    message_id = db.Column(db.Integer, db.ForeignKey("ticket_message.id", ondelete="SET NULL"), nullable=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+    filename = db.Column(db.String(120), nullable=False)  # cleaned original name, shown to people
+    stored_name = db.Column(db.String(64), nullable=False, unique=True)
+    mime = db.Column(db.String(40), nullable=False)
+    size = db.Column(db.Integer, nullable=False)
+
+    request = db.relationship("StaffRequest", back_populates="attachments")
+    message = db.relationship("TicketMessage", back_populates="attachments")
+
+
+class Notification(db.Model):
+    """In-app notification (the bell): a staff reply or a status change."""
+
+    __tablename__ = "notification"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow, index=True)
+    text = db.Column(db.String(300), nullable=False)
+    url = db.Column(db.String(300), nullable=False, default="")
+    read = db.Column(db.Boolean, nullable=False, default=False, index=True)
 
 
 class Meta(db.Model):

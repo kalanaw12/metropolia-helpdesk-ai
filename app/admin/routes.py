@@ -1,11 +1,11 @@
 import csv
 import io
 
-from flask import Blueprint, Response, flash, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, flash, redirect, render_template, request, url_for
 
 from ..extensions import db, limiter
 from ..models import QuestionLog, StaffRequest, utcnow
-from ..services import retention, stats
+from ..services import accounts, retention, stats, tickets
 from .auth import admin_enabled, admin_required, check_password, log_in, log_out, safe_next
 
 bp = Blueprint("admin", __name__, url_prefix="/staff")
@@ -34,7 +34,42 @@ def login():
 @bp.post("/logout")
 def logout():
     log_out()
-    return redirect(url_for("public.index"))
+    accounts.log_out()
+    return redirect(url_for("public.home"))
+
+
+def _staff_name():
+    user = accounts.current_user()
+    return user.name if user is not None and user.is_staff else "Helpdesk staff"
+
+
+@bp.get("/tickets/<int:req_id>")
+@admin_required
+def ticket(req_id):
+    req = db.get_or_404(StaffRequest, req_id)
+    return render_template("admin/ticket.html", req=req, statuses=tickets.STATUSES, error=None)
+
+
+@bp.post("/tickets/<int:req_id>")
+@admin_required
+def ticket_reply(req_id):
+    """Staff reply and/or status change. The student sees it in the timeline and gets a notification."""
+    req = db.get_or_404(StaffRequest, req_id)
+    body = (request.form.get("message") or "").strip()
+    status = request.form.get("status") or req.status
+    if status not in tickets.STATUSES:
+        abort(400)
+    if body:
+        tickets.staff_reply(req, _staff_name(), body, status if status != req.status else None)
+        flash("Reply sent to the student.")
+    elif status != req.status:
+        tickets.set_status(req, status, _staff_name())
+        flash("Status changed.")
+    else:
+        return render_template("admin/ticket.html", req=req, statuses=tickets.STATUSES,
+                               error="Write a reply or choose a new status."), 400
+    db.session.commit()
+    return redirect(url_for("admin.ticket", req_id=req.id), code=303)
 
 
 @bp.get("/")

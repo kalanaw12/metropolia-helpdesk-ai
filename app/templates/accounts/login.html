@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ t('login_h1') }}{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ t('login_h1') }}</h1>
+  <p class="lead">{{ t('login_lead') }}</p>
+  {% if error %}<div class="error-box" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('accounts.login') }}" class="stack-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="field">
+      <label for="l-email">{{ t('f_email') }}</label>
+      <input id="l-email" name="email" type="text" autocomplete="username" inputmode="email" required value="{{ email }}"
+             {% if error %}aria-invalid="true"{% endif %}>
+    </div>
+    <div class="field">
+      <label for="l-password">{{ t('f_password') }}</label>
+      <input id="l-password" name="password" type="password" autocomplete="current-password" required
+             {% if error %}aria-invalid="true"{% endif %}>
+    </div>
+    <button type="submit" class="button-full">{{ t('login_btn') }}</button>
+  </form>
+  <p class="hint demo-note">{{ t('demo_accounts') }}</p>
+</div>
+{% endblock %}
+{% block actionbar %}{% endblock %}

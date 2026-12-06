@@ -1,45 +1,52 @@
 {% extends "admin/_base.html" %}
-{% block title %}Review queue{% endblock %}
+{% from "requests/_status.html" import status_badge %}
+{% block title %}Tickets{% endblock %}
 {% block content %}
-<h1>Review queue</h1>
-<p class="hint">Requests from the service request form and from the chat, and questions the course finder could not
-  answer. Form and chat requests carry the student's name and email; refusals are anonymous.</p>
+<h1>Tickets</h1>
+<p class="hint">Requests from the form and the chat, and questions the course finder could not answer. High priority first.</p>
 
-<ul class="tabs">
-  {% for key, label in [('open', 'Open'), ('resolved', 'Resolved'), ('all', 'All')] %}
-  <li><a href="{{ url_for('admin.queue', show=key) }}" {% if show == key %}aria-current="page"{% endif %}>{{ label }}</a></li>
+<form method="get" class="filter-bar" role="search" aria-label="Filter tickets">
+  <div class="field-inline"><label for="f-q">Search</label>
+    <input id="f-q" name="q" type="search" value="{{ f.q }}" placeholder="Text, name, email or HD-number"></div>
+  <div class="field-inline"><label for="f-show">Status</label>
+    <select id="f-show" name="show">
+      {% for v, label in [('active', 'Sent + in progress'), ('open', 'Sent'), ('in_progress', 'In progress'), ('resolved', 'Solved'), ('all', 'All')] %}
+      <option value="{{ v }}" {% if f.show == v %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></div>
+  <div class="field-inline"><label for="f-category">Category</label>
+    <select id="f-category" name="category"><option value="">All</option>
+      {% for c in categories %}<option value="{{ c }}" {% if f.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select></div>
+  <div class="field-inline"><label for="f-priority">Priority</label>
+    <select id="f-priority" name="priority"><option value="">All</option>
+      {% for p in ['high', 'normal', 'low'] %}<option value="{{ p }}" {% if f.priority == p %}selected{% endif %}>{{ p|capitalize }}</option>{% endfor %}
+    </select></div>
+  <div class="field-inline"><label for="f-assigned">Assigned</label>
+    <select id="f-assigned" name="assigned"><option value="">Anyone</option>
+      <option value="me" {% if f.assigned == 'me' %}selected{% endif %}>To me</option>
+      <option value="none" {% if f.assigned == 'none' %}selected{% endif %}>Nobody</option>
+    </select></div>
+  <button type="submit">Filter</button>
+  {% if f.q or f.category or f.priority or f.assigned or f.show != 'active' %}<a href="{{ url_for('admin.queue') }}" class="clear-link">Clear</a>{% endif %}
+</form>
+
+<p class="hint" aria-live="polite">{{ items|length }} ticket{{ '' if items|length == 1 else 's' }}</p>
+<ul class="ticket-list">
+  {% for item in items %}
+  <li class="queue-item">
+    <a class="ticket-card" href="{{ url_for('admin.ticket', req_id=item.id) }}">
+      <span class="ticket-top"><span class="ticket-ref">{{ item.ref }}</span>
+        <span>{% if item.priority == 'high' %}<span class="prio prio-high">High</span>{% elif item.priority == 'low' %}<span class="prio prio-low">Low</span>{% endif %}
+        {{ status_badge(item.status) }}</span></span>
+      <span class="ticket-q">{{ item.question }}</span>
+      {% if item.ai_summary and item.ai_summary != item.question %}<span class="hint">AI summary: {{ item.ai_summary }}</span>{% endif %}
+      <span class="ticket-meta">{{ item.category or 'No category' }} · {{ {'form': 'Form', 'chat': 'From the chat', 'refusal': 'Unanswered question'}.get(item.source, item.source) }}
+        {% if item.name or item.email %} · {{ item.name }}{% if item.email %} ({{ item.email }}){% endif %}{% endif %}
+        · {{ item.created_at|dt('%d.%m. %H:%M') }}{% if item.assigned_to %} · → {{ item.assigned_to.name }}{% endif %}</span>
+    </a>
+  </li>
+  {% else %}
+  <li class="empty-state">No tickets match these filters.</li>
   {% endfor %}
 </ul>
-
-{% for item in items %}
-<article class="queue-item {{ item.status }}">
-  <h2 class="queue-q"><a href="{{ url_for('admin.ticket', req_id=item.id) }}">{{ item.ref }} · {{ item.question }}</a></h2>
-  <div class="queue-meta">
-    {% if item.category %}<span class="tag">{{ item.category }}</span>{% endif %}
-    <span class="tag">{{ {'form': 'Form', 'chat': 'From the chat', 'refusal': 'Unanswered question'}.get(item.source, item.source) }}</span>
-  </div>
-  {% if item.name or item.email %}<p>{{ item.name }}{% if item.email %} · <a href="mailto:{{ item.email }}">{{ item.email }}</a>{% endif %}</p>{% endif %}
-  {% if item.ai_summary %}<p class="hint">AI summary: {{ item.ai_summary }}</p>{% endif %}
-  {% if item.transcript %}<details class="transcript"><summary>Chat transcript (ticket HD-{{ '%05d'|format(item.id) }})</summary><pre>{{ item.transcript }}</pre></details>{% endif %}
-  <p class="hint">Sent {{ item.created_at.strftime('%Y-%m-%d %H:%M') }} UTC
-    {% if item.log %}· confidence {{ '%.2f'|format(item.log.confidence) }} · {{ item.log.reason|replace('_', ' ') or 'answered' }}{% endif %}
-    · <strong>{{ item.status }}</strong>{% if item.resolved_at %} {{ item.resolved_at.strftime('%Y-%m-%d') }}{% endif %}</p>
-  <form method="post" action="{{ url_for('admin.queue_update', item_id=item.id) }}">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <input type="hidden" name="show" value="{{ show }}">
-    <label for="note-{{ item.id }}">Staff note</label>
-    <textarea id="note-{{ item.id }}" name="note" rows="2" maxlength="2000">{{ item.staff_note }}</textarea>
-    <div class="button-row">
-      {% if item.status == 'open' %}
-      <button type="submit" name="action" value="resolve">Mark resolved</button>
-      {% else %}
-      <button type="submit" name="action" value="reopen" class="secondary">Reopen</button>
-      {% endif %}
-      <button type="submit" name="action" value="save" class="secondary">Save note</button>
-    </div>
-  </form>
-</article>
-{% else %}
-<p>Nothing here.</p>
-{% endfor %}
 {% endblock %}

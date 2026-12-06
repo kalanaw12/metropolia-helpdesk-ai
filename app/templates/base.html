@@ -138,5 +138,6 @@
   {% include "_assistant.html" %}
   {% endif %}
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

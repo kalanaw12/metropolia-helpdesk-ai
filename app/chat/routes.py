@@ -111,7 +111,8 @@ def _chat_events(question, history, image=None):
         category = "Study Affairs" if codes else (
             "Student Wellbeing" if kind == "safety" else guess_category(f"{question} {text}"))
         source = {"gemini": "gemini", "search": "gemini"}.get(ev["source"], ev["source"])
-        reply = HelpdeskReply(text, category, "high" if ev.get("confidence") == "sure" else "low",
+        confident = ev.get("confidence") == "sure" or kind in ("smalltalk", "decline")
+        reply = HelpdeskReply(text, category, "high" if confident else "low",
                               logged_question[:160], source, ev.get("notice", ""), courses=list(codes))
         entry = question_log.log_helpdesk(logged_question, reply, detect_language(logged_question),
                                           (time.perf_counter() - started) * 1000)

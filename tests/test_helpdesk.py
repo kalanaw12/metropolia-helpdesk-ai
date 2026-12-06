@@ -348,7 +348,7 @@ def test_escalate_saves_transcript_and_summary(app, client):
     assert "Student: how do I get a residence permit letter" in req.transcript
     assert "Assistant: Ask Student Services." in req.transcript
     client.post("/staff/login", data={"password": "test-password"})
-    assert "Chat transcript" in client.get("/staff/queue").get_data(as_text=True)
+    assert "Chat transcript" in client.get(f"/staff/tickets/{req.id}").get_data(as_text=True)
 
 
 def test_escalate_validation(client):

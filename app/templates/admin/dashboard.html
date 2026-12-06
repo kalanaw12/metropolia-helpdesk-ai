@@ -16,6 +16,34 @@
   </form>
 </div>
 
+<h2>Analytics</h2>
+<ul class="stat-grid">
+  <li class="stat-accent"><span class="stat-value">{{ pct(s.ai_solve_rate) }}</span><span class="stat-label">AI solve rate (chat questions without a ticket)</span></li>
+  <li><span class="stat-value">{{ '-' if s.avg_response_hours is none else s.avg_response_hours ~ ' h' }}</span><span class="stat-label">average time to first staff reply ({{ s.replied_total }} tickets)</span></li>
+  <li><span class="stat-value">{{ '-' if s.chat_rating_avg is none else s.chat_rating_avg ~ ' ★' }}</span><span class="stat-label">chat rating</span></li>
+  <li><span class="stat-value">{{ '-' if s.staff_rating_avg is none else s.staff_rating_avg ~ ' ★' }}</span><span class="stat-label">staff answer rating</span></li>
+  <li><span class="stat-value"><a href="{{ url_for('admin.queue', show='open') }}">{{ s.by_status.open }}</a> / {{ s.by_status.in_progress }}</span><span class="stat-label">tickets sent / in progress</span></li>
+  <li><span class="stat-value"><a href="{{ url_for('admin.queue', priority='high') }}">{{ s.by_priority.high }}</a></span><span class="stat-label">high priority tickets</span></li>
+</ul>
+
+<div class="chart-grid">
+  <figure class="chart-card"><figcaption>Chat questions and tickets per day</figcaption>
+    <canvas id="chart-daily" height="200" role="img" aria-label="Chat questions and tickets per day: {% for d in s.series %}{{ d.day }} {{ d.chat }} chat, {{ d.tickets }} tickets{% if not loop.last %}; {% endif %}{% endfor %}"></canvas></figure>
+  <figure class="chart-card"><figcaption>Busiest categories</figcaption>
+    <canvas id="chart-categories" height="200" role="img" aria-label="Busiest categories: {% for b in s.busiest %}{{ b.category }} {{ b.chat }} chat, {{ b.tickets }} tickets{% if not loop.last %}; {% endif %}{% endfor %}"></canvas></figure>
+  <figure class="chart-card"><figcaption>AI solved vs sent to staff</figcaption>
+    <canvas id="chart-solved" height="200" role="img" aria-label="AI solved {{ s.ai_solved }}, tickets from the chat {{ s.requests_by_source[1][1] }}"></canvas></figure>
+  <figure class="chart-card"><figcaption>Ratings (1 to 5 stars)</figcaption>
+    <canvas id="chart-ratings" height="200" role="img" aria-label="Chat ratings {{ s.chat_ratings|join(', ') }}; staff ratings {{ s.staff_ratings|join(', ') }} for 1 to 5 stars"></canvas></figure>
+</div>
+<script type="application/json" id="chart-data">{{ {'series': s.series, 'busiest': s.busiest, 'solved': s.ai_solved, 'chat_tickets': s.requests_by_source[1][1], 'chat_ratings': s.chat_ratings, 'staff_ratings': s.staff_ratings}|tojson }}</script>
+
+<h2>Top questions</h2>
+{% if s.top_questions %}
+<ol class="top-list">{% for q in s.top_questions %}<li><span>{{ q.question }}</span> <strong>{{ q.count }}</strong></li>{% endfor %}</ol>
+{% else %}<p class="hint">No chat questions in this period.</p>{% endif %}
+<p><a href="{{ url_for('admin.unanswered') }}">Questions the AI couldn't answer →</a> · <a href="{{ url_for('admin.export_analytics', days=s.days or 'all') }}">Download analytics CSV</a></p>
+
 <h2>Helpdesk</h2>
 <ul class="stat-grid">
   <li class="stat-accent"><span class="stat-value">{{ s.ai_solved }}</span>
@@ -100,4 +128,9 @@
 <p class="hint">Average answer time: {{ s.avg_latency_ms if s.avg_latency_ms is not none else '-' }} ms.
   Question logs are anonymous: no IP address, account or session is stored, and emails, phone numbers
   and ID numbers are removed from the text before saving.</p>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='admin-charts.js') }}" defer></script>
 {% endblock %}

@@ -393,3 +393,17 @@ class ChecklistDone(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
     item_id = db.Column(db.String(40), nullable=False)
     done_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+
+
+class FaqEntry(db.Model):
+    """An FAQ entry staff can edit. Empty table: the sample FAQ in data/faq.json is used."""
+
+    __tablename__ = "faq_entry"
+
+    id = db.Column(db.Integer, primary_key=True)
+    item_id = db.Column(db.String(40), nullable=False, unique=True)
+    category = db.Column(db.String(40), nullable=False)
+    q = db.Column(db.String(300), nullable=False)
+    a = db.Column(db.Text, nullable=False)
+    source = db.Column(db.String(10), nullable=False, default="staff")  # sample / staff
+    updated_at = db.Column(db.DateTime, nullable=False, default=utcnow)

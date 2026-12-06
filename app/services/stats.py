@@ -68,7 +68,40 @@ def dashboard(days=30):
     solved = [log for log in chat_answered if log.id not in ticket_logs]
     helped = [log for log in solved if any(f.helpful for f in log.feedback)]
 
+    # Analytics for the charts: what is asked, how fast staff answer, how people rate it.
+    top_questions = Counter()
+    shown = {}
+    for log in chat:
+        key = _normalise(log.question)
+        if key and key != "screenshot":
+            top_questions[key] += 1
+            shown.setdefault(key, log.question)
+    chat_cats = Counter(log.category for log in chat if log.category)
+    replied = [r for r in requests if r.first_reply_at]
+    response_hours = (sum((r.first_reply_at - r.created_at).total_seconds() for r in replied) / len(replied) / 3600
+                      if replied else None)
+    ratings_q = db.session.query(Feedback.rating).join(QuestionLog).filter(Feedback.rating.isnot(None))
+    if since:
+        ratings_q = ratings_q.filter(QuestionLog.created_at >= since)
+    chat_ratings = [r for (r,) in ratings_q.all()]
+    staff_ratings = [r.staff_rating for r in requests if r.staff_rating]
+    per_day_chat = Counter(log.created_at.date() for log in chat)
+    per_day_tickets = Counter(r.created_at.date() for r in requests)
+
     return {
+        "top_questions": [{"question": shown[k], "count": n} for k, n in top_questions.most_common(8)],
+        "busiest": [{"category": c, "chat": chat_cats.get(c, 0), "tickets": by_cat.get(c, 0)} for c in CATEGORIES],
+        "ai_solve_rate": round(len(solved) / len(chat), 3) if chat else None,
+        "avg_response_hours": round(response_hours, 1) if response_hours is not None else None,
+        "replied_total": len(replied),
+        "chat_rating_avg": round(sum(chat_ratings) / len(chat_ratings), 2) if chat_ratings else None,
+        "chat_ratings": [chat_ratings.count(n) for n in range(1, 6)],
+        "staff_rating_avg": round(sum(staff_ratings) / len(staff_ratings), 2) if staff_ratings else None,
+        "staff_ratings": [staff_ratings.count(n) for n in range(1, 6)],
+        "by_status": {st: sum(1 for r in requests if r.status == st) for st in ("open", "in_progress", "resolved")},
+        "by_priority": {pr: sum(1 for r in requests if r.priority == pr) for pr in ("high", "normal", "low")},
+        "series": [{"day": d["day"].isoformat(), "chat": per_day_chat.get(d["day"], 0),
+                    "tickets": per_day_tickets.get(d["day"], 0)} for d in daily],
         "requests_total": len(requests),
         "requests_by_category": [(c, by_cat.get(c, 0)) for c in CATEGORIES]
         + ([("Not set", by_cat["Not set"])] if by_cat.get("Not set") else []),

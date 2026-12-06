@@ -1,0 +1,17 @@
+{% extends "admin/_base.html" %}
+{% block title %}Unanswered · Staff{% endblock %}
+{% block content %}
+<h1>Questions the AI couldn't answer</h1>
+<p class="hint">Chat questions with no good answer, sent to staff, or answered with low confidence. Add an answer to the FAQ and the assistant can answer it next time.</p>
+{% if items %}
+<ul class="ticket-list">
+  {% for g in items %}
+  <li class="unanswered-item">
+    <div><span class="ticket-q">{{ g.question }}</span>
+      <span class="ticket-meta">asked {{ g.count }}× · last {{ g.last|dt('%d.%m. %H:%M') }}{% if g.category %} · {{ g.category }}{% endif %} · {{ g.reason|replace('_', ' ') }}</span></div>
+    <a class="button small" href="{{ url_for('admin.faq_edit', q=g.question, category=g.category or '') }}">Add to FAQ</a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<p class="empty-state">Nothing here: the assistant answered everything.</p>{% endif %}
+{% endblock %}

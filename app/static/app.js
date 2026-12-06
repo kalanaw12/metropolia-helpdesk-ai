@@ -6,6 +6,20 @@
   doc.classList.add("js");
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // ---------- forms: confirm before deleting, show that slow actions are working ----------
+  document.querySelectorAll("form[data-confirm]").forEach(function (f) {
+    f.addEventListener("submit", function (e) { if (!window.confirm(f.dataset.confirm)) { e.preventDefault(); } });
+  });
+  document.querySelectorAll("form[data-busy]").forEach(function (f) {
+    f.addEventListener("submit", function () {
+      var b = f.querySelector("button[type=submit]");
+      if (!b) { return; }
+      f.setAttribute("aria-busy", "true");
+      b.classList.add("is-busy");
+      setTimeout(function () { b.disabled = true; }, 0);   // after the browser has read the button's value
+    });
+  });
+
   // ---------- "Copy link" buttons ----------
   document.querySelectorAll("[data-copy]").forEach(function (btn) {
     btn.addEventListener("click", function () {

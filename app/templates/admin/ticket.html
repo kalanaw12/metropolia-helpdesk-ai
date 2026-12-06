@@ -9,6 +9,17 @@
   {{ status_badge(req.status) }}
 </div>
 <p class="ticket-meta">{{ req.category or 'No category' }} · priority <strong>{{ req.priority }}</strong> · {{ req.name }}{% if req.email %} · <a href="mailto:{{ req.email }}">{{ req.email }}</a>{% endif %}{% if not req.user_id %} · no student account: reply by email{% endif %}</p>
+<form method="post" action="{{ url_for('admin.ticket_assign', req_id=req.id) }}" class="inline-form assign-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="assign">Assigned to</label>
+  <select id="assign" name="assigned_to">
+    <option value="">Nobody</option>
+    {% for u in staff %}<option value="{{ u.id }}" {% if req.assigned_to_id == u.id %}selected{% endif %}>{{ u.name }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="secondary small">Assign</button>
+  {% if current_user and current_user.is_staff and req.assigned_to_id != current_user.id %}
+  <button type="submit" name="assigned_to" value="me" class="link-button">Assign to me</button>{% endif %}
+</form>
 {% if req.ai_summary %}<p class="card-box"><strong>AI summary:</strong> {{ req.ai_summary }}</p>{% endif %}
 {% if req.transcript %}<details class="transcript"><summary>Chat transcript</summary><pre>{{ req.transcript }}</pre></details>{% endif %}
 {% if req.staff_rating %}<p>Student rating: {{ '★' * req.staff_rating }}{{ '☆' * (5 - req.staff_rating) }}{% if req.staff_rating_comment %} “{{ req.staff_rating_comment }}”{% endif %}</p>{% endif %}
@@ -17,11 +28,16 @@
 {{ timeline(req, 'staff') }}
 
 {% if error %}<div class="error-box" role="alert">{{ error }}</div>{% endif %}
+<form method="post" action="{{ url_for('admin.ticket_suggest', req_id=req.id) }}" class="suggest-form" data-busy>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="secondary">✨ Suggest a reply with AI</button>
+</form>
 <form method="post" action="{{ url_for('admin.ticket_reply', req_id=req.id) }}" class="reply-form" id="staff-reply">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="field">
     <label for="staff-msg">Reply to the student</label>
-    <textarea id="staff-msg" name="message" rows="5" maxlength="5000"></textarea>
+    {% if suggestion %}<p class="hint" id="suggest-note">{{ 'Drafted by the AI from the FAQ and the request.' if suggestion.source == 'ai' else 'Drafted from the closest FAQ answer (the AI is not available).' }} Edit it before sending: anything in [check: …] needs you.</p>{% endif %}
+    <textarea id="staff-msg" name="message" rows="{{ 9 if suggestion else 5 }}" maxlength="5000" {% if suggestion %}aria-describedby="suggest-note" autofocus{% endif %}>{{ suggestion.text if suggestion else '' }}</textarea>
   </div>
   <div class="field">
     <label for="staff-status">Status</label>

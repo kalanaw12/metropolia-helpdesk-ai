@@ -1,0 +1,28 @@
+{% extends "admin/_base.html" %}
+{% block title %}FAQ · Staff{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>FAQ</h1>
+  <a class="button small" href="{{ url_for('admin.faq_edit') }}">Add an entry</a>
+</div>
+<p class="hint">The assistant answers common questions from these entries. Changes are used straight away.</p>
+{% for cat, group in entries|groupby('category') %}
+<h2>{{ cat }} <span class="hint">({{ group|length }})</span></h2>
+<ul class="faq-admin">
+  {% for e in group %}
+  <li>
+    <details><summary><span>{{ e.q }}</span>{% if e.source == 'staff' %} <span class="tag">staff</span>{% endif %}</summary>
+      <p>{{ e.a }}</p>
+      <div class="button-row">
+        <a class="button secondary small" href="{{ url_for('admin.faq_edit', entry_id=e.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('admin.faq_delete', entry_id=e.id) }}" data-confirm="Delete this FAQ entry?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="link-button">Delete</button>
+        </form>
+      </div>
+    </details>
+  </li>
+  {% endfor %}
+</ul>
+{% endfor %}
+{% endblock %}

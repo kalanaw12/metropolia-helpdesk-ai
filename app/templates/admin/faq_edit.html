@@ -1,0 +1,22 @@
+{% extends "admin/_base.html" %}
+{% block title %}{{ 'Edit' if entry else 'New' }} FAQ entry · Staff{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumbs"><ol><li><a href="{{ url_for('admin.faq_list') }}">FAQ</a></li><li aria-current="page">{{ 'Edit' if entry else 'New entry' }}</li></ol></nav>
+<h1>{{ 'Edit FAQ entry' if entry else 'New FAQ entry' }}</h1>
+{% if errors %}<div class="error-box" role="alert">Fix {{ errors|length }} field{{ '' if errors|length == 1 else 's' }}.</div>{% endif %}
+<form method="post" class="measure">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field"><label for="faq-cat">Category</label>
+    <select id="faq-cat" name="category" required {% if errors.category %}aria-invalid="true" aria-describedby="e-cat"{% endif %}>
+      <option value="">Choose…</option>
+      {% for c in categories %}<option value="{{ c }}" {% if form.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>{% if errors.category %}<p class="field-error" id="e-cat">{{ errors.category }}</p>{% endif %}</div>
+  <div class="field"><label for="faq-q">Question</label>
+    <input id="faq-q" name="q" type="text" maxlength="300" required value="{{ form.q }}" {% if errors.q %}aria-invalid="true" aria-describedby="e-q"{% endif %}>
+    {% if errors.q %}<p class="field-error" id="e-q">{{ errors.q }}</p>{% endif %}</div>
+  <div class="field"><label for="faq-a">Answer</label>
+    <textarea id="faq-a" name="a" rows="6" maxlength="2000" required {% if errors.a %}aria-invalid="true" aria-describedby="e-a"{% endif %}>{{ form.a }}</textarea>
+    {% if errors.a %}<p class="field-error" id="e-a">{{ errors.a }}</p>{% endif %}</div>
+  <button type="submit" class="button-full">Save</button>
+</form>
+{% endblock %}

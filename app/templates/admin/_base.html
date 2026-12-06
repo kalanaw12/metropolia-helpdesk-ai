@@ -5,10 +5,15 @@
     {% set ep = request.endpoint %}
     <ul>
       <li><a href="{{ url_for('admin.dashboard') }}" {% if ep == 'admin.dashboard' %}aria-current="page"{% endif %}>Dashboard</a></li>
-      <li><a href="{{ url_for('admin.queue') }}" {% if ep == 'admin.queue' %}aria-current="page"{% endif %}>Review queue</a></li>
+      <li><a href="{{ url_for('admin.queue') }}" {% if ep in ('admin.queue', 'admin.ticket') %}aria-current="page"{% endif %}>Tickets</a></li>
+      <li><a href="{{ url_for('admin.unanswered') }}" {% if ep == 'admin.unanswered' %}aria-current="page"{% endif %}>Unanswered</a></li>
+      <li><a href="{{ url_for('admin.faq_list') }}" {% if ep and ep.startswith('admin.faq') %}aria-current="page"{% endif %}>FAQ</a></li>
       <li><a href="{{ url_for('admin.data') }}" {% if ep and ep.startswith('admin.data') %}aria-current="page"{% endif %}>Data</a></li>
       {% block subnav_extra %}{% endblock %}
-      <li><a href="{{ url_for('admin.export_csv') }}">Export CSV</a></li>
+      <li><details class="export-menu"><summary>Export CSV</summary>
+        <a href="{{ url_for('admin.export_tickets') }}">Tickets</a>
+        <a href="{{ url_for('admin.export_analytics') }}">Analytics</a>
+        <a href="{{ url_for('admin.export_csv') }}">Questions</a></details></li>
     </ul>
     <form method="post" action="{{ url_for('admin.logout') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

@@ -10,8 +10,11 @@
     {% set first_files = req.attachments | selectattr('message_id', 'none') | list %}
     {% if first_files %}{{ files(first_files) }}{% endif %}
   </li>
-  {% for m in req.messages %}
-  {% if m.kind == 'status' %}
+  {% for m in req.messages if m.kind != 'note' or viewer == 'staff' %}
+  {% if m.kind == 'note' %}
+  <li class="tl-item tl-status tl-note"><span>{{ m.body }}</span>
+    <time datetime="{{ m.created_at.isoformat() }}">{{ m.created_at|dt('%d.%m. %H:%M') }}</time></li>
+  {% elif m.kind == 'status' %}
   <li class="tl-item tl-status"{% if loop.last %} id="latest"{% endif %}>
     <span>{{ t('status_changed', status=t('status_' ~ m.body)) }}</span>
     <time datetime="{{ m.created_at.isoformat() }}">{{ m.created_at|dt('%d.%m. %H:%M') }}</time>

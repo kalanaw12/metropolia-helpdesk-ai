@@ -41,7 +41,7 @@
           <div class="menu-sheet">
             <ul>
               <li><a href="{{ url_for('public.home') }}" {% if ep == 'public.home' %}aria-current="page"{% endif %}>{{ t('nav_home') }}</a></li>
-              <li><a href="{{ url_for('public.chat_page') }}" {% if ep == 'public.chat_page' %}aria-current="page"{% endif %}>{{ t('ask_ai') }}</a></li>
+              <li><a href="{{ url_for('chat.page') }}" {% if ep == 'chat.page' %}aria-current="page"{% endif %}>{{ t('ask_ai') }}</a></li>
               <li><a href="{{ url_for('public.staff_request') }}" {% if ep == 'public.staff_request' %}aria-current="page"{% endif %}>{{ t('send_request') }}</a></li>
               <li><a href="{{ url_for('public.faq') }}" {% if ep == 'public.faq' %}aria-current="page"{% endif %}>{{ t('nav_faq') }}</a></li>
             </ul>

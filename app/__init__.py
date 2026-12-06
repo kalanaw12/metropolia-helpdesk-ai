@@ -4,7 +4,7 @@ import os
 
 import click
 from dotenv import load_dotenv
-from flask import Flask, session
+from flask import Flask
 
 from .config import Config
 from .extensions import csrf, db, limiter, migrate
@@ -33,11 +33,13 @@ def create_app(config_object=None):
     from .admin.routes import bp as admin_bp
     from .api import api
     from .api.routes import blp as api_bp
+    from .chat import bp as chat_bp
     from .public import feedback_routes, helpdesk_routes, planner_routes  # noqa: F401 - add routes to the blueprint
     from .public.routes import bp as public_bp
 
     init_admin_auth(app)
     app.register_blueprint(public_bp)
+    app.register_blueprint(chat_bp)
     app.register_blueprint(admin_bp)
     api.init_app(app)
     api.register_blueprint(api_bp)
@@ -86,7 +88,7 @@ def _register_template_helpers(app):
             "study_guide_url": STUDY_GUIDE_URL,
             "is_admin": is_admin(),
             "lang": get_lang(),
-            "hd_turns": session.get("hd", []),
+
             "retention_days": app.config["RETENTION_DAYS"],
             "plan_retention_days": app.config["PLAN_RETENTION_DAYS"],
         }

@@ -26,15 +26,20 @@ def _ask_page(answer=None, question="", error=None, took_ms=None, filters=None, 
 
 @bp.get("/ask")
 def index():
-    """Course finder: grounded answers from course descriptions (the original assistant)."""
+    """Course finder: grounded answers from course descriptions (the original assistant).
+    The chat links here with ?q=... (and filters) so the search is already filled in and run."""
+    if (request.args.get("q") or "").strip():
+        return _run_ask(request.args.get("q").strip(), catalog.parse_filters(request.args))
     return _ask_page()
 
 
 @bp.post("/ask")
 @limiter.limit("30 per minute")
 def ask():
-    question = (request.form.get("question") or "").strip()
-    filters = catalog.parse_filters(request.form)
+    return _run_ask((request.form.get("question") or "").strip(), catalog.parse_filters(request.form))
+
+
+def _run_ask(question, filters):
     limit = current_app.config["MAX_QUESTION_LENGTH"]
     if not question:
         return _ask_page(question=question, error=tp("err_empty"), filters=filters,

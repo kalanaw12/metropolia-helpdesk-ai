@@ -1,6 +1,6 @@
 // Minimal service worker: makes the app installable and keeps the static files on the phone.
 // Pages and chat answers always come from the network (never cached: they can be personal or stale).
-const CACHE = "helpdesk-static-v1";
+const CACHE = "helpdesk-static-v5";
 const STATIC = [
   "/static/style.css",
   "/static/app.js",

@@ -165,6 +165,7 @@ class Feedback(db.Model):
     log_id = db.Column(db.Integer, db.ForeignKey("question_log.id"), nullable=False, index=True)
     created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
     helpful = db.Column(db.Boolean, nullable=False)
+    rating = db.Column(db.Integer, nullable=True)  # 1-5 stars from the chat; empty for thumbs votes
     comment = db.Column(db.String(500), nullable=False, default="")
 
 
@@ -189,6 +190,8 @@ class StaffRequest(db.Model):
     email = db.Column(db.String(200), nullable=False, default="", server_default="")
     category = db.Column(db.String(40), nullable=True, index=True)
     ai_summary = db.Column(db.String(300), nullable=False, default="", server_default="")
+    transcript = db.Column(db.Text, nullable=False, default="", server_default="")  # the chat, from the chat
+    priority = db.Column(db.String(10), nullable=False, default="normal", server_default="normal", index=True)
     # "form" (service request form), "chat" (from an AI answer) or "refusal" (an unanswered question)
     source = db.Column(db.String(10), nullable=False, default="refusal", server_default="refusal")
 

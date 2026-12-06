@@ -12,7 +12,7 @@
     <li class="msg msg--bot"><p>{{ t('greeting') }}</p></li>
     {{ turn_list(turns) }}
   </ol>
-  <form method="post" action="{{ url_for('public.chat_page') }}">
+  <form method="post" action="{{ url_for('chat.page') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="page-message">{{ t('chat_label') }}</label>
     <div class="composer">
@@ -24,7 +24,7 @@
   </form>
   <p class="hint">{{ t('chat_disclaimer') }}</p>
   {% if turns %}
-  <form method="post" action="{{ url_for('public.chat_reset') }}">
+  <form method="post" action="{{ url_for('chat.reset') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button type="submit" class="link-button">{{ t('chat_reset') }}</button>
   </form>

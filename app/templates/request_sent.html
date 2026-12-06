@@ -9,6 +9,6 @@
 <p class="measure">{{ t('sent_demo') }}</p>
 <div class="button-row">
   <a class="button" href="{{ url_for('public.home') }}">{{ t('back_home') }}</a>
-  <a class="button secondary" href="{{ url_for('public.chat_page') }}" data-open-chat>{{ t('ask_ai') }}</a>
+  <a class="button secondary" href="{{ url_for('chat.page') }}" data-open-chat>{{ t('ask_ai') }}</a>
 </div>
 {% endblock %}

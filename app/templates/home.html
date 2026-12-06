@@ -15,7 +15,7 @@
     <div class="option option--ai">
       <h2><span class="option-icon" aria-hidden="true">{% from "_chat.html" import avatar %}{{ avatar() }}</span>{{ t('option_ai_h') }}</h2>
       <p>{{ t('option_ai_text') }}</p>
-      <a class="button" href="{{ url_for('public.chat_page') }}" data-open-chat>{{ t('ask_ai') }}</a>
+      <a class="button" href="{{ url_for('chat.page') }}" data-open-chat>{{ t('ask_ai') }}</a>
     </div>
     <div class="option">
       <h2><span class="option-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6.5h16v11H4z" stroke="#363e3c" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 7l7.5 6 7.5-6" stroke="#363e3c" stroke-width="1.8" stroke-linejoin="round"/></svg></span>{{ t('option_staff_h') }}</h2>

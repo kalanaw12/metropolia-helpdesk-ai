@@ -20,6 +20,7 @@
   </div>
   {% if item.name or item.email %}<p>{{ item.name }}{% if item.email %} · <a href="mailto:{{ item.email }}">{{ item.email }}</a>{% endif %}</p>{% endif %}
   {% if item.ai_summary %}<p class="hint">AI summary: {{ item.ai_summary }}</p>{% endif %}
+  {% if item.transcript %}<details class="transcript"><summary>Chat transcript (ticket HD-{{ '%05d'|format(item.id) }})</summary><pre>{{ item.transcript }}</pre></details>{% endif %}
   <p class="hint">Sent {{ item.created_at.strftime('%Y-%m-%d %H:%M') }} UTC
     {% if item.log %}· confidence {{ '%.2f'|format(item.log.confidence) }} · {{ item.log.reason|replace('_', ' ') or 'answered' }}{% endif %}
     · <strong>{{ item.status }}</strong>{% if item.resolved_at %} {{ item.resolved_at.strftime('%Y-%m-%d') }}{% endif %}</p>

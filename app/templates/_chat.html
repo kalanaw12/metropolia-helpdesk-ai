@@ -4,20 +4,47 @@
 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="#ffffff"/><circle cx="8.5" cy="9.5" r="1.3" fill="#111"/><circle cx="12" cy="9.5" r="1.3" fill="#111"/><circle cx="15.5" cy="9.5" r="1.3" fill="#111"/></svg>
 {%- endmacro %}
 
+{# "How was this chat?" with 1-5 stars. Shown when the conversation ends, not after every answer. #}
+{% macro rating_form(log_id) -%}
+<form class="rating" method="post" action="{{ url_for('chat.helped') }}" data-rate="{{ log_id }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="log_id" value="{{ log_id }}">
+  <fieldset>
+    <legend>{{ t('rate_q') }}</legend>
+    <div class="stars">
+      {% for n in range(1, 6) %}
+      <button type="submit" name="rating" value="{{ n }}" aria-label="{{ t('rate_star', n=n) }}">★</button>
+      {% endfor %}
+    </div>
+  </fieldset>
+</form>
+{%- endmacro %}
+
+{% macro course_cards(codes) -%}
+{% set cards = chat_course_cards(codes) %}
+{% if cards %}
+<ul class="course-cards">
+  {% for c in cards %}
+  <li><a class="course-card" href="{{ c.url }}">
+    <span class="course-card-name">{{ c.name }}</span>
+    <span class="course-card-meta">{{ c.code }} · {{ t('course_card', credits=c.credits, term=c.term, language=c.language) }}</span>
+    {% if c.line %}<span class="course-card-line">{{ c.line }}</span>{% endif %}
+  </a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{%- endmacro %}
+
 {% macro turn_list(turns) -%}
 {% for turn in turns %}
   {% if turn.role == 'user' %}
   <li class="msg msg--user"><p>{{ turn.text }}</p></li>
   {% else %}
-  <li class="msg msg--bot"{% if loop.last %} id="latest"{% endif %}>
+  <li class="msg msg--bot"{% if loop.last %} id="latest"{% endif %}{% if turn.log_id %} data-log="{{ turn.log_id }}"{% endif %}>
     <p>{{ turn.text }}</p>
-    {% if turn.log_id %}
+    {% if turn.codes %}{{ course_cards(turn.codes) }}{% endif %}
+    {% if turn.log_id and loop.last %}
     <div class="msg-actions">
-      <form method="post" action="{{ url_for('public.chat_helped') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="hidden" name="log_id" value="{{ turn.log_id }}">
-        <button type="submit" class="secondary" data-helped="{{ turn.log_id }}">{{ t('this_helped') }}</button>
-      </form>
       <a class="button secondary" href="{{ url_for('public.staff_request', category=turn.category, message=loop.previtem.text if loop.previtem else '', log=turn.log_id) }}">{{ t('send_instead') }}</a>
     </div>
     {% endif %}

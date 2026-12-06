@@ -1,6 +1,6 @@
 {# The AI assistant on every screen: the one-time greeting, the round chat button and the chat panel.
    Without JavaScript the button is a plain link to the full-page chat. #}
-{% from "_chat.html" import turn_list, avatar %}
+{% from "_chat.html" import avatar %}
 
 <div class="greeting" id="greeting" hidden role="status">
   <div class="greeting-card" id="greeting-card">
@@ -11,44 +11,99 @@
 </div>
 
 <aside aria-label="{{ t('ai_assistant') }}">
-<a class="fab" id="chat-fab" href="{{ url_for('public.chat_page') }}" aria-haspopup="dialog" aria-controls="chat-panel"
+<a class="fab" id="chat-fab" href="{{ url_for('chat.page') }}" aria-haspopup="dialog" aria-controls="chat-panel"
    aria-label="{{ t('open_chat') }}">
   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="currentColor"/><circle cx="8.5" cy="9.5" r="1.2" fill="#ff5000"/><circle cx="12" cy="9.5" r="1.2" fill="#ff5000"/><circle cx="15.5" cy="9.5" r="1.2" fill="#ff5000"/></svg>
 </a>
 </aside>
 
+{% set chat_strings = {
+  'thinking': t('hd_thinking'), 'network': t('hd_network_error'),
+  'rate': t('rate_q'), 'star': t('rate_star', n='{n}'), 'rateTitle': t('rate_title'), 'skip': t('rate_skip'),
+  'thanks': t('hd_thanks'), 'card': t('course_card', credits='{credits}', term='{term}', language='{language}'),
+  'seeAll': t('see_all'), 'seeAllN': t('see_all_n', n='{n}'), 'sources': t('sources'), 'official': t('official_pages'),
+  'helped': t('this_helped'), 'sendInstead': t('send_instead'), 'sendStaff': t('hd_send_staff'),
+  'statusCourses': t('hd_status_courses'), 'statusWeb': t('hd_status_web'),
+  'escTitle': t('hd_escalate_title'), 'escNote': t('hd_escalate_note'), 'name': t('hd_name'), 'email': t('hd_email'),
+  'send': t('hd_send'), 'cancel': t('hd_cancel'),
+  'read': t('hd_read'), 'stopRead': t('hd_stop_read'), 'simpler': t('hd_simpler'), 'translate': t('hd_translate'),
+  'copy': t('hd_copy'), 'copied': t('hd_copied'), 'share': t('hd_share'), 'sure': t('hd_sure'), 'unsure': t('hd_unsure'),
+  'urgent': t('hd_urgent'), 'safetyTitle': t('safety_title'), 'summary': t('hd_summary'), 'category': t('category'),
+  'priority': t('hd_priority'), 'drafting': t('hd_drafting'), 'listening': t('hd_listening'),
+  'mic': t('hd_mic'), 'micStop': t('hd_mic_stop'), 'screenshot': t('hd_screenshot'),
+  'chatsEmpty': t('hd_chats_empty'), 'continue': t('hd_continue'), 'deleteChat': t('hd_delete_chat'),
+  'imageError': t('err_image'), 'imageSize': t('err_image_size'),
+  'prio': {'low': t('prio_low'), 'normal': t('prio_normal'), 'high': t('prio_high')},
+  'cats': {'IT': t('cat_it'), 'Study Affairs': t('cat_study'), 'Library': t('cat_library'),
+           'International Office': t('cat_international'), 'Student Wellbeing': t('cat_wellbeing')}
+} %}
 <dialog class="chat-panel" id="chat-panel" aria-labelledby="chat-title"
-        data-endpoint="{{ url_for('public.chat_message') }}" data-helped="{{ url_for('public.chat_helped') }}"
-        data-csrf="{{ csrf_token() }}"
-        data-t-thinking="{{ t('hd_thinking') }}" data-t-network="{{ t('hd_network_error') }}"
-        data-t-helped="{{ t('this_helped') }}" data-t-send="{{ t('send_instead') }}"
-        data-t-thanks="{{ t('hd_thanks') }}" data-t-staff="{{ t('send_request') }}"
-        data-t-category="{{ t('category') }}" data-t-sample="{{ t('hd_sample_note') }}">
+        data-stream="{{ url_for('chat.stream') }}" data-helped="{{ url_for('chat.helped') }}"
+        data-escalate="{{ url_for('chat.escalate') }}" data-reset="{{ url_for('chat.reset') }}"
+        data-draft="{{ url_for('chat.draft') }}" data-rewrite="{{ url_for('chat.rewrite_answer') }}"
+        data-csrf="{{ csrf_token() }}" data-lang="{{ lang }}"
+        data-strings="{{ chat_strings | tojson | forceescape }}">
   <div class="chat-head">
     <span class="avatar" aria-hidden="true">{{ avatar() }}</span>
     <div class="grow">
       <h2 id="chat-title">{{ t('ai_assistant') }}</h2>
       <p>{{ t('chat_subtitle') }}</p>
     </div>
+    <div class="lang-toggle" role="group" aria-label="{{ t('chat_lang') }}">
+      <a href="{{ url_for('public.set_language', code='en', next=request.full_path) }}" data-chat-lang lang="en"
+         {% if lang == 'en' %}aria-current="true"{% endif %}>EN</a>
+      <a href="{{ url_for('public.set_language', code='fi', next=request.full_path) }}" data-chat-lang lang="fi"
+         {% if lang == 'fi' %}aria-current="true"{% endif %}>FI</a>
+    </div>
+    <button type="button" class="icon-button" data-chats aria-label="{{ t('hd_chats') }}" title="{{ t('hd_chats') }}" aria-expanded="false" aria-controls="chat-list">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" class="icon-button" data-new-chat aria-label="{{ t('chat_reset') }}" title="{{ t('chat_reset') }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
     <button type="button" class="icon-button" data-close-chat aria-label="{{ t('close_chat') }}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
   </div>
+  <section class="chat-list" id="chat-list" hidden aria-labelledby="chat-list-title">
+    <div class="chat-list-head">
+      <h3 id="chat-list-title">{{ t('hd_chats') }}</h3>
+      <button type="button" class="link-button" data-chats-back>{{ t('hd_back') }}</button>
+    </div>
+    <ul class="chat-list-items" id="chat-list-items"></ul>
+  </section>
   <div class="chat-body" id="chat-body">
     <ol class="chat-log" id="chat-log" aria-live="polite" aria-relevant="additions">
       <li class="msg msg--bot"><p>{{ t('greeting') }}</p></li>
-      {{ turn_list(hd_turns) }}
+      <li class="chips" data-starters>
+        {% for key in ('password', 'it', 'permit', 'room') %}
+        <button type="button" class="chip" data-ask="{{ t('chip_q_' + key) }}">{{ t('chip_' + key) }}</button>
+        {% endfor %}
+      </li>
     </ol>
   </div>
-  <form class="chat-foot" id="chat-form" method="post" action="{{ url_for('public.chat_page') }}">
+  <form class="chat-foot" id="chat-form" method="post" action="{{ url_for('chat.page') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="attach-preview" id="attach-preview" hidden>
+      <img id="attach-img" alt="{{ t('hd_screenshot') }}">
+      <button type="button" class="icon-button" id="attach-remove" aria-label="{{ t('hd_remove_image') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
     <div class="composer">
+      <input type="file" id="attach-file" accept="image/png,image/jpeg,image/webp" class="visually-hidden" tabindex="-1">
+      <button type="button" class="composer-tool" id="attach-btn" aria-label="{{ t('hd_attach') }}" title="{{ t('hd_attach') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.5l-8.5 8.5a5 5 0 0 1-7-7L14 5.5a3.3 3.3 0 0 1 4.7 4.7L10.2 18.7a1.7 1.7 0 0 1-2.4-2.4L15.5 8.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <label for="chat-input" class="visually-hidden">{{ t('chat_label') }}</label>
       <textarea id="chat-input" name="message" rows="1" maxlength="500" required placeholder="{{ t('chat_placeholder') }}"></textarea>
+      <button type="button" class="composer-tool" id="mic-btn" hidden aria-label="{{ t('hd_mic') }}" title="{{ t('hd_mic') }}" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
       <button type="submit" aria-label="{{ t('send_message') }}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l15-7-5 15-2.5-6.5z" fill="currentColor"/></svg>
       </button>
     </div>
-    <p class="hint">{{ t('chat_disclaimer') }} <a class="staff-link" href="{{ url_for('public.staff_request') }}">{{ t('send_request') }}</a></p>
+    <p class="hint">{{ t('hd_ai_note') }} <a class="staff-link" href="{{ url_for('public.staff_request') }}">{{ t('send_request') }}</a></p>
   </form>
 </dialog>

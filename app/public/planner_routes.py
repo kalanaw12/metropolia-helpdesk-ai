@@ -28,7 +28,9 @@ def _valid_codes(codes):
 
 @bp.get("/planner")
 def planner():
-    return render_template("planner.html", plan=None, interests="", term="", completed=[],
+    # The chat assistant links here with ?interests=... so the form starts filled in.
+    interests = (request.args.get("interests") or "").strip()[:MAX_INTERESTS]
+    return render_template("planner.html", plan=None, interests=interests, term="", completed=[],
                            **_form_context())
 
 

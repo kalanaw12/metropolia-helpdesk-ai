@@ -1075,3 +1075,4 @@ dialog.onboarding::backdrop { background: rgba(20, 23, 22, .55); }
 .danger-button:hover { background: var(--danger-ink); filter: brightness(1.1); }
 .human-option { margin-top: var(--s-5); padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--p-surface); font-size: var(--t-small); }
 .human-option a { font-weight: 700; }
+.chip-list a.tag { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; }

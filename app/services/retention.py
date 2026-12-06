@@ -5,6 +5,7 @@ dashboard), and on demand with `python -m flask --app app purge-old-data`.
 """
 
 import logging
+import os
 from datetime import datetime, timedelta
 
 from flask import current_app
@@ -25,9 +26,19 @@ def purge(now=None):
     if old_ids:
         StaffRequest.query.filter(StaffRequest.log_id.in_(old_ids)).update(
             {StaffRequest.log_id: None}, synchronize_session=False)
+    # ORM delete so a request's timeline and attachments go with it; the files are removed too.
+    from .tickets import attachment_path
+
+    old_requests = StaffRequest.query.filter(StaffRequest.created_at < log_cutoff).all()
+    for req in old_requests:
+        for att in req.attachments:
+            try:
+                os.remove(attachment_path(att))
+            except OSError:
+                pass
+        db.session.delete(req)
     counts = {
-        "staff_requests": StaffRequest.query.filter(StaffRequest.created_at < log_cutoff)
-        .delete(synchronize_session=False),
+        "staff_requests": len(old_requests),
         "questions": 0,
         "plans": SavedPlan.query.filter(SavedPlan.created_at < plan_cutoff).delete(synchronize_session=False),
     }

@@ -1,6 +1,53 @@
 # Architecture
 
-## Data flow
+## Modules (v2)
+
+```mermaid
+flowchart TB
+    subgraph Browser["Browser (PWA)"]
+        UI[Jinja pages + app.js<br/>chat panel, bottom nav]
+        SW[service worker<br/>offline page, Web Push]
+        LS[(localStorage<br/>saved chats)]
+    end
+    subgraph Flask["Flask app: blueprints"]
+        CHAT[chat]:::bp
+        REQ[requests]:::bp
+        ACC[accounts]:::bp
+        PLAN[planning]:::bp
+        CAMP[campus]:::bp
+        ADMIN[admin /staff]:::bp
+        PUB[public]:::bp
+        API[api]:::bp
+    end
+    subgraph Services["services/ (no routes)"]
+        ASSIST[assistant.py<br/>tool → FAQ → search → staff]
+        HELP[helpdesk.py<br/>Gemini wrapper, FAQ, drafts]
+        SEARCH[search.py<br/>BM25 + embeddings]
+        TICK[tickets.py · push.py]
+        MYP[my_plan.py · campus.py]
+    end
+    GEM[(Google Gemini<br/>function calling,<br/>Search grounding)]
+    DB[(SQLite / PostgreSQL)]
+    UI -->|NDJSON stream| CHAT --> ASSIST --> HELP --> GEM
+    ASSIST -->|search_courses| SEARCH
+    REQ --> TICK -->|push| SW
+    PLAN --> MYP
+    CAMP --> MYP
+    ADMIN --> HELP
+    Services --> DB
+    classDef bp fill:#ffe6d9,stroke:#ff5000
+```
+
+- **Blueprints only route and validate**; the logic is in `services/`, which has no Flask routes and is tested directly.
+- **The chat streams** newline-delimited JSON events (`delta`, `status`, `courses`, `sources`, `done`) so the page
+  can show text as Gemini writes it. `chat/routes.py` adds logging and the staff link to the final event.
+- **One search for everyone:** the Course Finder page, the planner and the chat's `search_courses` tool all use
+  `services/search.py` over the same `course` table.
+- **The FAQ** starts as `data/faq.json`; the first staff edit copies it into the `faq_entry` table, and a
+  version number in `meta` tells every worker to reload it and its search index.
+
+## Course data flow (v1)
+
 
 ```mermaid
 flowchart LR

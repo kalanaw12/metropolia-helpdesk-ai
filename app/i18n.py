@@ -25,7 +25,7 @@ STRINGS = {
     "nav_courses": ("Courses", "Kurssit"),
     "nav_compare": ("Compare", "Vertaa"),
     "nav_planner": ("Planner", "Suunnittelija"),
-    "nav_about": ("How it works", "Miten tämä toimii"),
+    "nav_about": ("About this demo", "Tietoa demosta"),
     "nav_privacy": ("Privacy", "Tietosuoja"),
     "nav_staff": ("Staff", "Henkilökunta"),
     "lang_switch": ("Suomeksi", "In English"),

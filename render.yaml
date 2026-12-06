@@ -13,7 +13,8 @@ services:
     startCommand: >-
       python -m flask --app app db upgrade &&
       python -m flask --app app init-data &&
-      gunicorn --workers 1 --threads 4 --timeout 60 --bind 0.0.0.0:$PORT wsgi:app
+      python -m flask --app app seed-demo &&
+      gunicorn --workers 1 --threads 8 --timeout 120 --bind 0.0.0.0:$PORT wsgi:app
     healthCheckPath: /api/v1/health
     envVars:
       - key: PYTHON_VERSION
@@ -34,7 +35,15 @@ services:
         value: "1"
       - key: LOG_JSON
         value: "1"
-    disk:                     # keeps the SQLite database and the embedding cache between deploys
+      - key: DEMO_ACCOUNTS          # student@demo / staff@demo, password demo123. Set "0" for a real deployment.
+        value: "1"
+      - key: VAPID_PUBLIC_KEY       # Web Push. Leave empty to let the app make a key pair on the disk below.
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        value: mailto:helpdesk-demo@example.com
+    disk:                     # keeps the SQLite database, uploads, push keys and the embedding cache
       name: data
       mountPath: /opt/render/project/src/instance
       sizeGB: 1

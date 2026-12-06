@@ -143,6 +143,16 @@ def _register_cli(app):
 
         click.echo(f"Deleted: {purge()}")
 
+    @app.cli.command("seed-demo")
+    def seed_demo_command():
+        """Demo accounts plus realistic demo requests, plan and chat activity (DEMO_ACCOUNTS=1 only)."""
+        from .services.demo_seed import seed
+
+        if not app.config.get("DEMO_ACCOUNTS"):
+            click.echo("DEMO_ACCOUNTS is off: nothing to do.")
+            return
+        click.echo("Demo content added." if seed() else "Demo content was already there.")
+
     @app.cli.command("init-data")
     def init_data_command():
         """Load the labelled sample dataset if the database has no courses yet."""

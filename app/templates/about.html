@@ -1,61 +1,101 @@
 {% extends "base.html" %}
 {% block title %}{{ t('nav_about') }}{% endblock %}
 {% block content %}
-<article class="prose">
+<article class="prose about">
 {% if lang == 'fi' %}
-  <h1>Miten tämä toimii</h1>
-  <p>Avustaja hakee kurssikuvauksista kahdella tavalla yhtä aikaa. Avainsanahaku (BM25) löytää kurssit,
-    joissa käytetään samoja sanoja kuin kysymyksessäsi. Monikielinen lausemalli löytää kurssit, jotka
-    tarkoittavat samaa asiaa, joten suomenkielinen kysymys löytää myös englanninkielisen kuvauksen.
-    Tulokset yhdistetään.</p>
-  <p>Vastaus kopioidaan kurssin omasta tekstistä, sitä ei keksitä, ja jokaisella rivillä on linkki
-    kurssiin. Varmuusmerkintä kertoo, kuinka varma avustaja on. Jos varmuus jää liian matalaksi,
-    avustaja sanoo "En ole varma" ja ohjaa opiskelijapalveluihin arvaamisen sijaan.</p>
-  <h2 id="data">Datasta</h2>
-  {% if data_status.sample_count %}
-  <p><strong>Tämä demo käyttää esimerkkidataa.</strong> Julkisen opinto-oppaan
-    (<a href="{{ study_guide_url }}">opinto-opas.metropolia.fi</a>) robots.txt sallii haun, mutta
-    jokainen sivu on JavaScript-selaintarkistuksen takana. Tarkistuksen kiertäminen ei olisi kohteliasta,
-    joten hakuohjelma pysähtyy ja sovellus käyttää {{ data_status.sample_count }} keksittyä esimerkkikurssia.
-    Niiden koodit alkavat <code>SX-</code>. Ne näyttävät, miten avustaja toimii, mutta eivät kerro mitään
-    Metropolian oikeista kursseista.</p>
-  {% else %}
-  <p>Kurssikuvaukset tulevat julkisesta opinto-oppaasta. Jokaisella kurssisivulla näkyy, milloin se on
-    tarkistettu viimeksi.</p>
-  {% endif %}
-  <h2>Mitä avustaja ei tee</h2>
+  <h1>Tietoa tästä demosta</h1>
+  <p class="lead">Opiskelijaprojekti: tekoälyä hyödyntävä helpdesk Metropolian opiskelijoille. Ei Metropolian virallinen palvelu.</p>
+
+  <h2>Ongelma</h2>
   <ul>
-    <li>Ei vastaa muun kuin käytössään olevien kurssikuvausten perusteella.</li>
-    <li>Ei arvaa, kun se ei ole varma.</li>
-    <li>Ei tee päätöksiä opinnoistasi. Tarkista suunnitelmat tutoropettajaltasi tai opiskelijapalveluista.</li>
+    <li>Opiskelijat eivät tiedä, keneltä kysyä: IT, opintoasiat, kirjasto, kansainväliset palvelut vai hyvinvointi.</li>
+    <li>Yksinkertaisista kysymyksistä tulee tikettejä, ja vastausta odotetaan sähköpostilla päiviä.</li>
+    <li>Henkilökunta vastaa samoihin kysymyksiin yhä uudelleen, ja kiireelliset asiat hukkuvat jonoon.</li>
   </ul>
+
+  <h2>Ratkaisu</h2>
+  <ul>
+    <li><strong>Tekoälyavustaja</strong> vastaa heti kurssitiedoista, UKK:sta ja tarvittaessa verkkohaulla, suomeksi tai englanniksi.</li>
+    <li><strong>Ihminen yhdellä napautuksella:</strong> tekoäly luonnostelee pyynnön (yhteenveto, aihe, kiireellisyys), ja
+      opiskelija seuraa vastausta Omissa pyynnöissä ilmoitusten kera.</li>
+    <li><strong>Suunnittelu ja kampus:</strong> lukukauden rakentaminen, esitiedot, päällekkäisyydet, opintopisteet,
+      tilavaraukset, ajanvaraukset, aukioloajat ja lounaat.</li>
+    <li><strong>Henkilökunnalle:</strong> tikettijono suodattimilla, tekoälyn vastausehdotukset, analytiikka ja muokattava UKK,
+      johon lisätään kysymykset, joihin tekoäly ei osannut vastata.</li>
+  </ul>
+
+  <h2>Miten tekoäly päättää, mitä tehdä</h2>
+  <ol class="flow">
+    <li><strong>Turvallisuus ensin.</strong> Kriisiin viittaavat viestit eivät mene tekoälylle: opiskelija näkee heti
+      hätänumeron, kriisipuhelimen ja opiskelijaterveydenhuollon sekä henkilökunnan.</li>
+    <li><strong>Kurssit työkalulla.</strong> Kurssikysymyksissä Gemini kutsuu <code>search_courses</code>-työkalua, joka
+      käyttää samaa hakua ja dataa kuin kurssihaku. Vastaukset tulevat oikeista kursseista korttien kera.</li>
+    <li><strong>UKK.</strong> Yleisiin helpdesk-kysymyksiin vastataan henkilökunnan ylläpitämästä UKK:sta.</li>
+    <li><strong>Verkkohaku.</strong> Jos vastausta ei ole sovelluksen datassa mutta aihe liittyy opiskeluun, toinen pyyntö
+      käyttää Google-hakua (Metropolian sivut ensin) ja näyttää lähteet. Ilman hakukiintiötä vastaus merkitään tarkistettavaksi.</li>
+    <li><strong>Henkilökunta.</strong> Arvosanat, omat tiedot ja hyvinvointi ohjataan ihmiselle. Kiireelliset sanat nostavat
+      prioriteettia. Epäolennaiset kysymykset torjutaan kohteliaasti.</li>
+  </ol>
+  <p>Jokainen vastaus näyttää, onko tekoäly varma, ja ihmisen saa aina mukaan.</p>
 {% else %}
-  <h1>How it works</h1>
-  <p>The assistant searches course descriptions in two ways at once. Keyword search (BM25) finds
-    courses that use your words. A multilingual sentence model finds courses that mean the same thing,
-    so a Finnish question can find an English course description. The two scores are combined.</p>
-  <p>The answer is copied from the matching course text, never made up, and every line links to the
-    course it came from. A confidence score shows how sure the assistant is. If the score is too low,
-    it says "I'm not sure" and points you to student services instead of guessing.</p>
-  <h2 id="data">About the data</h2>
-  {% if data_status.sample_count %}
-  <p><strong>This demo uses sample data.</strong> The public study guide at
-    <a href="{{ study_guide_url }}">opinto-opas.metropolia.fi</a> allows crawling in its robots.txt,
-    but every page is behind a JavaScript browser check that automated tools cannot pass without
-    working around it. Working around it would not be polite scraping, so the scraper stops and the app
-    uses {{ data_status.sample_count }} invented example courses instead. Their codes start with
-    <code>SX-</code>. They show how the assistant works; they say nothing about real Metropolia courses.</p>
-  <p>With permission or an official data export, real course data can be loaded with
-    <code>python scrape.py --import-json file.json</code>.</p>
-  {% else %}
-  <p>Course descriptions come from the public study guide. Each course page shows when it was last checked.</p>
-  {% endif %}
-  <h2>What it will not do</h2>
+  <h1>About this demo</h1>
+  <p class="lead">A student project: an AI-assisted helpdesk for Metropolia students. Not an official Metropolia service.</p>
+
+  <h2>The problem</h2>
   <ul>
-    <li>Answer from anything other than the course descriptions it has.</li>
-    <li>Guess when it is unsure.</li>
-    <li>Make decisions about your studies. Check plans with your tutor teacher or student services.</li>
+    <li>Students don't know who to ask: IT, study affairs, the library, the international office or wellbeing services.</li>
+    <li>Simple questions become tickets, and the answer arrives by email days later.</li>
+    <li>Staff answer the same questions again and again, and urgent cases get lost in the queue.</li>
   </ul>
+
+  <h2>The solution</h2>
+  <ul>
+    <li><strong>An AI assistant</strong> answers at once from the course data, the FAQ and, when needed, a web search, in English or Finnish.</li>
+    <li><strong>A person in one tap:</strong> the AI drafts the request (summary, category, priority), and the student follows the
+      reply in My requests, with notifications.</li>
+    <li><strong>Planning and campus:</strong> build a semester, check prerequisites, clashes and credits, book study rooms and
+      appointments, see opening hours and lunch.</li>
+    <li><strong>For staff:</strong> a ticket queue with filters, AI-suggested replies, analytics and an editable FAQ that grows
+      from the questions the AI couldn't answer.</li>
+  </ul>
+
+  <h2>How the AI decides what to do</h2>
+  <ol class="flow">
+    <li><strong>Safety first.</strong> Messages about a crisis never go to the AI: the student sees the emergency number, a crisis
+      helpline and student health services at once, with the option to reach staff.</li>
+    <li><strong>Courses through a tool.</strong> For course questions Gemini calls a <code>search_courses</code> function that uses the
+      same search and data as the Course Finder, so answers come from real courses, shown as cards.</li>
+    <li><strong>The FAQ.</strong> Common helpdesk questions are answered from the FAQ that staff keep up to date.</li>
+    <li><strong>Web search.</strong> When the app's data has no answer but the question is about studies, a second request uses
+      Google Search (Metropolia's sites first) and shows the sources. Without search quota the answer is marked to check.</li>
+    <li><strong>Staff.</strong> Grades, personal records and wellbeing go to a person. Deadline and stress words raise the priority.
+      Questions unrelated to studies are politely declined.</li>
+  </ol>
+  <p>Every answer says whether the AI is sure, and a person is always one tap away.</p>
 {% endif %}
+
+  <h2>{{ 'Tekniikka' if lang == 'fi' else 'Tech stack' }}</h2>
+  <ul class="stack-list">
+    <li><strong>Python 3.13, Flask 3</strong>: blueprints for chat, requests, accounts, planning, campus, staff and the JSON API.</li>
+    <li><strong>SQLAlchemy + Alembic</strong> on SQLite (PostgreSQL works through <code>DATABASE_URL</code>).</li>
+    <li><strong>Google Gemini</strong> (google-genai): function calling, Google Search grounding, streaming, image input.</li>
+    <li><strong>Hybrid search</strong>: BM25 plus a multilingual sentence-transformers model for Finnish and English.</li>
+    <li><strong>Server-rendered HTML</strong> with one small JavaScript file; Chart.js for staff charts; a PWA with a service worker and Web Push.</li>
+    <li><strong>Security</strong>: CSRF tokens, a strict Content-Security-Policy, rate limits, hashed passwords, files checked by content.</li>
+    <li><strong>pytest</strong> tests, ruff, Docker and a Render blueprint.</li>
+  </ul>
+
+  <h2 id="data">{{ 'Datasta' if lang == 'fi' else 'About the data' }}</h2>
+  {% if lang == 'fi' %}
+  <p><strong>Demo käyttää esimerkkidataa.</strong> Opinto-oppaan sivut ovat selaintarkistuksen takana, jota ei kierretä, joten
+    sovelluksessa on {{ data_status.sample_count or data_status.count }} keksittyä kurssia (koodit alkavat <code>SX-</code>).
+    Myös lukujärjestykset, lukuvuosikalenteri, kampuskartta, aukioloajat, lounaslistat ja tapahtumat ovat esimerkkejä
+    (<code>data/*.json</code>), ja ne on merkitty sellaisiksi.</p>
+  {% else %}
+  <p><strong>This demo uses sample data.</strong> The study guide pages sit behind a browser check that the scraper will not work
+    around, so the app has {{ data_status.sample_count or data_status.count }} invented courses (codes start with <code>SX-</code>).
+    Timetables, the academic calendar, the campus map, opening hours, lunch menus and events are labelled samples too
+    (<code>data/*.json</code>). With permission, real course data loads with <code>python scrape.py --import-json file.json</code>.</p>
+  {% endif %}
 </article>
 {% endblock %}

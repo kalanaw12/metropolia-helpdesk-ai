@@ -133,3 +133,24 @@ def test_chat_escalation_links_to_the_ticket(app, client):
     req = StaffRequest.query.one()
     assert data["url"] == f"/requests/{req.id}" and req.user.email == "student@demo"
     assert req.ref in data["message"]
+
+
+def test_retention_removes_old_requests_with_timeline_and_files(app, client):
+    import os
+    from datetime import timedelta
+
+    from app.models import TicketMessage, utcnow
+    from app.services import retention, tickets
+
+    ensure_demo_accounts()
+    login(client)
+    new_request(client, files=[(io.BytesIO(PNG), "old.png")])
+    req = StaffRequest.query.one()
+    tickets.add_message(req, "staff", "Sara", "Reply")
+    req.created_at = utcnow() - timedelta(days=app.config["RETENTION_DAYS"] + 1)
+    db.session.commit()
+    path = tickets.attachment_path(req.attachments[0])
+    assert os.path.exists(path)
+    assert retention.purge()["staff_requests"] == 1
+    assert StaffRequest.query.count() == 0 and TicketMessage.query.count() == 0 and Attachment.query.count() == 0
+    assert not os.path.exists(path)

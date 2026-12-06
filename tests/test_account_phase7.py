@@ -63,3 +63,17 @@ def test_profile_has_privacy_controls_and_ai_screens_offer_a_person(app, client)
     assert "class=\"human-option\"" in client.get("/ask").get_data(as_text=True).split("</title>")[1]
     assert "AI can be wrong" in client.get("/").get_data(as_text=True)  # the chat panel note
     assert "Book a study counsellor" in client.get("/my-plan").get_data(as_text=True)
+
+
+def test_seed_demo_is_idempotent(app):
+    from app.services.demo_seed import seed
+
+    assert seed() == 1
+    assert StaffRequest.query.filter(StaffRequest.user_id.isnot(None)).count() == 3
+    assert seed() == 0 and StaffRequest.query.count() == 3
+
+
+def test_about_page_explains_the_demo(client):
+    html = client.get("/about").get_data(as_text=True)
+    for text in ("The problem", "The solution", "How the AI decides what to do", "Tech stack", "search_courses"):
+        assert text in html

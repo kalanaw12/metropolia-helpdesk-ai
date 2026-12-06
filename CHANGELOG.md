@@ -23,6 +23,7 @@
 - Fixed: `.env` values were read after the settings were built, so `.env` was ignored.
 - FAISS falls back to an exact numpy search when its library cannot load.
 - Accessibility: 0 axe violations on 25 page states.
+- Default model changed to `gemini-3.5-flash`: Google no longer serves `gemini-2.5-flash` to new API keys.
 
 ## 1.0.0 - 2026-12-04
 

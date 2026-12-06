@@ -151,7 +151,7 @@ def make_writer(config):
         if config.get("ANTHROPIC_API_KEY"):
             return AnthropicWriter(config.get("ANTHROPIC_MODEL", "claude-opus-5-5"), timeout)
         if config.get("GEMINI_API_KEY"):
-            return GeminiWriter(config.get("GEMINI_MODEL") or "gemini-2.5-flash", timeout,
+            return GeminiWriter(config.get("GEMINI_MODEL") or "gemini-3.5-flash", timeout,
                                 config["GEMINI_API_KEY"])
     except ImportError:
         log.warning("LLM SDK not installed; LLM layer off")

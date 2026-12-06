@@ -13,8 +13,9 @@ that answers only from course descriptions, with a source for every claim.
 |---|---|---|---|---|
 | ![The assistant greets the student when the app opens](screenshots/1-popup.png) | ![Main screen with the two options](screenshots/2-main-screen.png) | ![A chat answer with This helped and Send to staff instead](screenshots/3-chat-answer.png) | ![The staff form filled in from the chat](screenshots/4-prefilled-staff-form.png) | ![Staff dashboard with requests per category](screenshots/5-staff-page.png) |
 
-Screenshots taken at 390×844 (CSS pixels, 2× density) with `scripts/mobile_check.py`. The chat answer
-shows the app **without** a Gemini key: it says so and shows the closest sample FAQ entry instead.
+Screenshots taken at 390×844 (CSS pixels, 2× density) with `scripts/mobile_check.py`, with a real
+Gemini key. Without a key, the chat says the AI isn't connected and shows the closest sample FAQ
+entry instead, marked as not from the AI.
 
 ## Contents
 
@@ -82,7 +83,7 @@ One app that works like a messaging app on a phone:
 ## How the helpdesk works
 
 ```
-student question ──► Gemini (google-genai, gemini-2.5-flash)
+student question ──► Gemini (google-genai, gemini-3.5-flash)
                       system prompt = rules + data/faq.json (20 sample Q&As)
                       reply = JSON {answer, category, confidence, summary}, checked before use
         │ no key, API error or invalid JSON
@@ -162,8 +163,10 @@ redeploys). Things to know:
   still answers the chat.
 - **Storage.** The blueprint attaches a 1 GB disk for the SQLite database. Without a disk, requests
   and logs are lost on every deploy. For real use, switch `DATABASE_URL` to Render PostgreSQL.
-- **Model.** `gemini-2.5-flash` is set by `GEMINI_MODEL`. If Google retires it, change that one
-  variable.
+- **Model.** `gemini-3.5-flash` is set by `GEMINI_MODEL`. The brief asked for `gemini-2.5-flash`,
+  but Google answers it with "no longer available to new users" (tested 6 December 2026), so the
+  default is the current Flash model. If Google retires a model, change that one variable. Models
+  that reject the short-thinking setting are retried without it.
 
 <a id="design"></a>
 ## Design: the taste skill, and where the brief won
@@ -305,7 +308,7 @@ All settings come from environment variables; see [.env.example](.env.example).
 | `DATABASE_URL` | Defaults to SQLite in `instance/app.db`. |
 | `EMBEDDINGS_BACKEND` | `none` for keyword search only. |
 | `GEMINI_API_KEY` | Google Gemini for the helpdesk assistant (and the optional wording of course-finder answers). Unset = FAQ fallback. |
-| `GEMINI_MODEL` | Defaults to `gemini-2.5-flash`. |
+| `GEMINI_MODEL` | Defaults to `gemini-3.5-flash`. |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Optional: Anthropic instead of Gemini for course-finder wording. |
 | `RETENTION_DAYS`, `PLAN_RETENTION_DAYS` | How long questions (180) and saved plans (365) are kept. |
 | `SESSION_COOKIE_SECURE`, `TRUST_PROXY` | Set to 1 behind HTTPS / a reverse proxy. |
@@ -489,10 +492,12 @@ request form.
 - **Course text stays in English**, and planner notes are English only. The staff area is
   English-only too.
 - **Rate limits are counted per process** unless `RATELIMIT_STORAGE_URI` points at shared storage.
-  SQLite suits one server; a bigger setup would use PostgreSQL.
-- **Gemini has only been tested with a fake.** I had no `GEMINI_API_KEY` while building this, so
-  real replies (their tone, how often the JSON validates, speed) are unchecked. The code follows the
-  google-genai 3.7 API. Every failure falls back to the FAQ and the staff form.
+  SQLite suits one server; a- **Gemini was tested by hand with a real key, on a handful of questions** (`gemini-3.5-flash`,
+  6 December 2026). It answered in the right language and category, used the earlier turn for
+  follow-ups, sent exam-date questions to staff, and gave 112 for a crisis. The automated tests still
+  use a fake, so CI needs no key. Google occasionally returns a temporary server error; the app tries
+  once more, then falls back to the FAQ.
+back to the FAQ and the staff form.
 - **The sample FAQ is short and general.** With a key, Gemini answers beyond it from general
   knowledge, within the rules in its prompt. Without a key, only questions close to the 20 sample
   entries get an answer.

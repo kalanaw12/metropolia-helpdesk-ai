@@ -1,6 +1,6 @@
 """Helpdesk assistant: short answers about studies, powered by Gemini with a small FAQ.
 
-- Gemini (google-genai, model GEMINI_MODEL, default "gemini-2.5-flash") is used only when
+- Gemini (google-genai, model GEMINI_MODEL, default "gemini-3.5-flash") is used only when
   GEMINI_API_KEY is set. The key comes from the environment / .env, never from code.
 - The system prompt holds data/faq.json (sample Q&As). Gemini answers in JSON:
   {"answer", "category", "confidence", "summary"}. The reply is validated before use.
@@ -137,21 +137,42 @@ class GeminiAssistant:
         self.client = genai.Client(api_key=api_key,
                                    http_options=types.HttpOptions(timeout=int(timeout_s * 1000)))
 
+    use_thinking_config = True
+
     def complete(self, system, contents):
+        from google.genai import errors
+
+        try:
+            return self._complete(system, contents)
+        except errors.ServerError:
+            # Google's side had a temporary problem (5xx): one quick second try, then give up.
+            log.info("gemini server error; trying once more")
+            return self._complete(system, contents)
+
+    def _complete(self, system, contents):
+        from google.genai import errors
+
         t = self.types
-        response = self.client.models.generate_content(
-            model=self.model,
-            contents=contents,
-            config=t.GenerateContentConfig(
-                system_instruction=system,
-                response_mime_type="application/json",
-                response_json_schema=RESPONSE_SCHEMA,
-                temperature=0.2,
-                max_output_tokens=600,
-                # A short helpdesk answer needs no long reasoning; this keeps replies fast.
-                thinking_config=t.ThinkingConfig(thinking_budget=0),
-            ),
+        settings = dict(
+            system_instruction=system,
+            response_mime_type="application/json",
+            response_json_schema=RESPONSE_SCHEMA,
+            temperature=0.2,
+            max_output_tokens=600,
         )
+        if self.use_thinking_config:
+            # A short helpdesk answer needs no long reasoning; this keeps replies fast.
+            settings["thinking_config"] = t.ThinkingConfig(thinking_budget=0)
+        try:
+            response = self.client.models.generate_content(
+                model=self.model, contents=contents, config=t.GenerateContentConfig(**settings))
+        except errors.ClientError as exc:
+            # Some models reject the thinking setting (400). Ask again without it, and remember.
+            if exc.code != 400 or not self.use_thinking_config:
+                raise
+            log.info("model %s rejected thinking_config; retrying without it", self.model)
+            self.use_thinking_config = False
+            return self._complete(system, contents)
         return response.text or ""
 
 
@@ -161,7 +182,7 @@ def make_assistant(config):
     if not key:
         return None
     try:
-        return GeminiAssistant(key, config.get("GEMINI_MODEL") or "gemini-2.5-flash",
+        return GeminiAssistant(key, config.get("GEMINI_MODEL") or "gemini-3.5-flash",
                                float(config.get("LLM_TIMEOUT", 20)))
     except Exception:  # SDK missing or misconfigured: run without the AI
         log.exception("Gemini client could not be created; helpdesk runs without AI")

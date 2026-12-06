@@ -261,3 +261,45 @@ def test_chat_endpoint_needs_csrf_header(embed_cache):
         db.session.remove()
         db.drop_all()
         db.engine.dispose()
+
+
+def test_model_that_rejects_thinking_setting_is_retried_without_it():
+    from types import SimpleNamespace
+
+    from google.genai import errors, types
+
+    calls = []
+
+    def generate_content(model, contents, config):
+        calls.append(config.thinking_config)
+        if config.thinking_config is not None:
+            raise errors.ClientError(400, {"error": {"code": 400, "message": "Request contains an invalid argument.",
+                                                     "status": "INVALID_ARGUMENT"}})
+        return SimpleNamespace(text=json.dumps(GOOD))
+
+    a = helpdesk.GeminiAssistant.__new__(helpdesk.GeminiAssistant)
+    a.types, a.model = types, "some-model"
+    a.client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
+    assert json.loads(a.complete("sys", "q"))["category"] == "IT"
+    assert calls[0] is not None and calls[1] is None
+    a.complete("sys", "q")  # remembered: no failing first try any more
+    assert calls[2] is None
+
+
+def test_one_retry_on_server_error():
+    from types import SimpleNamespace
+
+    from google.genai import errors, types
+
+    calls = []
+
+    def generate_content(model, contents, config):
+        calls.append(1)
+        if len(calls) == 1:
+            raise errors.ServerError(503, {"error": {"code": 503, "message": "overloaded", "status": "UNAVAILABLE"}})
+        return SimpleNamespace(text=json.dumps(GOOD))
+
+    a = helpdesk.GeminiAssistant.__new__(helpdesk.GeminiAssistant)
+    a.types, a.model = types, "some-model"
+    a.client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
+    assert json.loads(a.complete("sys", "q"))["category"] == "IT" and len(calls) == 2

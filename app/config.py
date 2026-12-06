@@ -66,7 +66,7 @@ class Config:
     # Helpdesk assistant (and optional course-answer wording): Google Gemini via google-genai.
     # The placeholder from .env.example counts as "no key".
     GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY") if os.environ.get("GEMINI_API_KEY") != "your-key-here" else None
-    GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+    GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
     LLM_TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "20"))
 
     # Privacy: how long anonymous question logs/feedback and saved plans are kept.

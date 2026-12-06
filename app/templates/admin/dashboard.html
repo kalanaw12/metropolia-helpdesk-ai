@@ -27,13 +27,13 @@
 </ul>
 
 <div class="chart-grid">
-  <figure class="chart-card"><figcaption>Chat questions and tickets per day</figcaption>
+  <figure class="chart-card is-loading"><figcaption>Chat questions and tickets per day</figcaption>
     <canvas id="chart-daily" height="200" role="img" aria-label="Chat questions and tickets per day: {% for d in s.series %}{{ d.day }} {{ d.chat }} chat, {{ d.tickets }} tickets{% if not loop.last %}; {% endif %}{% endfor %}"></canvas></figure>
-  <figure class="chart-card"><figcaption>Busiest categories</figcaption>
+  <figure class="chart-card is-loading"><figcaption>Busiest categories</figcaption>
     <canvas id="chart-categories" height="200" role="img" aria-label="Busiest categories: {% for b in s.busiest %}{{ b.category }} {{ b.chat }} chat, {{ b.tickets }} tickets{% if not loop.last %}; {% endif %}{% endfor %}"></canvas></figure>
-  <figure class="chart-card"><figcaption>AI solved vs sent to staff</figcaption>
+  <figure class="chart-card is-loading"><figcaption>AI solved vs sent to staff</figcaption>
     <canvas id="chart-solved" height="200" role="img" aria-label="AI solved {{ s.ai_solved }}, tickets from the chat {{ s.requests_by_source[1][1] }}"></canvas></figure>
-  <figure class="chart-card"><figcaption>Ratings (1 to 5 stars)</figcaption>
+  <figure class="chart-card is-loading"><figcaption>Ratings (1 to 5 stars)</figcaption>
     <canvas id="chart-ratings" height="200" role="img" aria-label="Chat ratings {{ s.chat_ratings|join(', ') }}; staff ratings {{ s.staff_ratings|join(', ') }} for 1 to 5 stars"></canvas></figure>
 </div>
 <script type="application/json" id="chart-data">{{ {'series': s.series, 'busiest': s.busiest, 'solved': s.ai_solved, 'chat_tickets': s.requests_by_source[1][1], 'chat_ratings': s.chat_ratings, 'staff_ratings': s.staff_ratings}|tojson }}</script>

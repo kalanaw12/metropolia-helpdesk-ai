@@ -138,3 +138,34 @@ def similar():
     q = (request.args.get("q") or "").strip()[:500]
     items = similar_faq(q, get_embedder())
     return jsonify({"items": [{"q": i["q"], "a": i["a"], "category": i["category"]} for i in items]})
+
+
+
+@bp.get("/push/key")
+def push_key():
+    from ..services import push
+
+    public, _private = push.keys()
+    return jsonify({"key": public})
+
+
+@bp.post("/push/subscribe")
+@login_required
+@limiter.limit("10 per minute")
+def push_subscribe():
+    from ..services import push
+
+    try:
+        push.subscribe(current_user(), request.get_json(silent=True) or {})
+    except ValueError:
+        return jsonify({"ok": False}), 400
+    return jsonify({"ok": True})
+
+
+@bp.post("/push/unsubscribe")
+@login_required
+def push_unsubscribe():
+    from ..services import push
+
+    push.unsubscribe(current_user(), str((request.get_json(silent=True) or {}).get("endpoint") or ""))
+    return jsonify({"ok": True})

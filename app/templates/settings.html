@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ t('settings_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('settings_title') }}</h1>
+<p class="lead">{{ t('settings_lead') }}</p>
+{% if saved %}<p class="flash" role="status">{{ t('settings_saved') }}</p>{% endif %}
+<form method="post" action="{{ url_for('public.settings') }}" class="settings-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for key, opts in values.items() %}
+  <fieldset class="choice-group">
+    <legend>{{ t('pref_' ~ key) }}</legend>
+    {% for v in opts %}
+    <label class="choice"><input type="radio" name="{{ key }}" value="{{ v }}" {% if prefs[key] == v %}checked{% endif %}>
+      <span>{{ t('pref_' ~ key ~ '_' ~ v) }}</span></label>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  <button type="submit" class="button-full">{{ t('save') }}</button>
+</form>
+
+<section class="card-box" aria-labelledby="push-h" id="push">
+  <h2 id="push-h">{{ t('push_title') }}</h2>
+  {% if current_user %}
+  <p>{{ t('push_lead') }}</p>
+  <p class="hint" id="push-status" data-unsupported="{{ t('push_unsupported') }}" data-on="{{ t('push_on') }}"
+     data-off="{{ t('push_off') }}" data-denied="{{ t('push_denied') }}">{{ t('push_off') }}</p>
+  <button type="button" class="secondary" id="push-toggle" data-key-url="{{ url_for('requests.push_key') }}"
+          data-subscribe="{{ url_for('requests.push_subscribe') }}" data-unsubscribe="{{ url_for('requests.push_unsubscribe') }}"
+          data-label-on="{{ t('push_turn_off') }}" data-label-off="{{ t('push_turn_on') }}" data-csrf="{{ csrf_token() }}" hidden>{{ t('push_turn_on') }}</button>
+  {% else %}
+  <p class="hint"><a href="{{ url_for('accounts.login', next=request.path) }}">{{ t('log_in') }}</a> · {{ t('push_login') }}</p>
+  {% endif %}
+</section>
+<p><a href="{{ url_for('public.set_language', code='fi' if lang == 'en' else 'en', next=request.path) }}" lang="{{ 'fi' if lang == 'en' else 'en' }}">{{ t('lang_switch') }}</a></p>
+{% endblock %}

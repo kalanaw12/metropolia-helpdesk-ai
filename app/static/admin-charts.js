@@ -15,7 +15,7 @@
 
   function make(id, config) {
     var canvas = document.getElementById(id);
-    if (canvas) { new Chart(canvas, config); }
+    if (canvas) { new Chart(canvas, config); canvas.closest(".chart-card").classList.remove("is-loading"); }
   }
   make("chart-daily", { type: "line", options: Object.assign({}, common, { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }),
     data: { labels: d.series.map(function (s) { return s.day.slice(5).split("-").reverse().join("."); }),

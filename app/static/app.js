@@ -6,6 +6,62 @@
   doc.classList.add("js");
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // ---------- toast: a short in-app message (new notifications) ----------
+  function toast(text, url) {
+    var box = document.createElement(url ? "a" : "div");
+    box.className = "toast";
+    box.setAttribute("role", "status");
+    box.textContent = text;
+    if (url) { box.href = url; }
+    document.body.appendChild(box);
+    setTimeout(function () { box.classList.add("is-in"); }, 20);
+    setTimeout(function () { box.classList.remove("is-in"); setTimeout(function () { box.remove(); }, 300); }, 6000);
+  }
+
+  // ---------- Web Push on/off (settings page); the bell is the fallback ----------
+  var pushBtn = document.getElementById("push-toggle");
+  if (pushBtn) {
+    var pushStatus = document.getElementById("push-status");
+    var setStatus = function (key) { pushStatus.textContent = pushStatus.dataset[key]; };
+    var b64 = function (s) {
+      var pad = "=".repeat((4 - s.length % 4) % 4);
+      var raw = atob((s + pad).replace(/-/g, "+").replace(/_/g, "/"));
+      return Uint8Array.from(raw, function (c) { return c.charCodeAt(0); });
+    };
+    var post = function (url, body) {
+      return fetch(url, { method: "POST", credentials: "same-origin", body: JSON.stringify(body),
+        headers: { "Content-Type": "application/json", "X-CSRFToken": pushBtn.dataset.csrf } });
+    };
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      setStatus("unsupported");
+    } else {
+      navigator.serviceWorker.ready.then(function (reg) {
+        return reg.pushManager.getSubscription().then(function (sub) {
+          var render = function (on) {
+            pushBtn.hidden = false;
+            pushBtn.textContent = on ? pushBtn.dataset.labelOn : pushBtn.dataset.labelOff;
+            setStatus(Notification.permission === "denied" ? "denied" : (on ? "on" : "off"));
+          };
+          render(!!sub);
+          pushBtn.addEventListener("click", function () {
+            reg.pushManager.getSubscription().then(function (current) {
+              if (current) {
+                return post(pushBtn.dataset.unsubscribe, { endpoint: current.endpoint })
+                  .then(function () { return current.unsubscribe(); }).then(function () { render(false); });
+              }
+              return fetch(pushBtn.dataset.keyUrl).then(function (r) { return r.json(); }).then(function (k) {
+                if (!k.key) { setStatus("unsupported"); return; }
+                return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(k.key) })
+                  .then(function (s) { return post(pushBtn.dataset.subscribe, s.toJSON()); })
+                  .then(function () { render(true); });
+              });
+            }).catch(function () { setStatus(Notification.permission === "denied" ? "denied" : "unsupported"); });
+          });
+        });
+      });
+    }
+  }
+
   // ---------- forms: confirm before deleting, show that slow actions are working ----------
   document.querySelectorAll("form[data-confirm]").forEach(function (f) {
     f.addEventListener("submit", function (e) { if (!window.confirm(f.dataset.confirm)) { e.preventDefault(); } });
@@ -16,6 +72,13 @@
       if (!b) { return; }
       f.setAttribute("aria-busy", "true");
       b.classList.add("is-busy");
+      if (!f.nextElementSibling || !f.nextElementSibling.classList.contains("skeleton-card")) {
+        var sk = document.createElement("div");
+        sk.className = "skeleton-card";
+        sk.setAttribute("aria-hidden", "true");
+        for (var i = 0; i < 3; i++) { var line = document.createElement("span"); line.className = "skeleton"; sk.appendChild(line); }
+        f.insertAdjacentElement("afterend", sk);
+      }
       setTimeout(function () { b.disabled = true; }, 0);   // after the browser has read the button's value
     });
   });
@@ -100,12 +163,15 @@
   var bell = document.querySelector("[data-bell]");
   if (bell) {
     var bellCount = bell.querySelector(".bell-count");
+    var lastUnread = Number(bellCount.textContent) || 0;
     var refreshBell = function () {
       if (document.hidden) { return; }
       fetch(bell.dataset.countUrl, { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (d) {
         bellCount.textContent = d.unread;
         bellCount.hidden = !d.unread;
         bell.setAttribute("aria-label", d.unread ? bell.dataset.labelUnread.replace("{n}", d.unread) : bell.dataset.label);
+        if (d.unread > lastUnread && d.latest) { toast(d.latest.text, d.latest.url); }
+        lastUnread = d.unread;
         document.dispatchEvent(new CustomEvent("hd:notifications", { detail: d }));
       }).catch(function () { /* offline */ });
     };
@@ -128,6 +194,35 @@
   var greeting = document.getElementById("greeting");
   var seen = false;
   try { seen = sessionStorage.getItem("hd-greeted") === "1"; } catch (e) { /* private mode */ }
+  // First visit ever: three short onboarding slides, then the greeting.
+  var onboarding = document.getElementById("onboarding");
+  var onboarded = true;
+  try { onboarded = localStorage.getItem("hd-onboarded") === "1"; } catch (e) { /* private mode */ }
+  if (onboarding && !onboarded && typeof onboarding.showModal === "function") {
+    var slide = 1;
+    var slides = onboarding.querySelectorAll(".onb-slide");
+    var nextBtn = onboarding.querySelector("[data-onb-next]");
+    var show = function (n) {
+      slide = n;
+      slides.forEach(function (s) { s.hidden = Number(s.dataset.slide) !== n; });
+      onboarding.querySelectorAll("[data-dot]").forEach(function (d) { d.classList.toggle("is-on", Number(d.dataset.dot) === n); });
+      nextBtn.textContent = n === slides.length ? nextBtn.dataset.done : nextBtn.dataset.next;
+    };
+    var done = function () {
+      try { localStorage.setItem("hd-onboarded", "1"); } catch (e) { /* ignore */ }
+      if (onboarding.open) { onboarding.close(); }
+    };
+    nextBtn.addEventListener("click", function () { if (slide < slides.length) { show(slide + 1); } else { done(); } });
+    onboarding.querySelector("[data-onb-skip]").addEventListener("click", done);
+    onboarding.addEventListener("close", function () { done(); runGreeting(); });
+    show(1);
+    onboarding.showModal();
+    nextBtn.focus();
+  } else {
+    runGreeting();
+  }
+
+  function runGreeting() {
   if (greeting && !seen) {
     greeting.hidden = false;
     fab.classList.add("is-waiting");
@@ -160,6 +255,19 @@
     }
     ["pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, leave, true); });
   }
+  }
+
+  // "More" in the bottom bar opens the menu sheet (the link to /more works without JavaScript).
+  document.querySelectorAll("[data-open-menu]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var menu = document.querySelector("details.menu");
+      if (!menu || window.matchMedia("(min-width: 720px)").matches) { return; }
+      e.preventDefault();
+      menu.open = true;
+      var first = menu.querySelector(".menu-sheet a");
+      if (first) { first.focus(); }
+    });
+  });
 
   // While someone types in a form field the chat button steps aside, so it never covers what they write.
   document.addEventListener("focusin", function (e) {
@@ -775,6 +883,13 @@
     function handle(ev) {
       if (ev.type === "status") {
         typing.setStatus(ev.status === "web" ? S.statusWeb : S.statusCourses);
+        if (ev.status === "courses" && !typing.querySelector(".skeleton-cards")) {
+          var sk = el("div", "skeleton-cards");
+          sk.setAttribute("aria-hidden", "true");
+          for (var i = 0; i < 2; i++) { sk.appendChild(el("span", "skeleton skeleton-tall")); }
+          typing.appendChild(sk);
+          scrollDown();
+        }
       } else if (ev.type === "delta") {
         ensureBubble();
         turn.text += ev.text;

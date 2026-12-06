@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_more') }}{% endblock %}
+{% block content %}
+<h1>{{ t('nav_more') }}</h1>
+{% if current_user %}<p class="lead">{{ current_user.name }}</p>{% else %}<p><a class="button" href="{{ url_for('accounts.login') }}">{{ t('log_in') }}</a></p>{% endif %}
+<ul class="more-list">
+  {% if current_user %}
+  <li><a href="{{ url_for('requests.my_requests') }}">{{ t('my_requests') }}</a></li>
+  <li><a href="{{ url_for('requests.notifications') }}">{{ t('notifications') }}{% if unread_count %} <span class="bell-count bell-count--inline">{{ unread_count }}</span>{% endif %}</a></li>
+  <li><a href="{{ url_for('planning.saved') }}">{{ t('saved_title') }}</a></li>
+  <li><a href="{{ url_for('campus.bookings') }}">{{ t('my_bookings') }}</a></li>
+  {% endif %}
+  <li><a href="{{ url_for('public.staff_request') }}">{{ t('send_request') }}</a></li>
+  <li><a href="{{ url_for('public.faq') }}">{{ t('nav_faq') }}</a></li>
+  <li><a href="{{ url_for('campus.hub') }}">{{ t('campus_title') }}</a></li>
+  <li><a href="{{ url_for('campus.checklist') }}">{{ t('checklist_title') }}</a></li>
+  <li><a href="{{ url_for('public.compare') }}">{{ t('nav_compare') }}</a></li>
+  <li><a href="{{ url_for('public.settings') }}">{{ t('settings_title') }}</a></li>
+  <li><a href="{{ url_for('public.about') }}">{{ t('nav_about') }}</a></li>
+  <li><a href="{{ url_for('public.privacy') }}">{{ t('nav_privacy') }}</a></li>
+  {% if is_admin %}<li><a href="{{ url_for('admin.dashboard') }}">{{ t('nav_staff') }}</a></li>{% endif %}
+</ul>
+{% if current_user %}
+<form method="post" action="{{ url_for('accounts.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="secondary button-full">{{ t('log_out') }}</button></form>
+{% endif %}
+{% endblock %}

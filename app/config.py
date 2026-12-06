@@ -95,6 +95,10 @@ class Config:
     UPLOAD_DIR = os.environ.get("UPLOAD_DIR")  # default: instance/uploads
     # Demo accounts (student@demo / demo123, staff@demo / demo123). Set DEMO_ACCOUNTS=0 to switch off.
     DEMO_ACCOUNTS = os.environ.get("DEMO_ACCOUNTS", "1") == "1"
+    # Web Push. Without keys a development pair is made in instance/ (see services/push.py).
+    VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY")
+    VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY")
+    VAPID_SUBJECT = os.environ.get("VAPID_SUBJECT", "mailto:helpdesk-demo@example.com")
     LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
     LOG_JSON = _bool("LOG_JSON", True)
 

@@ -79,8 +79,12 @@ def add_message(req, author_role, author_name, body, kind="message"):
 
 
 def notify(user_id, text, url=""):
+    """In-app notification (the bell), plus a push message where the student turned them on."""
     if user_id:
         db.session.add(Notification(user_id=user_id, text=text[:300], url=url[:300]))
+        from . import push
+
+        push.send_async(user_id, "Helpdesk AI", text, url)
 
 
 def set_status(req, status, by_name, by_role="staff"):

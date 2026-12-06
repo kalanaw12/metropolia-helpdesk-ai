@@ -172,8 +172,12 @@ def notify_deadlines(user, within=14, on=None):
         if Notification.query.filter_by(user_id=user.id, key=key).first():
             continue
         label = d["fi"] if get_lang() == "fi" else d["en"]
-        db.session.add(Notification(user_id=user.id, key=key, url=url_for("planning.planner") + "#deadlines",
-                                    text=tp("notif_deadline", what=label, date=d["start"].strftime("%d.%m."))))
+        text = tp("notif_deadline", what=label, date=d["start"].strftime("%d.%m."))
+        link = url_for("planning.planner") + "#deadlines"
+        db.session.add(Notification(user_id=user.id, key=key, url=link, text=text))
+        from . import push
+
+        push.send_async(user.id, "Helpdesk AI", text, link)
         made += 1
     if made:
         db.session.commit()

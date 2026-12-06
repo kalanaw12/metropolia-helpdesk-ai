@@ -407,3 +407,16 @@ class FaqEntry(db.Model):
     a = db.Column(db.Text, nullable=False)
     source = db.Column(db.String(10), nullable=False, default="staff")  # sample / staff
     updated_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+
+
+class PushSubscription(db.Model):
+    """A browser's Web Push subscription for a user (phase 6)."""
+
+    __tablename__ = "push_subscription"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
+    endpoint = db.Column(db.String(600), nullable=False, unique=True)
+    p256dh = db.Column(db.String(200), nullable=False)
+    auth = db.Column(db.String(100), nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)

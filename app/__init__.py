@@ -110,7 +110,10 @@ def _register_template_helpers(app):
             from .models import Notification
 
             unread = Notification.query.filter_by(user_id=user.id, read=False).count()
+        from .public.routes import read_prefs
+
         return {
+            "prefs": read_prefs(),
             "current_user": user,
             "unread_count": unread,
             "data_status": status,

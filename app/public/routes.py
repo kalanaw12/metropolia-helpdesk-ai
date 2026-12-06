@@ -150,3 +150,63 @@ def set_language(code):
     response.set_cookie(COOKIE, code, max_age=365 * 24 * 3600, samesite="Lax", httponly=True,
                         secure=current_app.config.get("SESSION_COOKIE_SECURE", False))
     return response
+
+
+# --- display settings: theme, text size, contrast (a cookie, read on every page) -----------
+
+PREFS_COOKIE = "prefs"
+PREF_VALUES = {"theme": ("system", "light", "dark"), "text": ("normal", "large"), "contrast": ("normal", "high")}
+
+
+def read_prefs():
+    raw = request.cookies.get(PREFS_COOKIE, "")
+    prefs = {k: v[0] for k, v in PREF_VALUES.items()}
+    for part in raw.split("."):
+        key, _, value = part.partition("-")
+        if key in PREF_VALUES and value in PREF_VALUES[key]:
+            prefs[key] = value
+    return prefs
+
+
+def _prefs_response(prefs, target):
+    response = make_response(redirect(target, code=303))
+    response.set_cookie(PREFS_COOKIE, ".".join(f"{k}-{v}" for k, v in prefs.items()), max_age=365 * 24 * 3600,
+                        samesite="Lax", httponly=True, secure=current_app.config.get("SESSION_COOKIE_SECURE", False))
+    return response
+
+
+def _safe_target(target):
+    return target if target and target.startswith("/") and not target.startswith("//") and "\\" not in target \
+        else url_for("public.settings")
+
+
+@bp.route("/settings", methods=["GET", "POST"])
+def settings():
+    if request.method == "POST":
+        prefs = read_prefs()
+        for key, allowed in PREF_VALUES.items():
+            if request.form.get(key) in allowed:
+                prefs[key] = request.form[key]
+        target = request.form.get("next")
+        return _prefs_response(prefs, _safe_target(target) if target else url_for("public.settings", saved=1))
+    return render_template("settings.html", prefs=read_prefs(), values=PREF_VALUES,
+                           saved=bool(request.args.get("saved")))
+
+
+@bp.post("/settings/theme")
+def toggle_theme():
+    """The quick dark mode switch: system -> dark -> light -> system."""
+    prefs = read_prefs()
+    order = {"system": "dark", "dark": "light", "light": "system"}
+    prefs["theme"] = order[prefs["theme"]]
+    return _prefs_response(prefs, _safe_target(request.form.get("next")))
+
+
+@bp.get("/more")
+def more():
+    return render_template("more.html")
+
+
+@bp.get("/offline")
+def offline():
+    return render_template("offline.html")

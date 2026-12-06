@@ -228,6 +228,7 @@ class User(db.Model):
     programme = db.Column(db.String(120), nullable=False, default="", server_default="")
     year = db.Column(db.Integer, nullable=True)
     interests = db.Column(db.String(300), nullable=False, default="", server_default="")
+    extra_credits = db.Column(db.Integer, nullable=False, default=0, server_default="0")  # done before / elsewhere
     created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
 
     @property
@@ -283,6 +284,7 @@ class Notification(db.Model):
     text = db.Column(db.String(300), nullable=False)
     url = db.Column(db.String(300), nullable=False, default="")
     read = db.Column(db.Boolean, nullable=False, default=False, index=True)
+    key = db.Column(db.String(60), nullable=True, index=True)  # e.g. "deadline:<id>": sent once
 
 
 class Meta(db.Model):
@@ -305,3 +307,45 @@ class Meta(db.Model):
             db.session.add(Meta(key=key, value=value))
         else:
             row.value = value
+
+
+class PlannedCourse(db.Model):
+    """A course in a student's own plan: planned for a term, or already completed."""
+
+    __tablename__ = "planned_course"
+    __table_args__ = (db.UniqueConstraint("user_id", "code", name="uq_planned_user_code"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
+    code = db.Column(db.String(20), nullable=False)
+    term = db.Column(db.String(30), nullable=False, default="")
+    status = db.Column(db.String(10), nullable=False, default="planned")  # planned / completed
+    added_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+
+
+class CourseReview(db.Model):
+    """A student's star rating and short review of a course (one per student and course)."""
+
+    __tablename__ = "course_review"
+    __table_args__ = (db.UniqueConstraint("user_id", "code", name="uq_review_user_code"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
+    code = db.Column(db.String(20), nullable=False, index=True)
+    rating = db.Column(db.Integer, nullable=False)
+    text = db.Column(db.String(1000), nullable=False, default="")
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+
+    user = db.relationship("User")
+
+
+class Favourite(db.Model):
+    """A saved (favourite) course."""
+
+    __tablename__ = "favourite"
+    __table_args__ = (db.UniqueConstraint("user_id", "code", name="uq_favourite_user_code"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
+    code = db.Column(db.String(20), nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)

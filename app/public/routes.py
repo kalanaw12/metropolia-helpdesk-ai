@@ -92,9 +92,23 @@ def course(code):
     course = Course.query.filter_by(code=code.upper()).first()
     if course is None:
         abort(404)
+    from ..models import PlannedCourse
+    from ..services import my_plan
+    from ..services.accounts import current_user
+    from ..services.planner import check_prerequisites
+
+    user = current_user()
+    reviews, avg = my_plan.reviews(course.code)
+    mine = next((r for r in reviews if user and r.user_id == user.id), None)
+    checks, entry = [], None
+    if user is not None:
+        checks = check_prerequisites(course.as_dict(), get_engine(), my_plan.completed_codes(user))
+        entry = PlannedCourse.query.filter_by(user_id=user.id, code=course.code).first()
     return render_template(
         "course.html", course=course, prereqs=catalog.prerequisite_links(course),
-        building_on=catalog.building_on(course.code),
+        building_on=catalog.building_on(course.code), reviews=reviews, avg_rating=avg, my_review=mine,
+        is_favourite=course.code in my_plan.favourite_codes(user), prereq_checks=checks, plan_entry=entry,
+        plan_term=my_plan.term_now(),
     )
 
 

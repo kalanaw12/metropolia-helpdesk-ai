@@ -28,6 +28,10 @@ def _valid_codes(codes):
 
 @bp.get("/planner")
 def planner():
+    from ..services.accounts import current_user
+
+    if current_user() is not None and not request.args.get("form") and not request.args.get("interests"):
+        return redirect(url_for("planning.planner"))  # logged in: the student's own plan
     # The chat assistant links here with ?interests=... so the form starts filled in.
     interests = (request.args.get("interests") or "").strip()[:MAX_INTERESTS]
     return render_template("planner.html", plan=None, interests=interests, term="", completed=[],

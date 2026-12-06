@@ -1,0 +1,27 @@
+{
+  "sample": true,
+  "notice": "SAMPLE academic calendar for the demo. Real dates are in Metropolia's Student's Guide.",
+  "terms": {
+    "Autumn": {"start": "2026-08-31", "end": "2026-12-18"},
+    "Spring": {"start": "2027-01-11", "end": "2027-05-21"},
+    "Summer": {"start": "2027-06-01", "end": "2027-08-13"}
+  },
+  "deadlines": [
+    {"id": "enrol-spring-2027", "kind": "registration", "date": "2026-12-15",
+     "en": "Course enrolment for spring closes", "fi": "Kevään kursseille ilmoittautuminen päättyy"},
+    {"id": "exam-week-dec-2026", "kind": "exam", "date": "2026-12-14", "end": "2026-12-18",
+     "en": "Exam week", "fi": "Tenttiviikko"},
+    {"id": "retake-jan-2027", "kind": "exam", "date": "2027-01-22",
+     "en": "Retake exam day (register a week before)", "fi": "Uusintatenttipäivä (ilmoittaudu viikkoa ennen)"},
+    {"id": "thesis-plan-2027", "kind": "thesis", "date": "2027-01-29",
+     "en": "Thesis plan to your supervisor", "fi": "Opinnäytetyön suunnitelma ohjaajalle"},
+    {"id": "thesis-final-2027", "kind": "thesis", "date": "2027-04-30",
+     "en": "Final thesis version for evaluation", "fi": "Opinnäytetyön lopullinen versio arvioitavaksi"},
+    {"id": "exam-week-mar-2027", "kind": "exam", "date": "2027-03-08", "end": "2027-03-12",
+     "en": "Mid-spring exam week", "fi": "Kevään välitenttiviikko"},
+    {"id": "enrol-summer-2027", "kind": "registration", "date": "2027-04-15",
+     "en": "Summer course enrolment closes", "fi": "Kesäkursseille ilmoittautuminen päättyy"},
+    {"id": "attendance-2027", "kind": "registration", "date": "2027-05-14",
+     "en": "Register as attending for 2027-2028", "fi": "Ilmoittaudu läsnäolevaksi lukuvuodelle 2027-2028"}
+  ]
+}

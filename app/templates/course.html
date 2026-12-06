@@ -8,6 +8,31 @@
   <p class="tag">{{ t('sample_course') }}</p>
   {% endif %}
 
+  {% if avg_rating %}<p class="rating-line"><span class="stars-static" aria-hidden="true">{{ '★' * (avg_rating|round|int) }}{{ '☆' * (5 - (avg_rating|round|int)) }}</span> <a href="#reviews">{{ t('avg_rating', avg=avg_rating, n=reviews|length) }}</a></p>{% endif %}
+
+  <div class="course-actions">
+    {% if current_user %}
+    <form method="post" action="{{ url_for('planning.favourite', code=course.code) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url_for('public.course', code=course.code) }}">
+      <button type="submit" class="secondary fav-btn" aria-pressed="{{ 'true' if is_favourite else 'false' }}">
+        <span aria-hidden="true">{{ '♥' if is_favourite else '♡' }}</span> {{ t('fav_saved') if is_favourite else t('fav_add') }}</button>
+    </form>
+    {% if plan_entry %}
+    <p class="tag tag-ok">{{ t('marked_done') if plan_entry.status == 'completed' else t('in_plan', term=plan_entry.term) }}</p>
+    {% elif plan_term|lower in course.term|lower %}
+    <form method="post" action="{{ url_for('planning.add') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="code" value="{{ course.code }}"><input type="hidden" name="term" value="{{ plan_term }}">
+      <input type="hidden" name="next" value="{{ url_for('public.course', code=course.code) }}">
+      <button type="submit">+ {{ t('add_to_plan') }} ({{ plan_term }})</button>
+    </form>
+    {% endif %}
+    {% else %}
+    <p class="hint"><a href="{{ url_for('accounts.login', next=request.path) }}">{{ t('log_in') }}</a>: {{ t('log_in_to_plan') }}</p>
+    {% endif %}
+  </div>
+
   <dl class="facts">
     <dt>{{ t('col_credits') }}</dt><dd>{{ course.credits|credits }} ECTS</dd>
     <dt>{{ t('f_programme') }}</dt><dd lang="en">{{ course.programme }}</dd>
@@ -31,6 +56,17 @@
     {% endfor %}
   </ul>
   {% endif %}
+  {% if prereq_checks %}
+  <div class="alert alert-info" lang="{{ lang }}">
+    <h3>{{ t('prereq_you') }}</h3>
+    <ul class="prereq-list">
+      {% for c in prereq_checks %}
+      <li class="prereq-{{ c.status }}">{% if c.code %}{{ c.name or c.code }} ({{ c.code }}){% else %}{{ c.note }}{% endif %}:
+        <strong>{{ t('prereq_' ~ c.status) }}</strong></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
   <h2>{{ t('assessment') }}</h2>
   <p>{{ course.assessment or t('not_stated') }}</p>
   </div>
@@ -45,6 +81,37 @@
   {% else %}
   <p>{{ t('builds_on_none') }}</p>
   {% endif %}
+
+  <section id="reviews" class="reviews" aria-labelledby="reviews-h">
+    <h2 id="reviews-h">{{ t('reviews_title') }}</h2>
+    {% if avg_rating %}<p class="credit-big">{{ avg_rating }} <span class="stars-static" aria-hidden="true">★</span> <span class="hint">{{ t('avg_rating', avg=avg_rating, n=reviews|length) }}</span></p>{% endif %}
+    {% if current_user %}
+    <form method="post" action="{{ url_for('planning.review', code=course.code) }}" class="rating rating--page review-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <fieldset>
+        <legend>{{ t('your_review') }}</legend>
+        <div class="star-pick">
+          {% for n in range(5, 0, -1) %}
+          <input type="radio" id="rv-{{ n }}" name="rating" value="{{ n }}" {% if my_review and my_review.rating == n %}checked{% endif %} required>
+          <label for="rv-{{ n }}" aria-label="{{ t('rate_star', n=n) }}">★</label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <label for="rv-text">{{ t('review_text_label') }}</label>
+      <textarea id="rv-text" name="text" rows="3" maxlength="1000">{{ my_review.text if my_review else '' }}</textarea>
+      <button type="submit" class="secondary">{{ t('review_btn') }}</button>
+    </form>
+    {% else %}<p class="hint"><a href="{{ url_for('accounts.login', next=request.path ~ '#reviews') }}">{{ t('review_login') }}</a></p>{% endif %}
+    {% if reviews %}
+    <ul class="review-list">
+      {% for r in reviews %}
+      <li><span class="stars-static" aria-label="{{ t('rate_star', n=r.rating) }}">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span>
+        <strong>{{ r.user.name.split(' ')[0] }}</strong> <time datetime="{{ r.created_at.isoformat() }}">{{ r.created_at|dt('%d.%m.%Y') }}</time>
+        {% if r.text %}<p>{{ r.text }}</p>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="hint">{{ t('reviews_none') }}</p>{% endif %}
+  </section>
 
   <p><a class="button secondary" href="{{ url_for('public.compare', code=course.code) }}">{{ t('compare_with') }}</a></p>
   {% if course.url %}

@@ -1,0 +1,730 @@
+{
+ "sample": true,
+ "notice": "SAMPLE weekly times for the invented sample courses. Not real Metropolia timetables.",
+ "sessions": {
+  "SX-ICT101": [
+   {
+    "day": "Tue",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Myllypuro B2.15"
+   },
+   {
+    "day": "Wed",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myllypuro A4.11"
+   }
+  ],
+  "SX-ICT102": [
+   {
+    "day": "Mon",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myllypuro B2.26"
+   },
+   {
+    "day": "Tue",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro B4.17"
+   }
+  ],
+  "SX-ICT110": [
+   {
+    "day": "Thu",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro C1.34"
+   },
+   {
+    "day": "Tue",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myllypuro C3.14"
+   }
+  ],
+  "SX-ICT120": [
+   {
+    "day": "Tue",
+    "start": "10:00",
+    "end": "13:15",
+    "room": "Myllypuro C3.22"
+   },
+   {
+    "day": "Mon",
+    "start": "12:30",
+    "end": "15:45",
+    "room": "Myllypuro C3.35"
+   }
+  ],
+  "SX-ICT121": [
+   {
+    "day": "Mon",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myllypuro A4.12"
+   },
+   {
+    "day": "Thu",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro C2.32"
+   }
+  ],
+  "SX-ICT130": [
+   {
+    "day": "Mon",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myllypuro B3.12"
+   },
+   {
+    "day": "Wed",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myllypuro D3.24"
+   }
+  ],
+  "SX-ICT131": [
+   {
+    "day": "Wed",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Myllypuro C3.16"
+   },
+   {
+    "day": "Thu",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myllypuro B2.15"
+   }
+  ],
+  "SX-ICT140": [
+   {
+    "day": "Thu",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myllypuro C2.31"
+   },
+   {
+    "day": "Wed",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myllypuro B1.35"
+   }
+  ],
+  "SX-ICT150": [
+   {
+    "day": "Wed",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myllypuro C1.16"
+   },
+   {
+    "day": "Thu",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Myllypuro D4.38"
+   }
+  ],
+  "SX-ICT160": [
+   {
+    "day": "Thu",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Myllypuro C2.17"
+   },
+   {
+    "day": "Wed",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro D4.21"
+   }
+  ],
+  "SX-ICT170": [
+   {
+    "day": "Tue",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Myllypuro D1.34"
+   },
+   {
+    "day": "Mon",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myllypuro B2.35"
+   }
+  ],
+  "SX-DAT200": [
+   {
+    "day": "Thu",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro A4.22"
+   },
+   {
+    "day": "Fri",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro C1.31"
+   }
+  ],
+  "SX-DAT210": [
+   {
+    "day": "Mon",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro C3.13"
+   },
+   {
+    "day": "Thu",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myllypuro B4.10"
+   }
+  ],
+  "SX-DAT220": [
+   {
+    "day": "Wed",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro B1.37"
+   },
+   {
+    "day": "Thu",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro B2.21"
+   }
+  ],
+  "SX-DAT230": [
+   {
+    "day": "Tue",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro A3.25"
+   },
+   {
+    "day": "Mon",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myllypuro C3.17"
+   }
+  ],
+  "SX-DAT240": [
+   {
+    "day": "Mon",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Myllypuro A1.33"
+   },
+   {
+    "day": "Fri",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myllypuro B2.31"
+   }
+  ],
+  "SX-BUS101": [
+   {
+    "day": "Thu",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myyrmäki B3.26"
+   },
+   {
+    "day": "Fri",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Myyrmäki B3.22"
+   }
+  ],
+  "SX-BUS110": [
+   {
+    "day": "Wed",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myyrmäki D1.17"
+   },
+   {
+    "day": "Tue",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myyrmäki C1.28"
+   }
+  ],
+  "SX-BUS111": [
+   {
+    "day": "Fri",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Myyrmäki B1.12"
+   },
+   {
+    "day": "Mon",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Myyrmäki A1.37"
+   }
+  ],
+  "SX-BUS120": [
+   {
+    "day": "Wed",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myyrmäki B3.31"
+   },
+   {
+    "day": "Fri",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Myyrmäki B4.17"
+   }
+  ],
+  "SX-BUS121": [
+   {
+    "day": "Thu",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myyrmäki B1.13"
+   },
+   {
+    "day": "Fri",
+    "start": "12:30",
+    "end": "15:45",
+    "room": "Myyrmäki D4.24"
+   }
+  ],
+  "SX-BUS130": [
+   {
+    "day": "Mon",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myyrmäki A4.33"
+   },
+   {
+    "day": "Thu",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myyrmäki B2.16"
+   }
+  ],
+  "SX-BUS140": [
+   {
+    "day": "Fri",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myyrmäki B4.15"
+   },
+   {
+    "day": "Wed",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myyrmäki B1.24"
+   }
+  ],
+  "SX-BUS150": [
+   {
+    "day": "Fri",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myyrmäki A1.12"
+   },
+   {
+    "day": "Tue",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Myyrmäki D4.25"
+   }
+  ],
+  "SX-BUS160": [
+   {
+    "day": "Tue",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myyrmäki A2.22"
+   },
+   {
+    "day": "Mon",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myyrmäki C4.19"
+   }
+  ],
+  "SX-NUR101": [
+   {
+    "day": "Thu",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro D2.16"
+   },
+   {
+    "day": "Wed",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Myllypuro A1.33"
+   }
+  ],
+  "SX-NUR110": [
+   {
+    "day": "Wed",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myllypuro A4.26"
+   },
+   {
+    "day": "Tue",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myllypuro A2.12"
+   }
+  ],
+  "SX-NUR120": [
+   {
+    "day": "Fri",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myllypuro B4.13"
+   },
+   {
+    "day": "Tue",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro A1.23"
+   }
+  ],
+  "SX-NUR130": [
+   {
+    "day": "Fri",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro C3.16"
+   },
+   {
+    "day": "Wed",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Myllypuro C4.14"
+   }
+  ],
+  "SX-NUR140": [
+   {
+    "day": "Wed",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myllypuro C1.10"
+   },
+   {
+    "day": "Fri",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro A1.27"
+   }
+  ],
+  "SX-MEC101": [
+   {
+    "day": "Tue",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Karamalmi C2.39"
+   },
+   {
+    "day": "Thu",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Karamalmi B3.19"
+   }
+  ],
+  "SX-MEC110": [
+   {
+    "day": "Tue",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Karamalmi C1.31"
+   },
+   {
+    "day": "Thu",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Karamalmi B3.13"
+   }
+  ],
+  "SX-MEC120": [
+   {
+    "day": "Mon",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Karamalmi B3.19"
+   },
+   {
+    "day": "Wed",
+    "start": "12:30",
+    "end": "15:45",
+    "room": "Karamalmi B3.26"
+   }
+  ],
+  "SX-MEC130": [
+   {
+    "day": "Thu",
+    "start": "12:30",
+    "end": "15:45",
+    "room": "Karamalmi A1.30"
+   },
+   {
+    "day": "Fri",
+    "start": "12:30",
+    "end": "15:45",
+    "room": "Karamalmi A1.20"
+   }
+  ],
+  "SX-MEC140": [
+   {
+    "day": "Tue",
+    "start": "12:30",
+    "end": "15:45",
+    "room": "Karamalmi B4.27"
+   },
+   {
+    "day": "Fri",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Karamalmi A1.12"
+   }
+  ],
+  "SX-MED101": [
+   {
+    "day": "Tue",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Arabia A3.28"
+   },
+   {
+    "day": "Wed",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Arabia B1.19"
+   }
+  ],
+  "SX-MED110": [
+   {
+    "day": "Wed",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Arabia C2.31"
+   },
+   {
+    "day": "Tue",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Arabia C4.29"
+   }
+  ],
+  "SX-MED120": [
+   {
+    "day": "Tue",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Arabia B2.38"
+   },
+   {
+    "day": "Fri",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Arabia B3.35"
+   }
+  ],
+  "SX-MED130": [
+   {
+    "day": "Thu",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Arabia C2.35"
+   },
+   {
+    "day": "Mon",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Arabia A4.17"
+   }
+  ],
+  "SX-MED140": [
+   {
+    "day": "Tue",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Arabia C3.36"
+   },
+   {
+    "day": "Wed",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Arabia A2.22"
+   }
+  ],
+  "SX-GEN101": [
+   {
+    "day": "Wed",
+    "start": "12:30",
+    "end": "15:45",
+    "room": "Myllypuro A3.21"
+   },
+   {
+    "day": "Fri",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro C1.13"
+   }
+  ],
+  "SX-GEN102": [
+   {
+    "day": "Wed",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Myllypuro C1.13"
+   },
+   {
+    "day": "Fri",
+    "start": "12:30",
+    "end": "15:45",
+    "room": "Myllypuro C4.29"
+   }
+  ],
+  "SX-GEN110": [
+   {
+    "day": "Fri",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myllypuro D2.18"
+   }
+  ],
+  "SX-GEN120": [
+   {
+    "day": "Mon",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myllypuro A2.21"
+   }
+  ],
+  "SX-GEN210": [
+   {
+    "day": "Thu",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myllypuro C3.31"
+   },
+   {
+    "day": "Mon",
+    "start": "12:30",
+    "end": "15:45",
+    "room": "Myllypuro C4.20"
+   }
+  ],
+  "SX-GEN220": [
+   {
+    "day": "Thu",
+    "start": "12:30",
+    "end": "15:45",
+    "room": "Myllypuro B2.23"
+   },
+   {
+    "day": "Fri",
+    "start": "09:00",
+    "end": "12:15",
+    "room": "Myllypuro C4.27"
+   }
+  ],
+  "SX-GEN221": [
+   {
+    "day": "Mon",
+    "start": "12:30",
+    "end": "15:45",
+    "room": "Myllypuro C2.23"
+   },
+   {
+    "day": "Thu",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myllypuro D4.31"
+   }
+  ],
+  "SX-GEN225": [
+   {
+    "day": "Tue",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro D2.31"
+   },
+   {
+    "day": "Mon",
+    "start": "12:30",
+    "end": "15:45",
+    "room": "Myllypuro C1.36"
+   }
+  ],
+  "SX-GEN230": [
+   {
+    "day": "Tue",
+    "start": "12:30",
+    "end": "15:45",
+    "room": "Myllypuro B2.14"
+   },
+   {
+    "day": "Mon",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myllypuro B4.29"
+   }
+  ],
+  "SX-GEN240": [
+   {
+    "day": "Mon",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myllypuro D2.32"
+   },
+   {
+    "day": "Fri",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myllypuro D2.14"
+   }
+  ],
+  "SX-GEN250": [
+   {
+    "day": "Mon",
+    "start": "08:30",
+    "end": "11:45",
+    "room": "Myllypuro D2.15"
+   }
+  ],
+  "SX-GEN260": [
+   {
+    "day": "Fri",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myllypuro A2.39"
+   },
+   {
+    "day": "Mon",
+    "start": "13:00",
+    "end": "16:15",
+    "room": "Myllypuro B4.31"
+   }
+  ],
+  "SX-GEN270": [
+   {
+    "day": "Fri",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro C4.29"
+   },
+   {
+    "day": "Thu",
+    "start": "14:00",
+    "end": "17:15",
+    "room": "Myllypuro D2.33"
+   }
+  ]
+ }
+}

@@ -1,0 +1,12 @@
+{
+  "sample": true,
+  "notice": "SAMPLE degree sizes for the demo programmes.",
+  "programmes": {
+    "Information and Communication Technology": {"degree": "Bachelor of Engineering", "credits": 240},
+    "Mechanical Engineering": {"degree": "Bachelor of Engineering", "credits": 240},
+    "Media and Design": {"degree": "Bachelor of Culture and Arts", "credits": 240},
+    "Business Administration": {"degree": "Bachelor of Business Administration", "credits": 210},
+    "Nursing": {"degree": "Bachelor of Health Care", "credits": 210},
+    "General Studies": {"degree": "Bachelor's degree", "credits": 240}
+  }
+}

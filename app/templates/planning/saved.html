@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ t('saved_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('saved_title') }}</h1>
+{% if courses %}
+<ul class="course-cards">
+  {% for c in courses %}
+  <li><a class="course-card" href="{{ url_for('public.course', code=c.code) }}">
+    <span class="course-card-name" lang="en">{{ c.name }}</span>
+    <span class="course-card-meta">{{ c.code }} · {{ t('course_card', credits=c.credits|credits, term=c.term, language=c.language) }}</span></a></li>
+  {% endfor %}
+</ul>
+{% else %}<p class="empty-state">{{ t('saved_empty') }}</p>{% endif %}
+<p><a href="{{ url_for('planning.planner') }}">{{ t('my_plan') }}</a></p>
+{% endblock %}

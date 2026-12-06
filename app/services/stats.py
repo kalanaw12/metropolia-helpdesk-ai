@@ -53,7 +53,31 @@ def dashboard(days=30):
     daily = [{"day": today - timedelta(days=i), "count": per_day.get(today - timedelta(days=i), 0)}
              for i in range(span - 1, -1, -1)]
 
+    # Helpdesk: requests per category and what the assistant solved without a ticket.
+    from .helpdesk import CATEGORIES
+
+    req_q = StaffRequest.query
+    if since:
+        req_q = req_q.filter(StaffRequest.created_at >= since)
+    requests = req_q.all()
+    by_cat = Counter(r.category or "Not set" for r in requests)
+    by_source = Counter(r.source for r in requests)
+    chat = [log for log in logs if log.source == "chat"]
+    ticket_logs = {r.log_id for r in StaffRequest.query.filter(StaffRequest.log_id.isnot(None))}
+    chat_answered = [log for log in chat if log.status == "answered"]
+    solved = [log for log in chat_answered if log.id not in ticket_logs]
+    helped = [log for log in solved if any(f.helpful for f in log.feedback)]
+
     return {
+        "requests_total": len(requests),
+        "requests_by_category": [(c, by_cat.get(c, 0)) for c in CATEGORIES]
+        + ([("Not set", by_cat["Not set"])] if by_cat.get("Not set") else []),
+        "requests_by_source": [(s, by_source.get(s, 0)) for s in ("form", "chat", "refusal")],
+        "requests_max": max([n for n in by_cat.values()] + [1]),
+        "chat_total": len(chat),
+        "chat_answered": len(chat_answered),
+        "ai_solved": len(solved),
+        "ai_helped": len(helped),
         "days": days,
         "total": total,
         "answered": len(answered),

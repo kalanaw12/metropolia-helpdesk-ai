@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.1.0 - 2026-12-06: Helpdesk AI (mobile first)
+
+- New home screen modelled on Metropolia's Student services page (structure only, no logo or images):
+  "Ask the AI assistant" and "Send a request to staff". The staff option is anchored to the bottom of
+  every screen.
+- AI assistant greeting that pops up once per visit and flies into a round chat button; full-screen
+  chat panel on phones; full-page chat without JavaScript.
+- Gemini (google-genai, `gemini-2.5-flash`) with a 20-question sample FAQ in the system prompt and
+  JSON output (category, confidence, summary), validated before use. No key or an API error never
+  crashes: the closest sample FAQ entry, then the staff form.
+- "This helped" and "Send to staff instead" under every answer; the form opens prefilled.
+- Service request form (name, student email, category, message) stored in SQLite with the AI summary
+  and the source (form, chat, refusal). Migration adds the fields.
+- Staff area moved to `/staff` (`/admin` redirects): requests per category, requests by source, and
+  questions the AI solved without a ticket.
+- PWA: manifest, icons, small service worker. Viewport meta, 44 px targets, 16 px text, no sideways
+  scrolling from 320 to 430 px (checked by `scripts/mobile_check.py`).
+- Visual design from the taste skill (brand colours, dealt type Schibsted Grotesk, self-hosted).
+  Finish gate ended `OPEN 41`; the open findings are landing-page rules that conflict with the brief
+  (see README).
+- Fixed: `.env` values were read after the settings were built, so `.env` was ignored.
+- FAISS falls back to an exact numpy search when its library cannot load.
+- Accessibility: 0 axe violations on 25 page states.
+
 ## 1.0.0 - 2026-12-04
 
 Built in nine steps; each step was committed when its tests and the evaluation passed.

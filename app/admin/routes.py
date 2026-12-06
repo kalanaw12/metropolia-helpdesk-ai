@@ -8,7 +8,7 @@ from ..models import QuestionLog, StaffRequest, utcnow
 from ..services import retention, stats
 from .auth import admin_enabled, admin_required, check_password, log_in, log_out, safe_next
 
-bp = Blueprint("admin", __name__, url_prefix="/admin")
+bp = Blueprint("admin", __name__, url_prefix="/staff")
 
 
 @bp.after_request

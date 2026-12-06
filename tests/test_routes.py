@@ -1,9 +1,15 @@
 def test_home_page(client):
     r = client.get("/")
     assert r.status_code == 200
-    assert b"Ask about courses" in r.data
-    assert b"Sample data." in r.data  # labelled in the banner
-    assert b"invented courses" in r.data  # and in the footer
+    html = r.get_data(as_text=True)
+    assert "Student services helpdesk" in html
+    assert "Demo: answers come from sample data" in html  # labelled in the banner
+    assert "invented courses" in html  # and in the footer
+    assert "Student project demo, not an official Metropolia service." in html
+
+
+def test_course_finder_page(client):
+    assert b"Ask about courses" in client.get("/ask").data
 
 
 def test_ask_returns_answer_with_source_link(client):

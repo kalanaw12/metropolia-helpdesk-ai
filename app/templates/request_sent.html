@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ t('sent_h1') }}{% endblock %}
+{% block content %}
+<section class="hero-band" aria-labelledby="sent-h1">
+  <p class="fact">{{ t('sent_ref', ref=ref) }}</p>
+  <h1 id="sent-h1">{{ t('sent_h1') }}</h1>
+  <p class="lead measure">{{ t('sent_text', cat=t('cat_' ~ cat_key(category))) }}</p>
+</section>
+<p class="measure">{{ t('sent_demo') }}</p>
+<div class="button-row">
+  <a class="button" href="{{ url_for('public.home') }}">{{ t('back_home') }}</a>
+  <a class="button secondary" href="{{ url_for('public.chat_page') }}" data-open-chat>{{ t('ask_ai') }}</a>
+</div>
+{% endblock %}

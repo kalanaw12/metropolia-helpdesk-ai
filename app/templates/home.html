@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ t('home_title') }}{% endblock %}
+{% block content %}
+{#- kind: service · deal: brand colours (Metropolia ink #363e3c, orange #ff5000) · type schibsted · radius soft
+    · buttons block · nav mega · rhythm dark-band · close type · mark wordmark -#}
+<nav class="crumbs" aria-label="{{ t('breadcrumbs') }}">
+  <ol><li><a href="{{ url_for('public.home') }}">{{ t('crumb_home') }}</a></li><li>{{ t('crumb_services') }}</li><li aria-current="page">Helpdesk AI</li></ol>
+</nav>
+
+<section class="hero-band" aria-labelledby="home-h1">
+  <p class="fact">{{ t('home_fact') }}</p>
+  <h1 id="home-h1">{{ t('home_h1') }}</h1>
+  <p class="lead measure">{{ t('home_lead') }}</p>
+  <div class="options">
+    <div class="option option--ai">
+      <h2><span class="option-icon" aria-hidden="true">{% from "_chat.html" import avatar %}{{ avatar() }}</span>{{ t('option_ai_h') }}</h2>
+      <p>{{ t('option_ai_text') }}</p>
+      <a class="button" href="{{ url_for('public.chat_page') }}" data-open-chat>{{ t('ask_ai') }}</a>
+    </div>
+    <div class="option">
+      <h2><span class="option-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6.5h16v11H4z" stroke="#363e3c" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 7l7.5 6 7.5-6" stroke="#363e3c" stroke-width="1.8" stroke-linejoin="round"/></svg></span>{{ t('option_staff_h') }}</h2>
+      <p>{{ t('option_staff_text') }}</p>
+      <a class="button secondary" href="{{ url_for('public.staff_request') }}">{{ t('send_request') }}</a>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="find-h2">
+  <h2 id="find-h2">{{ t('find_answers') }}</h2>
+  <p class="measure">{{ t('find_answers_text') }}</p>
+  <ul class="cat-grid">
+    {% for cat in categories %}
+    <li><a href="{{ url_for('public.faq') }}#{{ cat_key(cat) }}">{{ t('cat_' ~ cat_key(cat)) }}
+      <span>{{ t('n_questions', n=groups[cat]|length) }}</span></a></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="band-dark" aria-labelledby="how-h2">
+  <h2 id="how-h2">{{ t('how_h2') }}</h2>
+  <p class="measure">{{ t('how_text') }}</p>
+  <ol class="steps">
+    <li><div><strong>{{ t('how_1') }}</strong><span>{{ t('how_1_text') }}</span></div></li>
+    <li><div><strong>{{ t('how_2') }}</strong><span>{{ t('how_2_text') }}</span></div></li>
+    <li><div><strong>{{ t('how_3') }}</strong><span>{{ t('how_3_text') }}</span></div></li>
+  </ol>
+</section>
+
+<section aria-labelledby="tools-h2">
+  <h2 id="tools-h2">{{ t('looking_for') }}</h2>
+  <div class="tools">
+    <a class="card" href="{{ url_for('public.index') }}"><h3>{{ t('nav_course_finder') }}</h3><p>{{ t('tool_finder') }}</p></a>
+    <a class="card" href="{{ url_for('public.planner') }}"><h3>{{ t('nav_planner') }}</h3><p>{{ t('tool_planner') }}</p></a>
+    <a class="card" href="{{ url_for('public.courses') }}"><h3>{{ t('nav_courses') }}</h3><p>{{ t('tool_courses') }}</p></a>
+    <a class="card" href="{{ url_for('public.compare') }}"><h3>{{ t('nav_compare') }}</h3><p>{{ t('tool_compare') }}</p></a>
+  </div>
+</section>
+
+<section class="close-type" aria-labelledby="close-h2">
+  <h2 id="close-h2" class="visually-hidden">{{ t('close_h2') }}</h2>
+  <span class="avatar" aria-hidden="true">{% from "_chat.html" import avatar %}{{ avatar() }}</span>
+  <p class="big">{{ t('close_big') }}</p>
+  <p class="measure">{{ t('close_text') }}</p>
+  <a class="button" href="{{ url_for('public.staff_request') }}">{{ t('send_request') }}</a>
+</section>
+{% endblock %}

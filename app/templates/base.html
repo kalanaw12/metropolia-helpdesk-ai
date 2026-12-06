@@ -1,77 +1,112 @@
 <!doctype html>
-<html lang="{{ lang }}">
+<html lang="{{ lang }}" data-type="service" data-radius="soft" data-buttons="block">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{{ t('brand') }}{% endblock %} · Metropolia {{ t('brand') }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{{ t('home_title') }}{% endblock %} · Helpdesk AI (student demo)</title>
+  <meta name="description" content="{{ t('meta_description') }}">
+  <meta name="page-type" content="service">
+  <meta name="site-kind" content="other">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Helpdesk AI (student demo)">
+  <meta property="og:description" content="{{ t('meta_description') }}">
+  <meta property="og:type" content="website">
+  <link rel="manifest" href="{{ url_for('public.manifest') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='icons/favicon-32.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Helpdesk AI">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/schibsted-grotesk-latin-wght.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
-  <a class="skip-link" href="#main">{{ t('skip') }}</a>
+<body class="{{ 'has-bar' if self.actionbar()|trim else 'no-bar' }}">
   <header class="site-header">
     <div class="wrap header-row">
-      <a class="brand" href="{{ url_for('public.index') }}">{{ t('brand') }}</a>
-      <nav aria-label="{{ t('nav_main') }}">
-        <ul class="nav">
-          {% set ep = request.endpoint %}
-          <li><a href="{{ url_for('public.index') }}" {% if ep == 'public.index' or ep == 'public.ask' %}aria-current="page"{% endif %}>{{ t('nav_ask') }}</a></li>
-          <li><a href="{{ url_for('public.courses') }}" {% if ep == 'public.courses' %}aria-current="page"{% endif %}>{{ t('nav_courses') }}</a></li>
-          <li><a href="{{ url_for('public.compare') }}" {% if ep == 'public.compare' %}aria-current="page"{% endif %}>{{ t('nav_compare') }}</a></li>
-          <li><a href="{{ url_for('public.planner') }}" {% if ep and ep.startswith('public.plan') %}aria-current="page"{% endif %}>{{ t('nav_planner') }}</a></li>
-          <li><a href="{{ url_for('public.about') }}" {% if ep == 'public.about' %}aria-current="page"{% endif %}>{{ t('nav_about') }}</a></li>
-          {% if is_admin %}
-          <li><a href="{{ url_for('admin.dashboard') }}" {% if ep and ep.startswith('admin.') %}aria-current="page"{% endif %}>{{ t('nav_staff') }}</a></li>
-          {% endif %}
-          <li><a href="{{ url_for('public.set_language', code='fi' if lang == 'en' else 'en', next=request.full_path) }}"
-                 lang="{{ 'fi' if lang == 'en' else 'en' }}" hreflang="{{ 'fi' if lang == 'en' else 'en' }}" class="lang-switch">{{ t('lang_switch') }}</a></li>
+      <a class="skip-link" href="#main">{{ t('skip') }}</a>
+      <a class="brand" href="{{ url_for('public.home') }}"><span class="brand-dot" aria-hidden="true"></span><span class="brand-text">Helpdesk AI <small>({{ t('student_demo') }})</small></span></a>
+      {% set ep = request.endpoint or '' %}
+      <nav aria-label="{{ t('nav_main') }}" class="header-tools">
+        <ul class="nav-desktop">
+          <li><a href="{{ url_for('public.home') }}" {% if ep == 'public.home' %}aria-current="page"{% endif %}>{{ t('nav_home') }}</a></li>
+          <li><a href="{{ url_for('public.faq') }}" {% if ep == 'public.faq' %}aria-current="page"{% endif %}>{{ t('nav_faq') }}</a></li>
+          <li><a href="{{ url_for('public.index') }}" {% if ep in ('public.index', 'public.ask') %}aria-current="page"{% endif %}>{{ t('nav_course_finder') }}</a></li>
+          <li><a href="{{ url_for('public.planner') }}" {% if ep.startswith('public.plan') %}aria-current="page"{% endif %}>{{ t('nav_planner') }}</a></li>
+          {% if is_admin %}<li><a href="{{ url_for('admin.dashboard') }}" {% if ep.startswith('admin.') %}aria-current="page"{% endif %}>{{ t('nav_staff') }}</a></li>{% endif %}
+          <li><a class="button small" href="{{ url_for('public.staff_request') }}">{{ t('send_request') }}</a></li>
         </ul>
+        <a href="{{ url_for('public.set_language', code='fi' if lang == 'en' else 'en', next=request.full_path) }}"
+           lang="{{ 'fi' if lang == 'en' else 'en' }}" hreflang="{{ 'fi' if lang == 'en' else 'en' }}" class="lang-switch">{{ t('lang_switch') }}</a>
+        <details class="menu">
+          <summary><span class="menu-icon" aria-hidden="true"><span></span></span><span class="visually-hidden">{{ t('menu') }}</span></summary>
+          <div class="menu-sheet">
+            <ul>
+              <li><a href="{{ url_for('public.home') }}" {% if ep == 'public.home' %}aria-current="page"{% endif %}>{{ t('nav_home') }}</a></li>
+              <li><a href="{{ url_for('public.chat_page') }}" {% if ep == 'public.chat_page' %}aria-current="page"{% endif %}>{{ t('ask_ai') }}</a></li>
+              <li><a href="{{ url_for('public.staff_request') }}" {% if ep == 'public.staff_request' %}aria-current="page"{% endif %}>{{ t('send_request') }}</a></li>
+              <li><a href="{{ url_for('public.faq') }}" {% if ep == 'public.faq' %}aria-current="page"{% endif %}>{{ t('nav_faq') }}</a></li>
+            </ul>
+            <p class="menu-group">{{ t('menu_courses') }}</p>
+            <ul>
+              <li><a href="{{ url_for('public.index') }}" {% if ep in ('public.index', 'public.ask') %}aria-current="page"{% endif %}>{{ t('nav_course_finder') }}</a></li>
+              <li><a href="{{ url_for('public.courses') }}" {% if ep == 'public.courses' %}aria-current="page"{% endif %}>{{ t('nav_courses') }}</a></li>
+              <li><a href="{{ url_for('public.compare') }}" {% if ep == 'public.compare' %}aria-current="page"{% endif %}>{{ t('nav_compare') }}</a></li>
+              <li><a href="{{ url_for('public.planner') }}" {% if ep.startswith('public.plan') %}aria-current="page"{% endif %}>{{ t('nav_planner') }}</a></li>
+            </ul>
+            <p class="menu-group">{{ t('menu_more') }}</p>
+            <ul>
+              <li><a href="{{ url_for('public.about') }}">{{ t('nav_about') }}</a></li>
+              <li><a href="{{ url_for('public.privacy') }}">{{ t('nav_privacy') }}</a></li>
+              <li><a href="{{ url_for('admin.dashboard') if is_admin else url_for('admin.login') }}">{{ t('nav_staff') if is_admin else t('staff_login') }}</a></li>
+            </ul>
+          </div>
+        </details>
       </nav>
     </div>
-  {% if data_status.sample_count %}
-  <div class="data-banner" role="note">
-    <div class="wrap">
-      {{ t('banner_sample', partly=t('partly') if data_status.source == 'mixed' else '') }}
-      <a href="{{ url_for('public.about') }}#data">{{ t('why') }}</a>
+    {% if data_status.sample_count %}
+    <div class="data-banner" role="note">
+      <div class="wrap">{{ t('banner_demo') }}{% if data_status.source == 'mixed' %} ({{ t('partly')|trim }}){% endif %} <a href="{{ url_for('public.about') }}#data">{{ t('why') }}</a></div>
     </div>
-  </div>
-  {% endif %}
+    {% endif %}
   </header>
   {% block subnav %}{% endblock %}
 
-
   <main id="main" class="wrap" tabindex="-1">
     {% with messages = get_flashed_messages() %}
-    {% if messages %}
-    <div class="flash" role="status">
-      {% for m in messages %}<p>{{ m }}</p>{% endfor %}
-    </div>
-    {% endif %}
+    {% if messages %}<div class="flash" role="status">{% for m in messages %}<p>{{ m }}</p>{% endfor %}</div>{% endif %}
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>
-        {% if data_status.source == 'sample' %}
-          {{ t('footer_sample', count=data_status.count) }}
-        {% elif data_status.source == 'scraped' %}
-          {% set link %}<a href="{{ study_guide_url }}">opinto-opas.metropolia.fi</a>{% endset %}
-          {{ t('footer_scraped', count=data_status.count, link=link,
-               date=data_status.loaded_at.strftime('%Y-%m-%d') if data_status.loaded_at else '-') }}
-        {% elif data_status.source == 'mixed' %}
-          {{ t('footer_mixed', count=data_status.count, sample=data_status.sample_count) }}
-        {% else %}
-          {{ t('footer_none') }}
-        {% endif %}
-      </p>
+      <p class="disclaimer">{{ t('footer_disclaimer') }}</p>
+      <ul>
+        <li><a href="{{ url_for('public.faq') }}">{{ t('nav_faq') }}</a></li>
+        <li><a href="{{ url_for('public.index') }}">{{ t('nav_course_finder') }}</a></li>
+        <li><a href="{{ url_for('public.about') }}">{{ t('nav_about') }}</a></li>
+        <li><a href="{{ url_for('public.privacy') }}">{{ t('nav_privacy') }}</a></li>
+        <li><a href="{{ url_for('api-docs.openapi_swagger_ui') }}">API</a></li>
+        {% if not is_admin %}<li><a href="{{ url_for('admin.login') }}">{{ t('staff_login') }}</a></li>{% endif %}
+      </ul>
       {% set link %}<a href="{{ contact_url }}">{{ t('student_services') }}</a>{% endset %}
-      <p>{{ t('footer_unofficial', link=link) }}</p>
-      <p><a href="{{ url_for('public.privacy') }}">{{ t('nav_privacy') }}</a>
-        {% if not is_admin %} · <a href="{{ url_for('admin.login') }}">{{ t('staff_login') }}</a>{% endif %}
-        · <a href="{{ url_for('api-docs.openapi_swagger_ui') }}">API</a></p>
+      <p class="data-line">{{ t('footer_official', link=link) }}</p>
+      <p class="data-line">
+        {% if data_status.source == 'sample' %}{{ t('footer_sample', count=data_status.count) }}
+        {% elif data_status.source == 'mixed' %}{{ t('footer_mixed', count=data_status.count, sample=data_status.sample_count) }}
+        {% elif data_status.source == 'scraped' %}{% set sg %}<a href="{{ study_guide_url }}">opinto-opas.metropolia.fi</a>{% endset %}{{ t('footer_scraped', count=data_status.count, link=sg, date=data_status.loaded_at.strftime('%Y-%m-%d') if data_status.loaded_at else '-') }}
+        {% endif %} {{ t('footer_faq_sample') }}</p>
     </div>
   </footer>
+
+  {% block actionbar %}
+  <div class="actionbar">
+    <a class="button secondary" href="{{ url_for('public.staff_request') }}">{{ t('send_request') }}</a>
+  </div>
+  {% endblock %}
+
+  {% if not request.endpoint or not request.endpoint.startswith('admin.') %}
+  {% include "_assistant.html" %}
+  {% endif %}
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body>
 </html>

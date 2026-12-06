@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ t('find_answers') }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="{{ t('breadcrumbs') }}">
+  <ol><li><a href="{{ url_for('public.home') }}">{{ t('crumb_home') }}</a></li><li aria-current="page">{{ t('find_answers') }}</li></ol>
+</nav>
+<h1>{{ t('find_answers') }}</h1>
+<p class="lead measure">{{ t('faq_lead') }}</p>
+<p class="note measure">{{ t('faq_sample') }}</p>
+
+{% for cat in categories %}
+<section class="faq-cat" id="{{ cat_key(cat) }}" aria-labelledby="h-{{ cat_key(cat) }}">
+  <h2 id="h-{{ cat_key(cat) }}">{{ t('cat_' ~ cat_key(cat)) }}</h2>
+  <ul class="faq">
+    {% for item in groups[cat] %}
+    <li>
+      <h3 lang="en">{{ item.q }}</h3>
+      <p lang="en">{{ item.a }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  <p><a href="{{ url_for('public.staff_request', category=cat) }}">{{ t('faq_ask_staff', cat=t('cat_' ~ cat_key(cat))) }}</a></p>
+</section>
+{% endfor %}
+{% endblock %}

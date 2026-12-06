@@ -16,6 +16,27 @@
   </form>
 </div>
 
+<h2>Helpdesk</h2>
+<ul class="stat-grid">
+  <li class="stat-accent"><span class="stat-value">{{ s.ai_solved }}</span>
+    <span class="stat-label">questions the AI answered without a ticket (of {{ s.chat_total }} asked in the chat)</span></li>
+  <li><span class="stat-value">{{ s.ai_helped }}</span><span class="stat-label">of those marked “This helped”</span></li>
+  <li><span class="stat-value"><a href="{{ url_for('admin.queue') }}">{{ s.requests_total }}</a></span>
+    <span class="stat-label">requests to staff
+      ({% for src, n in s.requests_by_source %}{{ n }} {{ {'form': 'from the form', 'chat': 'from the chat', 'refusal': 'from refusals'}[src] }}{% if not loop.last %}, {% endif %}{% endfor %})</span></li>
+</ul>
+
+<table class="bars">
+  <caption class="visually-hidden">Requests to staff per category</caption>
+  <thead><tr><th scope="col">Category</th><th scope="col">Requests</th></tr></thead>
+  <tbody>
+    {% for cat, n in s.requests_by_category %}
+    <tr><td>{{ cat }}</td><td><progress max="{{ s.requests_max }}" value="{{ n }}" aria-hidden="true"></progress> {{ n }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>All questions</h2>
 <ul class="stat-grid">
   <li><span class="stat-value">{{ s.total }}</span><span class="stat-label">questions</span></li>
   <li><span class="stat-value">{{ pct(s.refusal_rate) }}</span><span class="stat-label">refused</span></li>

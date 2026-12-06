@@ -1,81 +1,65 @@
-# 3-minute demo script
+# 3-minute demo script (mobile)
 
 **Before the demo**
 
 ```bash
 python -m flask --app app db upgrade
-python scrape.py --sample
-python scripts/demo_data.py --reset     # realistic dashboard numbers
-ADMIN_PASSWORD=demo python wsgi.py       # Windows PowerShell: $env:ADMIN_PASSWORD="demo"; python wsgi.py
+python -m flask --app app init-data
+python scripts/demo_data.py --reset      # realistic staff numbers
+python wsgi.py                           # with GEMINI_API_KEY and ADMIN_PASSWORD in .env
 ```
 
-Open http://127.0.0.1:5000 in one tab and http://127.0.0.1:5000/admin/login in another. Use a
-narrow-ish window so the text is readable on a shared screen.
+Open the app in a phone-sized window (Chrome DevTools device mode, 390×844) or on a phone on the same
+Wi-Fi. Use a private window, so the greeting shows. Open `/staff/login` in a second tab.
 
 ---
 
 **0:00 – 0:20 · The problem**
 
-> "Metropolia's study guide is huge. Students, especially international ones, struggle to find which
-> courses cover a topic and what they need first, and staff answer the same questions every day.
-> This assistant answers from the course descriptions only, shows its sources, and says when it
-> doesn't know."
+> "Students don't know where to ask: passwords go to IT, transcripts to study affairs, exchange to the
+> international office. Most questions are simple, but they still end up as tickets. This is a
+> helpdesk that answers the simple ones straight away and hands the rest to staff without
+> starting again."
 
-Point at the yellow banner: *"The real site blocks scrapers, so this runs on clearly labelled
-sample courses. I didn't work around the block."*
+**0:20 – 0:40 · Opening the app**
 
-**0:20 – 0:55 · A good answer**
+- The assistant pops up: *"Hi! I'm your AI assistant. Ask me anything about your studies."* After two
+  seconds it flies into the round button in the corner.
+- Point at the two options, and at the bottom bar: *"The staff option is always there."*
+- Mention the yellow line: *"It's a demo on sample data, and it says so."*
 
-Ask: **Which courses teach machine learning?**
+**0:40 – 1:20 · An AI answer**
 
-- Three courses, each with one sentence copied from its description and a source link.
-- The green **High confidence** badge. Open **Why this confidence?** and show strength, margin and
-  coverage.
-- Ask the follow-up **and its prerequisites?** It knows "its" means Machine Learning and lists the
-  prerequisite courses as links.
+Tap the chat button. It opens full screen, like a messaging app. Ask: **I forgot my password, what do I do?**
 
-**0:55 – 1:20 · A Finnish question**
+- A short answer with a category and a confidence badge.
+- Tap **This helped**. *"That counts as solved without a ticket on the staff page."*
 
-Click **Suomeksi**. Ask: **Mitä kursseja on tietoturvasta?** (What courses are there on cyber
-security?)
+**1:20 – 1:40 · Finnish**
 
-- The interface is Finnish; the answer finds *Cyber Security Basics* from English text.
-- Follow up with **entä esitiedot?** (and its prerequisites?).
+Ask: **Miten haen vaihtoon ulkomaille?** (How do I apply for an exchange abroad?) It answers in
+Finnish and files it under International Office.
 
-Switch back with **In English**.
+**1:40 – 2:20 · Handing over to staff**
 
-**1:20 – 1:45 · A refusal**
+Ask something the FAQ can't settle: **My student card stopped opening the library door.**
 
-Ask: **Is there a course on blockchain?**
+- Tap **Send to staff instead**. The form opens with the category and the question already filled in.
+- Add a name and a made-up email (`demo@student.example`), then send. The student gets a reference
+  number.
 
-- "I'm not sure", with no guess and no invented course. A link to student services and **Send this
-  question to staff**. Click it, and read out the message: anonymous, so staff can't reply.
+*Without a key:* the chat says the AI isn't connected, shows the closest sample FAQ answer marked
+"not the AI", and offers the same staff button. Nothing breaks.
 
-Optionally ask **Who teaches the Machine Learning course?** It is refused because course
-descriptions don't contain teachers, even though the course itself matches strongly.
+**2:20 – 2:55 · The staff page**
 
-**1:45 – 2:20 · The planner**
+Switch to the staff tab and open **Dashboard**:
 
-Open **Planner**. Type **web development, databases and security**, choose **Autumn**, open
-"Courses I have already completed" and tick *Programming Basics with Python*. Click **Suggest
-courses**.
-
-- Four or five relevant courses and a credit total.
-- Prerequisites marked **Done** (Python) and **Missing** (for example Computer Networks).
-- Click **Save and share this plan**: a link with no login, plus **Download PDF**.
-
-**2:20 – 2:55 · The staff dashboard**
-
-Log in on the other tab and open the **Dashboard**.
-
-- Question volume, refusal rate, average confidence, Finnish share and helpful votes.
-- **Content gaps**: the most-refused questions, such as blockchain and medieval history. This is
-  what the course information is missing.
-- **Review queue**: the question sent a minute ago. Add a note and mark it resolved.
-- If time allows, open **Data** and point out that changes wait for approval with a word-level diff.
+- **Questions the AI answered without a ticket**, and how many were marked helpful.
+- **Requests per category**, and where they came from (form or chat).
+- Open **Review queue**: the request you just sent, with the AI's one-line summary. Mark it resolved.
 
 **2:55 – 3:00 · Close**
 
-> "Grounded answers, visible confidence, a clear refusal and a way to a human. It runs without any
-> API key; an optional LLM can reword answers, but only if every course it cites was actually
-> retrieved."
+> "Simple questions answered in seconds, a person one tap away, and staff can see what students
+> actually need. It works without a key, falls back safely, and installs on the home screen."

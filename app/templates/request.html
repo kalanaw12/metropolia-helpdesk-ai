@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ t('request_h1') }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="{{ t('breadcrumbs') }}">
+  <ol><li><a href="{{ url_for('public.home') }}">{{ t('crumb_home') }}</a></li><li aria-current="page">{{ t('request_h1') }}</li></ol>
+</nav>
+<h1>{{ t('request_h1') }}</h1>
+<p class="lead measure">{{ t('request_lead') }}</p>
+{% if from_chat %}<p class="flash" role="status">{{ t('request_prefilled') }}</p>{% endif %}
+{% if errors %}<div class="error-box" role="alert">{{ t('request_errors', n=errors|length) }}</div>{% endif %}
+
+<form method="post" action="{{ url_for('public.staff_request') }}" novalidate class="measure" id="request-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="log" value="{{ form.log }}">
+
+  <div class="field">
+    <label for="r-name">{{ t('f_name') }}</label>
+    <input id="r-name" name="name" type="text" autocomplete="name" maxlength="100" required value="{{ form.name }}"
+           {% if errors.name %}aria-invalid="true" aria-describedby="e-name"{% endif %}>
+    {% if errors.name %}<p class="field-error" id="e-name">{{ errors.name }}</p>{% endif %}
+  </div>
+
+  <div class="field">
+    <label for="r-email">{{ t('f_email') }}</label>
+    <input id="r-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" required
+           value="{{ form.email }}" aria-describedby="h-email{% if errors.email %} e-email{% endif %}"
+           {% if errors.email %}aria-invalid="true"{% endif %}>
+    <p class="hint" id="h-email">{{ t('f_email_hint') }}</p>
+    {% if errors.email %}<p class="field-error" id="e-email">{{ errors.email }}</p>{% endif %}
+  </div>
+
+  <div class="field">
+    <label for="r-category">{{ t('category') }}</label>
+    <select id="r-category" name="category" required {% if errors.category %}aria-invalid="true" aria-describedby="e-category"{% endif %}>
+      <option value="">{{ t('choose') }}</option>
+      {% for cat in categories %}
+      <option value="{{ cat }}" {% if form.category == cat %}selected{% endif %}>{{ t('cat_' ~ cat_key(cat)) }}</option>
+      {% endfor %}
+    </select>
+    {% if errors.category %}<p class="field-error" id="e-category">{{ errors.category }}</p>{% endif %}
+  </div>
+
+  <div class="field">
+    <label for="r-message">{{ t('f_message') }}</label>
+    <textarea id="r-message" name="message" rows="6" maxlength="500" required
+              {% if errors.message %}aria-invalid="true" aria-describedby="e-message"{% endif %}>{{ form.message }}</textarea>
+    {% if errors.message %}<p class="field-error" id="e-message">{{ errors.message }}</p>{% endif %}
+  </div>
+
+  <button type="submit" class="button-full">{{ t('send_request') }}</button>
+  <p class="hint">{{ t('request_after') }}</p>
+</form>
+{% endblock %}
+{% block actionbar %}{% endblock %}

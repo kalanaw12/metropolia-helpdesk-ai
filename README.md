@@ -1,85 +1,207 @@
-# Metropolia Study Guide Assistant
+# Helpdesk AI (student demo)
 
-A Flask app that answers questions about courses in English or Finnish, using only course
-descriptions. Every answer links to the course it came from and shows how confident it is. When the
-assistant is not sure, it says so and points to student services instead of guessing.
+A mobile-first helpdesk web app for university students, built with Flask. Students ask an AI
+assistant about their studies, or send a request to staff in one tap. Underneath sits a course finder
+that answers only from course descriptions, with a source for every claim.
 
-> **About the data.** The real study guide (opinto-opas.metropolia.fi) blocks automated access, so
-> this repository runs on a **clearly labelled sample dataset of 53 invented courses**. Their codes
-> start with `SX-`. They are not real Metropolia courses, and the app says so on every page. See
-> [Data](#data) for what happened and how real data can be loaded.
+> **Student project demo, not an official Metropolia service.** The look and the page structure are
+> modelled on Metropolia's public [Student services](https://opiskelijan.metropolia.fi/en/study-facilities-and-tools/student-services)
+> page and its helpdesk, but no Metropolia logo, images or data are used. The FAQ and the courses are
+> **sample data written for this demo**, and the app says so on every page.
 
-![Answer with sources and a confidence badge](docs/screenshots/1-answer.png)
+| Greeting | Main screen | Chat answer | Prefilled staff form | Staff page |
+|---|---|---|---|---|
+| ![The assistant greets the student when the app opens](screenshots/1-popup.png) | ![Main screen with the two options](screenshots/2-main-screen.png) | ![A chat answer with This helped and Send to staff instead](screenshots/3-chat-answer.png) | ![The staff form filled in from the chat](screenshots/4-prefilled-staff-form.png) | ![Staff dashboard with requests per category](screenshots/5-staff-page.png) |
+
+Screenshots taken at 390×844 (CSS pixels, 2× density) with `scripts/mobile_check.py`. The chat answer
+shows the app **without** a Gemini key: it says so and shows the closest sample FAQ entry instead.
 
 ## Contents
 
 - [The problem](#the-problem)
-- [What it does](#what-it-does)
-- [How it works](#how-it-works)
-- [Data](#data)
+- [The solution](#the-solution)
+- [How the helpdesk works](#how-the-helpdesk-works)
 - [Run it](#run-it)
-- [API](#api)
-- [Tests and evaluation](#tests)
-- [Accessibility, security and privacy](#accessibility)
-- [Limitations](#limitations)
-- [What the assistant must not do](#what-the-assistant-must-not-do)
-- [Ideas for later](#ideas-for-later)
+- [Deploy on Render](#deploy-on-render)
+- [Design: the taste skill, and where the brief won](#design)
+- [The course finder](#how-it-works) · [Data](#data) · [API](#api)
+- [Tests and evaluation](#tests) · [Accessibility, security and privacy](#accessibility)
+- [Limitations](#limitations) · [What the assistant must not do](#what-the-assistant-must-not-do)
 - [Built with AI tools](#built-with-ai-tools)
-
-More detail: [docs/architecture.md](docs/architecture.md) (with a data-flow diagram),
-[docs/decisions.md](docs/decisions.md), [docs/demo.md](docs/demo.md) (3-minute demo script) and
-[CHANGELOG.md](CHANGELOG.md).
 
 ## The problem
 
-Metropolia's study guide is big. Students, and international students in particular, struggle to
-find which courses cover a topic, what they need to take first, how credits add up and how courses
-fit into a term. Staff answer the same questions over and over, and they cannot see what students
-fail to find.
+Students don't know where to ask. Passwords go to IT, transcripts to study affairs, exchange grants
+to the international office, and the student services page lists offices, opening hours and forms.
+Most questions are simple and repeat all year, but a student still has to find the right form, log
+in and wait for a reply. Staff answer the same questions again and again, and they cannot see which
+ones the website fails to answer. International students have it hardest, because so much of the
+information is spread across Finnish and English pages.
 
-## What it does
+## The solution
 
-**For students** (no account needed)
+One app that works like a messaging app on a phone:
 
-- Ask in English or Finnish. The answer is made of sentences copied from course descriptions, and
-  every line links to its course. A badge shows high, medium or low confidence.
-- If confidence is too low, the assistant does not answer. It shows an "I'm not sure" box with a link
-  to Metropolia's contact page and a button to send the question to staff.
-- Follow-up questions work. "And its prerequisites?" refers to the course from the last answer. The
-  last five turns are remembered.
-- Filters for credits, degree programme, language of instruction and term.
-- Course pages show prerequisites as links and list the courses that build on this one. Two or three
-  courses can be compared side by side.
-- Study planner: type your interests, pick a term and tick the courses you have done. You get 4 to 6
-  courses with the total credits. Prerequisites the data can check are marked done or missing.
-  Anything it cannot check, such as "at least 60 credits completed", is flagged as such.
-- Plans can be saved and shared with a link (no login), and downloaded as PDF or plain text.
-- The interface is in English and Finnish, and the choice is remembered.
-- Every answer has thumbs up or down and an optional comment.
+1. **The AI assistant answers simple questions straight away**, in English or Finnish. It knows a
+   small FAQ for the five service areas (IT, Study Affairs, Library, International Office, Student
+   Wellbeing) and answers briefly, helpdesk style.
+2. **When it can't help, staff take over without starting again.** Under every answer there are two
+   buttons: **This helped** and **Send to staff instead**. The second opens the service request
+   form with the question and its category already filled in.
+3. **The staff option is always one tap away**: a button anchored to the bottom of every screen.
+4. **Staff see what happens**: requests per category, where they came from (the form or the chat),
+   and how many questions the AI solved without a ticket.
 
-| | |
-|---|---|
-| ![Finnish follow-up question](docs/screenshots/2-finnish-followup.png) | ![Refusal](docs/screenshots/3-refusal.png) |
-| A Finnish question, then "entä esitiedot?" (and its prerequisites?) | A refusal with a link to a human |
+### For students
 
-![Study planner](docs/screenshots/4-planner.png)
+- When the app opens, the assistant pops up in the middle (fade and scale): *"Hi! I'm your AI
+  assistant. Ask me anything about your studies."* After about 2 seconds, or on any tap, it shrinks and
+  flies into a round chat button in the bottom-right corner. The button stays on every screen.
+  The greeting shows once per visit, and under "reduce motion" it appears and leaves without moving.
+- The main screen has the two options: **Ask the AI assistant** and **Send a request to staff**.
+- The chat opens full screen on a phone, like a messaging app (a side panel on a desktop). It
+  remembers the last five turns, so follow-up questions work. Enter sends; Escape closes it.
+- **Find answers** lists the sample FAQ by service area, open in full.
+- The service request form asks for name, student email, category and message, with errors shown
+  under each field. After sending, the student gets a reference number.
+- The course finder, study planner, course list and compare pages from the first version still
+  work. They are under **Courses and planning** in the menu.
+- English and Finnish interface. It can be installed on the home screen as a PWA (manifest, icons
+  and a small service worker).
 
-**For staff** (one shared password from an environment variable, stored as a hash)
+### For staff (`/staff`, password from the environment)
 
-- Dashboard: question volume, refusal rate, average confidence, Finnish share, helpful votes, top
-  topics, and the most-refused questions, which are the content gaps.
-- Review queue: questions students sent to staff. Staff add a note and mark them resolved.
-- Data management: run a re-scrape, re-check the sample file or import a JSON file. Changes are not
-  applied straight away. Each new, changed or removed course shows a word-level diff and waits for
-  approval or rejection. Staff can also see when each course was last checked, and the full history
-  of every course.
-- CSV export of the anonymous question log.
+- **Dashboard**: questions the AI answered without a ticket, how many of those were marked *This
+  helped*, requests per category, and requests by source (form, chat, refusals), plus everything from
+  the course finder.
+- **Review queue**: every request with its category, source, name and email, and the AI's one-line
+  summary. Staff add a note and mark it resolved.
+- **Data management** and **CSV export** from the first version. The old `/admin` addresses
+  redirect to `/staff`.
 
-| | |
-|---|---|
-| ![Staff dashboard](docs/screenshots/5-dashboard.png) | ![Reviewing a data change](docs/screenshots/6-data-review.png) |
+## How the helpdesk works
 
-## How it works
+```
+student question ──► Gemini (google-genai, gemini-2.5-flash)
+                      system prompt = rules + data/faq.json (20 sample Q&As)
+                      reply = JSON {answer, category, confidence, summary}, checked before use
+        │ no key, API error or invalid JSON
+        ▼
+   closest sample FAQ entry (multilingual embeddings + BM25), clearly marked "not the AI"
+        │ nothing close enough
+        ▼
+   friendly message + "Send a request to staff"
+```
+
+- **The key is never in the code.** `GEMINI_API_KEY` is read from the environment or from `.env`
+  (python-dotenv). The placeholder `your-key-here` counts as no key.
+- **The system prompt carries the FAQ and the rules.** Answer briefly in the question's language.
+  Never invent names, numbers, hours or rules. Say so and suggest staff when the FAQ doesn't cover
+  it. Never ask for passwords or health details. Point to 112 in a crisis. The student's text is
+  wrapped in tags and treated as data, never instructions.
+- **Structured output.** Gemini must return JSON matching a schema: the answer, one of the five
+  categories, a confidence level (high, medium or low) and a one-line summary for staff. The app
+  validates it, replaces an unknown category with a keyword guess, and treats anything unparseable
+  as a failure.
+- **It never crashes.** No key, a network error, a quota error or bad JSON all lead to the fallback
+  above. Each chat turn is logged anonymously (category, confidence, summary). Personal details are
+  scrubbed out of the question before saving.
+- **Requests** are stored in SQLite with the category, message, AI summary, source (`form`, `chat`
+  or `refusal`), name and email.
+
+The FAQ (`data/faq.json`) is **sample text written for this demo** (`"sample": true`). Where it
+mentions general Finnish facts (eduroam, the student health service YTHS, the Finnish Immigration
+Service, the emergency number 112) those are real; everything specific to a university is
+deliberately general. Without a key, the chat still demonstrates the full flow using these entries.
+
+## Run it
+
+You need Python 3.11 or newer. The first run downloads the multilingual embedding model (about 470 MB).
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env            # put your GEMINI_API_KEY and a SECRET_KEY in it
+
+python -m flask --app app db upgrade
+python -m flask --app app init-data     # loads the labelled sample courses
+python wsgi.py                          # http://127.0.0.1:5000
+```
+
+Open it on your phone: run `python -m flask --app wsgi run --host 0.0.0.0` and visit your computer's
+address on the same Wi-Fi. Use **Add to home screen** to install it. Browsers install PWAs only over
+HTTPS or on localhost, so try the install on the deployed version.
+
+- **Staff page:** set `ADMIN_PASSWORD_HASH` (make one with
+  `python -m flask --app app hash-password`), or `ADMIN_PASSWORD` for a quick local try. Then open
+  `/staff`.
+- **Realistic dashboard numbers:** `python scripts/demo_data.py --reset` asks the evaluation
+  questions and adds some votes.
+- **Mobile check and screenshots:** with the app running, `pip install playwright`, then
+  `python scripts/mobile_check.py --admin-password <password>` walks every flow at 390×844 and checks
+  320–430 px widths for sideways scrolling and small tap targets.
+
+## Deploy on Render
+
+[`render.yaml`](render.yaml) describes the service. The key is never in the repository:
+
+1. Push the repository to GitHub.
+2. In Render: **New → Blueprint**, pick the repository. Render reads `render.yaml`.
+3. When it asks for the values marked `sync: false`, paste your **`GEMINI_API_KEY`**. Render stores
+   it as an encrypted environment variable (a secret), and it never appears in logs or in the
+   repository. Paste an `ADMIN_PASSWORD_HASH` too. `SECRET_KEY` is generated for you.
+4. Deploy. The start command creates the database, loads the sample data and starts gunicorn.
+   `/api/v1/health` is the health check.
+
+To change the key later: the service's **Environment** tab, edit `GEMINI_API_KEY`, then save (Render
+redeploys). Things to know:
+
+- **Memory.** The embedding model needs about 1 GB of RAM, so the blueprint uses the Standard plan.
+  On a smaller instance, set `EMBEDDINGS_BACKEND=none`. Search then uses keywords only, and Gemini
+  still answers the chat.
+- **Storage.** The blueprint attaches a 1 GB disk for the SQLite database. Without a disk, requests
+  and logs are lost on every deploy. For real use, switch `DATABASE_URL` to Render PostgreSQL.
+- **Model.** `gemini-2.5-flash` is set by `GEMINI_MODEL`. If Google retires it, change that one
+  variable.
+
+<a id="design"></a>
+## Design: the taste skill, and where the brief won
+
+The visual design follows the `design-taste-frontend` skill in this project:
+
+- **Colours** come from its brand mode, fed with the Student's Guide's own colours (ink `#363E3C`,
+  orange `#FF5000`, light grey `#F1F1F1`). Orange buttons carry a near-black label, which passes
+  contrast.
+- **Type, buttons and layout** were dealt by the skill, not picked by taste: Schibsted Grotesk
+  (self-hosted, OFL licence), block buttons, a mega-nav that becomes a full-screen sheet on phones,
+  one dark band and a type close.
+- **Spacing and motion** use its spacing scale, its timings (150 ms in, 120 ms out, 90 ms press) and
+  its hover and press steps, with a 2 px focus ring. Everything rests under reduced motion.
+- **Structure** follows the Student services page: breadcrumbs, title and intro on a peach band,
+  service blocks, "Looking for these?" cards, and a light grey footer.
+
+The skill's finish gate checks pages against marketing-site rules. Its last run ended
+**`GATE: OPEN 41`**, with the three rounds used up. I fixed what fitted: one container on every
+section, focus rings that show on every background, contrast on the dark band, overflow at 320 px,
+headings as nouns, and a hero with its action. The remaining 41 findings are rules that conflict
+with this brief, so I left them on purpose:
+
+- **"One section per screen" and "the hero fills the first screen alone"** (about 30 findings). On a
+  phone this would push the two main options below the fold; the brief puts them on the main screen.
+- **"No visual" and "no dealt moment"** (5 findings). The skill wants photographs and award-site
+  effects; the brief says not to use Metropolia's images, and stock photos would add nothing to a
+  helpdesk.
+- **Desktop container edges** (6 findings). Desktop is secondary in this brief.
+- **Waived, with reasons in `.taste-skill/waivers.json`:** the visible sample-data labels (required
+  by the brief, never hidden) and the second option heading.
+
+I also didn't use the skill's Google Fonts link: the strict Content-Security-Policy and students'
+privacy both need self-hosted files.
+
+
+<a id="how-it-works"></a>
+## The course finder: how it works
 
 1. **Search.** Two searches run at once.
    - Keyword search (BM25, `rank_bm25`) finds courses that use your words. A course name counts three
@@ -156,31 +278,12 @@ reject changes before students see them.
 [data/sample_update_example.json](data/sample_update_example.json) is a small invented update for
 trying the review flow.
 
-## Run it
-
-You need Python 3.11 or newer. The first run downloads the embedding model (about 470 MB).
-
-```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-pip install -r requirements-dev.txt
-cp .env.example .env                   # set SECRET_KEY and ADMIN_PASSWORD_HASH
-
-python -m flask --app app db upgrade   # create the database
-python scrape.py --sample              # load the sample data (without --sample it tries the live site first)
-python wsgi.py                         # http://127.0.0.1:5000
-```
-
-To make the staff password hash: `python -m flask --app app hash-password`. For a quick local try you
-can set `ADMIN_PASSWORD` instead; it is hashed at startup.
-
-`python scripts/demo_data.py --reset` fills the dashboard with realistic demo activity by asking the
-evaluation questions.
+## Docker and configuration
 
 ### Docker
 
 ```bash
-cp .env.example .env    # set SECRET_KEY and ADMIN_PASSWORD_HASH
+cp .env.example .env    # set GEMINI_API_KEY, SECRET_KEY and ADMIN_PASSWORD_HASH
 docker compose up --build
 ```
 
@@ -201,8 +304,9 @@ All settings come from environment variables; see [.env.example](.env.example).
 | `ADMIN_PASSWORD_HASH` / `ADMIN_PASSWORD` | Staff login. Neither set = staff area off. |
 | `DATABASE_URL` | Defaults to SQLite in `instance/app.db`. |
 | `EMBEDDINGS_BACKEND` | `none` for keyword search only. |
-| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Optional AI wording layer. |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | Alternative AI provider (`pip install google-genai`). |
+| `GEMINI_API_KEY` | Google Gemini for the helpdesk assistant (and the optional wording of course-finder answers). Unset = FAQ fallback. |
+| `GEMINI_MODEL` | Defaults to `gemini-2.5-flash`. |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Optional: Anthropic instead of Gemini for course-finder wording. |
 | `RETENTION_DAYS`, `PLAN_RETENTION_DAYS` | How long questions (180) and saved plans (365) are kept. |
 | `SESSION_COOKIE_SECURE`, `TRUST_PROXY` | Set to 1 behind HTTPS / a reverse proxy. |
 | `RATELIMIT_STORAGE_URI` | Shared rate-limit storage (e.g. Redis) when running several processes. |
@@ -233,24 +337,27 @@ questions are logged anonymously like the website's. Requests are limited to 30 
 ## Tests and evaluation
 
 ```bash
-python -m pytest --cov     # 180 tests
+python -m pytest --cov     # 211 tests
 python -m ruff check .
 python eval.py             # add --tune for the threshold and weight sweeps
 ```
 
-**Tests:** 180 pass, 95 % line coverage. They are unit and integration tests for search, refusal,
-filters, follow-ups, the planner, exports, admin login, the review queue, versioned data, the API,
-the Finnish interface, security headers, rate limits, CSRF and retention. The search tests use the
-real embedding model. The scraper and the LLM layer are tested with fakes.
+**Tests:** 211 pass, 94 % line coverage. They are unit and integration tests for the helpdesk (Gemini
+replies, fallbacks, the chat, the prefilled staff form, staff counts, the PWA files), search,
+refusal, filters, follow-ups, the planner, exports, staff login, the review queue, versioned data,
+the API, the Finnish interface, security headers, rate limits, CSRF and retention. The search tests
+use the real embedding model. Gemini, Anthropic and the scraper are tested with fakes: no test ever
+calls a real AI service, even if a key is in `.env`.
 
 | Part | Coverage |
 |---|---|
 | search, answer, text, planner, data loader, scraper | 95–99 % |
 | models, admin auth, i18n, privacy, retention, stats, diff | 100 % |
-| public routes, planner routes, admin routes, API | 96–100 % |
+| public routes, planner routes, helpdesk routes, admin routes, API | 96–100 % |
+| helpdesk service | 88 % (the real Gemini client is only built with a key) |
 | LLM layer | 83 % (the real Anthropic and Gemini clients are only built with a key) |
 | evaluation (the tuning sweep runs through `eval.py`, not the tests) | 76 % |
-| **total** | **95 %** |
+| **total** | **94 %** |
 
 **Evaluation:** [eval/questions.json](eval/questions.json) holds 54 hand-written questions.
 
@@ -306,13 +413,21 @@ the model's response time on top and is not part of this target.
 ## Accessibility, security and privacy
 
 **Accessibility (aim: WCAG 2.2 AA).**
-[scripts/a11y_check.py](scripts/a11y_check.py) runs **axe-core 4.14** in a real browser on 18 page
-states: the student pages, an answer, a follow-up, a refusal, the planner result, a saved plan, the
-Finnish interface and the staff pages.
+[scripts/a11y_check.py](scripts/a11y_check.py) runs **axe-core 4.14** in a real browser on 25 page
+states: the helpdesk home, the FAQ, the chat panel open with an answer, the request form with errors
+and after sending, the course finder (answer, follow-up, refusal), the planner, the Finnish interface
+and the staff pages.
 
-- The first run found two issues on every page: the sample-data banner was outside any landmark,
-  and the language link's accessible name did not contain its visible text. Both are fixed.
-- **Result: 0 violations on 18 pages.**
+- Earlier runs found real issues, all fixed: the sample-data banner and the chat button outside any
+  landmark, a language link whose accessible name didn't contain its visible text, and grey text on
+  the peach dashboard tile under AA contrast.
+- **Result: 0 violations on 25 page states.**
+
+[scripts/mobile_check.py](scripts/mobile_check.py) walks every flow at 390×844 with touch input. It
+checks that no page scrolls sideways at 320, 375, 390 and 430 px, and that every control outside
+running text is at least 44 px tall. **All checks pass.** It also checks that the chat panel is full
+screen on a phone, that Escape closes it and returns focus to the chat button, and that the button
+steps aside while someone types in a form.
 
 I also checked by hand, with a scripted browser:
 
@@ -334,7 +449,8 @@ screen reader is still worth doing.
   checker until I told the test browser to bypass it.
 - **Other headers:** `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` and `Permissions-Policy`,
   plus HSTS when cookies are secure.
-- **Rate limits:** questions 30 a minute, planner and plan saving 20, staff login 10 attempts.
+- **Rate limits:** questions and chat messages 30 a minute, planner and plan saving 20, staff requests and
+  staff login 10.
 - **Input limits:** questions up to 500 characters, interests up to 300, uploads up to 2 MB.
   Filter values are checked against known values.
 - **Session cookies** are `HttpOnly`, `SameSite=Lax` and `Secure` when configured.
@@ -344,9 +460,13 @@ screen reader is still worth doing.
 - **No secrets in the repo.** The app refuses to start in production with the default `SECRET_KEY`.
 - **Every response carries an `X-Request-ID`**, and logs are structured JSON with that ID.
 
-**Privacy.** No student accounts and no personal data.
+**Privacy.** No student accounts. The only personal data is what a student types into the service
+request form.
 
-- **Question logs** keep no IP address, session or browser details.
+- **Staff requests** store the name and email the student enters, so staff could reply. The form
+  asks for a made-up address in this demo. Requests are deleted with the other data after
+  `RETENTION_DAYS`.
+- **Question and chat logs** keep no IP address, session or browser details.
 - **Personal details are removed before saving.** Emails, phone numbers, Finnish personal identity
   codes, long numbers such as student numbers, and links are stripped from questions and comments.
 - **Retention:** logs and feedback are deleted after `RETENTION_DAYS` (180) and saved plans after
@@ -370,7 +490,17 @@ screen reader is still worth doing.
   English-only too.
 - **Rate limits are counted per process** unless `RATELIMIT_STORAGE_URI` points at shared storage.
   SQLite suits one server; a bigger setup would use PostgreSQL.
-- **The AI layer has only been tested with fake models.**
+- **Gemini has only been tested with a fake.** I had no `GEMINI_API_KEY` while building this, so
+  real replies (their tone, how often the JSON validates, speed) are unchecked. The code follows the
+  google-genai 3.7 API. Every failure falls back to the FAQ and the staff form.
+- **The sample FAQ is short and general.** With a key, Gemini answers beyond it from general
+  knowledge, within the rules in its prompt. Without a key, only questions close to the 20 sample
+  entries get an answer.
+- **FAISS was blocked on the build machine.** Windows Application Control blocked FAISS's DLL partway
+  through the build, so the app falls back to an exact numpy search with identical results. On
+  Linux, Docker and Render, FAISS is used.
+- **Docker and Render are untested here.** There was no Docker on the build machine and no Render
+  account.
 
 ## What the assistant must not do
 

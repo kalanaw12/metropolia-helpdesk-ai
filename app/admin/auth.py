@@ -64,6 +64,6 @@ def admin_required(view):
 
 def safe_next(target):
     """Only allow redirects to our own admin pages after login."""
-    if target and target.startswith("/admin") and not target.startswith("//"):
+    if target and target.startswith("/staff") and not target.startswith("//"):
         return target
     return url_for("admin.dashboard")

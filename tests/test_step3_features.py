@@ -60,7 +60,7 @@ def test_chat_keeps_last_five_turns(client):
 
 def test_clear_chat(client):
     client.post("/ask", data={"question": "machine learning"})
-    client.post("/chat/clear")
+    client.post("/ask/clear")
     with client.session_transaction() as s:
         assert "chat" not in s
 

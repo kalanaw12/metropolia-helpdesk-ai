@@ -9,7 +9,11 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent.parent
+# Load .env before the settings below are read (they are read when this module is imported).
+load_dotenv(BASE_DIR / ".env")
 
 # --- Search and answering -------------------------------------------------
 
@@ -57,8 +61,12 @@ class Config:
     )
 
     # Optional LLM wording layer: on only if ANTHROPIC_API_KEY or GEMINI_API_KEY is set.
+    ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")
     ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-opus-5-5")
-    GEMINI_MODEL = os.environ.get("GEMINI_MODEL")
+    # Helpdesk assistant (and optional course-answer wording): Google Gemini via google-genai.
+    # The placeholder from .env.example counts as "no key".
+    GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY") if os.environ.get("GEMINI_API_KEY") != "your-key-here" else None
+    GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
     LLM_TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "20"))
 
     # Privacy: how long anonymous question logs/feedback and saved plans are kept.
@@ -108,3 +116,6 @@ class TestConfig(Config):
     SECRET_KEY = "test"
     ADMIN_PASSWORD_HASH = None
     ADMIN_PASSWORD = "test-password"
+    # Tests never call a real AI service, even if a key is in .env.
+    GEMINI_API_KEY = None
+    ANTHROPIC_API_KEY = None

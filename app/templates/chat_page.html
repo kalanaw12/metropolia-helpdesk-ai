@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_chat.html" import turn_list %}
+{% block title %}{{ t('ai_assistant') }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="{{ t('breadcrumbs') }}">
+  <ol><li><a href="{{ url_for('public.home') }}">{{ t('crumb_home') }}</a></li><li aria-current="page">{{ t('ai_assistant') }}</li></ol>
+</nav>
+<div class="chat-page">
+  <h1>{{ t('ai_assistant') }}</h1>
+  <p class="note">{{ t('chat_subtitle') }}</p>
+  <ol class="chat-log" aria-live="polite">
+    <li class="msg msg--bot"><p>{{ t('greeting') }}</p></li>
+    {{ turn_list(turns) }}
+  </ol>
+  <form method="post" action="{{ url_for('public.chat_page') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="page-message">{{ t('chat_label') }}</label>
+    <div class="composer">
+      <textarea id="page-message" name="message" rows="2" maxlength="500" required placeholder="{{ t('chat_placeholder') }}"
+                {% if error %}aria-invalid="true" aria-describedby="page-error"{% endif %}></textarea>
+      <button type="submit" aria-label="{{ t('send_message') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l15-7-5 15-2.5-6.5z" fill="currentColor"/></svg></button>
+    </div>
+    {% if error %}<p id="page-error" class="field-error">{{ error }}</p>{% endif %}
+  </form>
+  <p class="hint">{{ t('chat_disclaimer') }}</p>
+  {% if turns %}
+  <form method="post" action="{{ url_for('public.chat_reset') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="link-button">{{ t('chat_reset') }}</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

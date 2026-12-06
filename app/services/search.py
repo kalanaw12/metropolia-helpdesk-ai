@@ -7,6 +7,7 @@ descriptions searchable even though the model only reads ~128 tokens at a time,
 and it tells the answer layer which sentence matched.
 """
 
+import logging
 import math
 from dataclasses import dataclass, field
 
@@ -15,6 +16,8 @@ from rank_bm25 import BM25Okapi
 
 from ..config import BM25_SATURATION, HYBRID_WEIGHT
 from .text import detect_language, expand_finnish, split_sentences, tokenize
+
+log = logging.getLogger("studyguide.search")
 
 SECTIONS = ("objectives", "content", "prerequisites_text", "assessment")
 
@@ -63,12 +66,9 @@ class HybridSearch:
 
         self.index = None
         if self.embedder is not None and self.units:
-            import faiss
-
             texts = [f"{self.courses[u.course_idx]['name']}: {u.sentence}" for u in self.units]
             vectors = self.embedder.encode_cached(texts)
-            self.index = faiss.IndexFlatIP(vectors.shape[1])
-            self.index.add(vectors)
+            self.index = make_index(vectors)
 
     @staticmethod
     def _boilerplate(courses, share=0.15, minimum=5):
@@ -186,6 +186,34 @@ class HybridSearch:
             if c["code"] == code:
                 return i
         return None
+
+
+class NumpyFlatIP:
+    """Exact inner-product search with the same interface as faiss.IndexFlatIP.
+
+    Used when FAISS cannot load (for example when Windows Application Control blocks its
+    DLL). For a flat index the results are identical; FAISS is only faster on large corpora.
+    """
+
+    def __init__(self, vectors):
+        self.vectors = np.asarray(vectors, dtype="float32")
+
+    def search(self, queries, k):
+        sims = np.asarray(queries, dtype="float32") @ self.vectors.T
+        k = min(k, self.vectors.shape[0])
+        order = np.argsort(-sims, axis=1)[:, :k]
+        return np.take_along_axis(sims, order, axis=1), order
+
+
+def make_index(vectors):
+    try:
+        import faiss
+    except ImportError as exc:
+        log.warning("FAISS not available (%s); using exact numpy search instead", exc)
+        return NumpyFlatIP(vectors)
+    index = faiss.IndexFlatIP(vectors.shape[1])
+    index.add(vectors)
+    return index
 
 
 def matches_filters(course, filters):

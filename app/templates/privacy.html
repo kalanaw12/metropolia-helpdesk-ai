@@ -4,11 +4,13 @@
 <article class="prose">
 {% if lang == 'fi' %}
   <h1>Tietosuoja</h1>
-  <p>Avustajan käyttö ei vaadi tiliä, eikä se kerää henkilötietoja.</p>
+  <p>Palvelun käyttö ei vaadi tiliä. Ainoat henkilötiedot ovat ne, jotka kirjoitat palvelupyyntölomakkeeseen.</p>
   <h2>Mitä tallennetaan</h2>
   <ul>
-    <li><strong>Kysymykset</strong> tallennetaan nimettöminä, jotta henkilökunta näkee, mitä kurssitiedoista
-      puuttuu. Mukaan tallennetaan kieli, kysymystyyppi, varmuus ja vastauksena käytetty kurssi.
+    <li><strong>Palvelupyynnöt henkilökunnalle</strong> tallentavat antamasi nimen, sähköpostiosoitteen, aiheen
+      ja viestin, jotta henkilökunta voisi vastata. Tässä demossa käytä keksittyä osoitetta.</li>
+    <li><strong>Kysymykset avustajalle ja kurssihakuun</strong> tallennetaan nimettöminä, jotta henkilökunta näkee, mitä
+      tiedoista puuttuu. Mukaan tallennetaan kieli, kysymystyyppi, varmuus ja vastauksena käytetty kurssi.
       Sähköpostiosoitteet, puhelinnumerot, henkilötunnukset, pitkät numerot (kuten opiskelijanumerot)
       ja linkit poistetaan tekstistä ennen tallennusta.</li>
     <li><strong>Palaute</strong> (peukku ja vapaaehtoinen kommentti) tallennetaan samalla tavalla nimettömänä.</li>
@@ -23,17 +25,19 @@
     ja lomakkeiden suojatunnisteen. <code>lang</code>-eväste muistaa kielivalintasi. Seuranta- tai
     mainosevästeitä ei käytetä.</p>
   <h2>Säilytysaika</h2>
-  <p>Kysymykset ja palaute poistetaan {{ retention_days }} päivän jälkeen, tallennetut suunnitelmat
+  <p>Kysymykset, palaute ja palvelupyynnöt poistetaan {{ retention_days }} päivän jälkeen, tallennetut suunnitelmat
     {{ plan_retention_days }} päivän jälkeen.</p>
   <p><strong>Älä kirjoita kysymyksiin henkilötietoja.</strong> Henkilökohtaisissa asioissa ota yhteyttä
     <a href="{{ contact_url }}">opiskelijapalveluihin</a>.</p>
 {% else %}
   <h1>Privacy</h1>
-  <p>You do not need an account to use the assistant, and it does not collect personal data.</p>
+  <p>You do not need an account. The only personal data is what you type into the service request form.</p>
   <h2>What is stored</h2>
   <ul>
-    <li><strong>Questions</strong> are stored anonymously so staff can see what the course information is
-      missing, together with the language, question type, confidence and the course used in the answer.
+    <li><strong>Requests to staff</strong> store the name, email address, category and message you enter, so staff
+      could reply. In this demo, please use a made-up address.</li>
+    <li><strong>Questions to the assistant and the course finder</strong> are stored anonymously so staff can see
+      what the information is missing, together with the language, question type, confidence and the course used in the answer.
       Email addresses, phone numbers, Finnish personal identity codes, long numbers (such as student
       numbers) and links are removed from the text before it is saved.</li>
     <li><strong>Feedback</strong> (thumbs up or down and an optional comment) is stored the same way.</li>
@@ -44,11 +48,11 @@
   <p>No IP address, browser details, account or session ID is written to the logs. Rate limiting uses
     the IP address briefly in memory, but it is never written to the database.</p>
   <h2>Cookies</h2>
-  <p>A signed session cookie remembers your last five questions (for follow-up questions) and a
+  <p>A signed session cookie remembers your last five questions and chat turns (for follow-up questions) and a
     form security token. A <code>lang</code> cookie remembers your language. There are no tracking or
     advertising cookies.</p>
   <h2>How long data is kept</h2>
-  <p>Questions and feedback are deleted after {{ retention_days }} days, saved plans after
+  <p>Questions, feedback and requests to staff are deleted after {{ retention_days }} days, saved plans after
     {{ plan_retention_days }} days.</p>
   <p><strong>Please do not put personal details in your questions.</strong> For personal matters, contact
     <a href="{{ contact_url }}">student services</a>.</p>

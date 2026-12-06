@@ -44,22 +44,43 @@ def main(argv=None):
         browser = pw.chromium.launch(channel=args.browser_channel or None, headless=True)
         # The app's strict CSP blocks injected scripts (as it should); let the audit inject axe.
         page = browser.new_page(bypass_csp=True)
+        page.add_init_script("sessionStorage.setItem('hd-greeted','1')")  # the greeting is checked separately
 
-        for name, path in [("home", "/"), ("courses", "/courses"), ("course", "/course/SX-DAT220"),
+        for name, path in [("home", "/"), ("faq", "/faq"), ("chat page", "/chat"), ("request form", "/request"),
+                           ("course finder", "/ask"), ("courses", "/courses"), ("course", "/course/SX-DAT220"),
                            ("compare", "/compare?code=SX-DAT210&code=SX-DAT220"), ("planner", "/planner"),
                            ("about", "/about"), ("privacy", "/privacy"), ("404", "/nope")]:
             page.goto(base + path)
             audit(page, axe_js, name, results)
 
         page.goto(base + "/")
+        page.click("#chat-fab")
+        page.wait_for_selector("dialog#chat-panel[open]")
+        page.fill("#chat-input", "How do I reset my password?")
+        page.press("#chat-input", "Enter")
+        page.wait_for_selector("#chat-log li.msg--bot:last-child .msg-actions")
+        audit(page, axe_js, "chat panel with answer", results)
+        page.keyboard.press("Escape")
+
+        page.goto(base + "/request")
+        page.click("#request-form button[type=submit]")
+        audit(page, axe_js, "request form with errors", results)
+        page.fill("#r-name", "Demo Student")
+        page.fill("#r-email", "demo@student.example")
+        page.select_option("#r-category", "IT")
+        page.fill("#r-message", "My laptop will not connect to eduroam.")
+        page.click("#request-form button[type=submit]")
+        audit(page, axe_js, "request sent", results)
+
+        page.goto(base + "/ask")
         page.fill("#question", "Which courses teach machine learning?")
-        page.click("button[type=submit] >> text=Ask")
+        page.press("#question", "Enter")
         audit(page, axe_js, "answer", results)
         page.fill("#question", "and its prerequisites?")
-        page.click("button[type=submit] >> text=Ask")
+        page.press("#question", "Enter")
         audit(page, axe_js, "answer (follow-up, history)", results)
         page.fill("#question", "What is the weather tomorrow?")
-        page.click("button[type=submit] >> text=Ask")
+        page.press("#question", "Enter")
         audit(page, axe_js, "refusal", results)
 
         page.goto(base + "/planner")
@@ -76,12 +97,12 @@ def main(argv=None):
         page.goto(base + "/lang/en")
 
         if args.admin_password:
-            page.goto(base + "/admin/login")
+            page.goto(base + "/staff/login")
             audit(page, axe_js, "staff login", results)
             page.fill("#password", args.admin_password)
             page.click("button[type=submit] >> text=Log in")
-            for name, path in [("staff dashboard", "/admin/?days=all"), ("staff queue", "/admin/queue"),
-                               ("staff data", "/admin/data")]:
+            for name, path in [("staff dashboard", "/staff/?days=all"), ("staff queue", "/staff/queue"),
+                               ("staff data", "/staff/data")]:
                 page.goto(base + path)
                 audit(page, axe_js, name, results)
 

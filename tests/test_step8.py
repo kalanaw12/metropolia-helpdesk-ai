@@ -91,9 +91,9 @@ def test_html_errors_stay_html(client):
 # --- language ------------------------------------------------------------
 
 def test_default_language_follows_browser(client):
-    assert b'<html lang="en">' in client.get("/").data
+    assert b'<html lang="en"' in client.get("/").data
     r = client.get("/", headers={"Accept-Language": "fi-FI,fi;q=0.9"})
-    assert b'<html lang="fi">' in r.data and "Kysy kursseista" in r.get_data(as_text=True)
+    assert b'<html lang="fi"' in r.data and "Opiskelijapalvelujen helpdesk" in r.get_data(as_text=True)
 
 
 def test_language_switch_is_remembered(client):
@@ -174,7 +174,7 @@ def test_rate_limit(embed_cache):
         for _ in range(30):
             r = c.post("/api/v1/ask", json={"question": "machine learning"})
         assert r.status_code == 429 and r.is_json
-        assert [c.post("/admin/login", data={"password": "no"}).status_code for _ in range(11)][-1] == 429
+        assert [c.post("/staff/login", data={"password": "no"}).status_code for _ in range(11)][-1] == 429
     finally:
         close(ctx)
 

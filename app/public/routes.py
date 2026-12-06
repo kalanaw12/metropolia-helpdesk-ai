@@ -24,8 +24,9 @@ def _ask_page(answer=None, question="", error=None, took_ms=None, filters=None, 
     ), status
 
 
-@bp.get("/")
+@bp.get("/ask")
 def index():
+    """Course finder: grounded answers from course descriptions (the original assistant)."""
     return _ask_page()
 
 
@@ -59,10 +60,18 @@ def ask():
                      log_id=entry.public_id)
 
 
-@bp.post("/chat/clear")
+@bp.post("/ask/clear")
 def clear_chat():
     chat.clear()
     return redirect(url_for("public.index"))
+
+
+@bp.route("/admin/", defaults={"path": ""}, methods=["GET", "POST"])
+@bp.route("/admin/<path:path>", methods=["GET", "POST"])
+def old_admin(path):
+    """The staff area moved from /admin to /staff."""
+    qs = request.query_string.decode()
+    return redirect(f"/staff/{path}" + (f"?{qs}" if qs else ""), code=308)
 
 
 @bp.get("/courses")
@@ -115,9 +124,9 @@ def set_language(code):
     """Switch the interface language and remember it in a cookie (only "en" or "fi")."""
     if code not in LANGS:
         abort(404)
-    target = request.args.get("next") or url_for("public.index")
+    target = request.args.get("next") or url_for("public.home")
     if not target.startswith("/") or target.startswith("//") or "\\" in target:
-        target = url_for("public.index")
+        target = url_for("public.home")
     response = make_response(redirect(target))
     response.set_cookie(COOKIE, code, max_age=365 * 24 * 3600, samesite="Lax", httponly=True,
                         secure=current_app.config.get("SESSION_COOKIE_SECURE", False))

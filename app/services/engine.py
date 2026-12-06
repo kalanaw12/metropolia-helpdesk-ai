@@ -24,6 +24,16 @@ def get_embedder():
     return state["embedder"]
 
 
+def get_assistant():
+    """The Gemini helpdesk assistant, or None when GEMINI_API_KEY is not set."""
+    state = _state()
+    if "assistant" not in state:
+        from .helpdesk import make_assistant
+
+        state["assistant"] = make_assistant(current_app.config)
+    return state["assistant"]
+
+
 def get_writer():
     """The optional LLM writer, or None when no API key is configured."""
     state = _state()

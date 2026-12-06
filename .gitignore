@@ -14,3 +14,8 @@ data/cache/
 .claude/
 skills-lock.json
 a11y-report.json
+
+.taste-skill/
+*.db
+*.sqlite3
+screenshots/_tmp/

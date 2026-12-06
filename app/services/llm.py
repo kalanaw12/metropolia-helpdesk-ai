@@ -15,7 +15,6 @@ Rules the layer follows:
 """
 
 import logging
-import os
 import re
 from dataclasses import dataclass
 
@@ -106,7 +105,7 @@ class AnthropicWriter(Writer):
 
         self.anthropic = anthropic
         self.name = model
-        self.client = anthropic.Anthropic(timeout=timeout, max_retries=1)
+        self.client = anthropic.Anthropic(timeout=timeout, max_retries=1)  # key from ANTHROPIC_API_KEY
 
     def complete(self, system, prompt):
         response = self.client.beta.messages.create(
@@ -126,12 +125,13 @@ class AnthropicWriter(Writer):
 
 
 class GeminiWriter(Writer):
-    def __init__(self, model, timeout):
-        from google import genai  # optional: pip install google-genai
+    def __init__(self, model, timeout, api_key):
+        from google import genai
+        from google.genai import types
 
         self.genai = genai
         self.name = model
-        self.client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+        self.client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=int(timeout * 1000)))
 
     def complete(self, system, prompt):
         from google.genai import types
@@ -147,14 +147,12 @@ def make_writer(config):
     """The configured writer, or None when no API key is set (extractive answers only)."""
     timeout = float(config.get("LLM_TIMEOUT", 20))
     try:
-        if os.environ.get("ANTHROPIC_API_KEY"):
+        # Keys come from the app config (environment / .env), never from code.
+        if config.get("ANTHROPIC_API_KEY"):
             return AnthropicWriter(config.get("ANTHROPIC_MODEL", "claude-opus-5-5"), timeout)
-        if os.environ.get("GEMINI_API_KEY"):
-            model = config.get("GEMINI_MODEL")
-            if not model:
-                log.warning("GEMINI_API_KEY is set but GEMINI_MODEL is not; LLM layer off")
-                return None
-            return GeminiWriter(model, timeout)
+        if config.get("GEMINI_API_KEY"):
+            return GeminiWriter(config.get("GEMINI_MODEL") or "gemini-2.5-flash", timeout,
+                                config["GEMINI_API_KEY"])
     except ImportError:
         log.warning("LLM SDK not installed; LLM layer off")
     return None

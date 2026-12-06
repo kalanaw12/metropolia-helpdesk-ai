@@ -18,7 +18,7 @@ def update_records():
 
 
 def login(client):
-    client.post("/admin/login", data={"password": "test-password"})
+    client.post("/staff/login", data={"password": "test-password"})
 
 
 def test_trusted_load_records_history(app):
@@ -135,13 +135,13 @@ def test_live_scrape_success_is_staged(app, monkeypatch):
 # --- admin pages ---------------------------------------------------------
 
 def test_data_pages_need_login(client):
-    assert client.get("/admin/data").status_code == 302
-    assert client.post("/admin/data/refresh", data={"source": "sample"}).status_code == 302
+    assert client.get("/staff/data").status_code == 302
+    assert client.post("/staff/data/refresh", data={"source": "sample"}).status_code == 302
 
 
 def test_import_review_approve_flow(client):
     login(client)
-    r = client.post("/admin/data/refresh", data={
+    r = client.post("/staff/data/refresh", data={
         "source": "import", "file": (io.BytesIO(UPDATE_FILE.read_bytes()), "update.json")},
         content_type="multipart/form-data", follow_redirects=True)
     html = r.get_data(as_text=True)
@@ -149,16 +149,16 @@ def test_import_review_approve_flow(client):
     assert "Waiting for review (3)" in html
 
     v = CourseVersion.query.filter_by(code="SX-DAT210", status="pending").one()
-    page = client.get(f"/admin/data/change/{v.id}").get_data(as_text=True)
+    page = client.get(f"/staff/data/change/{v.id}").get_data(as_text=True)
     assert "<ins>" in page and "gradient" in page
 
-    client.post(f"/admin/data/change/{v.id}", data={"action": "approve"})
+    client.post(f"/staff/data/change/{v.id}", data={"action": "approve"})
     assert "gradient boosting" in Course.query.filter_by(code="SX-DAT210").one().content
     assert "gradient boosting" in client.get("/course/SX-DAT210").get_data(as_text=True)
 
-    client.post("/admin/data/approve-all")
+    client.post("/staff/data/approve-all")
     assert CourseVersion.query.filter_by(status="pending").count() == 0
-    hist = client.get("/admin/data/course/SX-DAT210").get_data(as_text=True)
+    hist = client.get("/staff/data/course/SX-DAT210").get_data(as_text=True)
     assert hist.count("approved") >= 2
     # The file says {"sample": true}, so the approved courses are still labelled sample data.
     assert Course.query.filter_by(code="SX-DAT250").one().source == "sample"
@@ -168,18 +168,18 @@ def test_import_review_approve_flow(client):
 def test_import_without_sample_flag_counts_as_real_data(client):
     login(client)
     real = [dict(update_records()[2], code="TX00AB12")]
-    client.post("/admin/data/refresh", data={
+    client.post("/staff/data/refresh", data={
         "source": "import", "file": (io.BytesIO(json.dumps({"courses": real}).encode()), "r.json")},
         content_type="multipart/form-data")
-    client.post("/admin/data/approve-all")
+    client.post("/staff/data/approve-all")
     assert Course.query.filter_by(code="TX00AB12").one().source == "scraped"
     html = client.get("/").get_data(as_text=True)
-    assert "of which 53 are labelled" in html and "partly invented" in html
+    assert "of which 53 are labelled" in html and "(partly)" in html
 
 
 def test_import_rejects_bad_files(client):
     login(client)
-    r = client.post("/admin/data/refresh", data={
+    r = client.post("/staff/data/refresh", data={
         "source": "import", "file": (io.BytesIO(b"not json"), "x.json")},
         content_type="multipart/form-data", follow_redirects=True)
     assert "Could not read that file" in r.get_data(as_text=True)
@@ -198,7 +198,7 @@ def test_live_scrape_from_admin_page(client, monkeypatch):
     monkeypatch.setattr(scraper, "scrape", fake_scrape(
         scraper.ScrapeResult([], 1, True, "blocked: HTTP 403 for sitemap")))
     login(client)
-    html = client.post("/admin/data/refresh", data={"source": "live"},
+    html = client.post("/staff/data/refresh", data={"source": "live"},
                        follow_redirects=True).get_data(as_text=True)
     assert "Live re-scrape started" in html
     assert "blocked" in html and "HTTP 403" in html
@@ -206,6 +206,6 @@ def test_live_scrape_from_admin_page(client, monkeypatch):
 
 def test_last_checked_table(client):
     login(client)
-    html = client.get("/admin/data").get_data(as_text=True)
+    html = client.get("/staff/data").get_data(as_text=True)
     assert "When each course was last checked" in html
-    assert html.count("/admin/data/course/") == 53
+    assert html.count("/staff/data/course/") == 53

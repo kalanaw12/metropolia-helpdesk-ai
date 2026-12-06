@@ -150,6 +150,10 @@ class QuestionLog(db.Model):
     confidence = db.Column(db.Float, nullable=False, default=0.0)
     top_code = db.Column(db.String(32), nullable=True)
     latency_ms = db.Column(db.Integer, nullable=False, default=0)
+    # "ask" (course question), "chat" (helpdesk assistant) or "api"
+    source = db.Column(db.String(10), nullable=False, default="ask", server_default="ask", index=True)
+    category = db.Column(db.String(40), nullable=True, index=True)  # helpdesk category
+    summary = db.Column(db.String(200), nullable=False, default="", server_default="")
 
     feedback = db.relationship("Feedback", backref="log", cascade="all, delete-orphan")
 
@@ -165,7 +169,11 @@ class Feedback(db.Model):
 
 
 class StaffRequest(db.Model):
-    """A question a student sent to staff for review."""
+    """A request to staff: from the service request form, from the chat or from a refused answer.
+
+    Requests from the form hold the student's name and email so staff could reply. They are
+    deleted after RETENTION_DAYS like everything else (services/retention.py).
+    """
 
     __tablename__ = "staff_request"
 
@@ -177,6 +185,12 @@ class StaffRequest(db.Model):
     status = db.Column(db.String(10), nullable=False, default="open", index=True)  # open / resolved
     staff_note = db.Column(db.Text, nullable=False, default="")
     resolved_at = db.Column(db.DateTime, nullable=True)
+    name = db.Column(db.String(100), nullable=False, default="", server_default="")
+    email = db.Column(db.String(200), nullable=False, default="", server_default="")
+    category = db.Column(db.String(40), nullable=True, index=True)
+    ai_summary = db.Column(db.String(300), nullable=False, default="", server_default="")
+    # "form" (service request form), "chat" (from an AI answer) or "refusal" (an unanswered question)
+    source = db.Column(db.String(10), nullable=False, default="refusal", server_default="refusal")
 
     log = db.relationship("QuestionLog")
 

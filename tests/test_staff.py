@@ -18,7 +18,7 @@ def ask(client, q):
 
 
 def login(client, password="test-password"):
-    return client.post("/admin/login", data={"password": password})
+    return client.post("/staff/login", data={"password": password})
 
 
 # --- privacy -------------------------------------------------------------
@@ -78,31 +78,31 @@ def test_send_to_staff_from_refusal(client):
 # --- admin ---------------------------------------------------------------
 
 def test_admin_pages_need_login(client):
-    for path in ("/admin/", "/admin/queue", "/admin/export.csv"):
+    for path in ("/staff/", "/staff/queue", "/staff/export.csv"):
         r = client.get(path)
-        assert r.status_code == 302 and "/admin/login" in r.headers["Location"]
+        assert r.status_code == 302 and "/staff/login" in r.headers["Location"]
 
 
 def test_login_wrong_and_right(client):
     assert login(client, "wrong").status_code == 401
     r = login(client)
-    assert r.status_code == 302 and r.headers["Location"].endswith("/admin/")
-    page = client.get("/admin/")
+    assert r.status_code == 302 and r.headers["Location"].endswith("/staff/")
+    page = client.get("/staff/")
     assert page.status_code == 200 and b"Dashboard" in page.data
     assert page.headers["Cache-Control"] == "no-store"
 
 
 def test_login_next_cannot_leave_admin(client):
-    r = client.post("/admin/login?next=https://evil.example/", data={"password": "test-password"})
-    assert r.headers["Location"].endswith("/admin/")
-    r = client.post("/admin/login?next=/admin/queue", data={"password": "test-password"})
-    assert r.headers["Location"].endswith("/admin/queue")
+    r = client.post("/staff/login?next=https://evil.example/", data={"password": "test-password"})
+    assert r.headers["Location"].endswith("/staff/")
+    r = client.post("/staff/login?next=/staff/queue", data={"password": "test-password"})
+    assert r.headers["Location"].endswith("/staff/queue")
 
 
 def test_logout(client):
     login(client)
-    client.post("/admin/logout")
-    assert client.get("/admin/").status_code == 302
+    client.post("/staff/logout")
+    assert client.get("/staff/").status_code == 302
 
 
 def test_password_is_hashed_not_kept_plain(app):
@@ -118,7 +118,7 @@ def test_admin_disabled_without_password(embed_cache):
     app = create_app(NoAdmin)
     with app.app_context():
         db.create_all()
-        r = app.test_client().post("/admin/login", data={"password": ""})
+        r = app.test_client().post("/staff/login", data={"password": ""})
         assert r.status_code == 401 and b"not configured" in r.data
         db.session.remove()
         db.drop_all()
@@ -133,7 +133,7 @@ def test_dashboard_numbers(client):
     log_id = QuestionLog.query.first().public_id
     client.post("/feedback", data={"log_id": log_id, "helpful": "yes"})
     login(client)
-    html = client.get("/admin/?days=all").get_data(as_text=True)
+    html = client.get("/staff/?days=all").get_data(as_text=True)
     assert re.search(r'stat-value">5<', html)          # questions
     assert re.search(r'stat-value">60 %<', html)       # 3 of 5 refused
     assert "Machine Learning" in html                  # top topic
@@ -146,13 +146,13 @@ def test_review_queue_resolve_with_note(client):
     client.post("/send-to-staff", data={"log_id": log_id})
     item = StaffRequest.query.one()
     login(client)
-    assert "blockchain" in client.get("/admin/queue").get_data(as_text=True)
-    r = client.post(f"/admin/queue/{item.id}", data={"action": "resolve", "note": "Not offered."})
+    assert "blockchain" in client.get("/staff/queue").get_data(as_text=True)
+    r = client.post(f"/staff/queue/{item.id}", data={"action": "resolve", "note": "Not offered."})
     assert r.status_code == 302
     db.session.refresh(item)
     assert item.status == "resolved" and item.staff_note == "Not offered." and item.resolved_at
-    assert "blockchain" not in client.get("/admin/queue?show=open").get_data(as_text=True)
-    client.post(f"/admin/queue/{item.id}", data={"action": "reopen", "note": "Not offered."})
+    assert "blockchain" not in client.get("/staff/queue?show=open").get_data(as_text=True)
+    client.post(f"/staff/queue/{item.id}", data={"action": "reopen", "note": "Not offered."})
     db.session.refresh(item)
     assert item.status == "open" and item.resolved_at is None
 
@@ -161,7 +161,7 @@ def test_csv_export(client):
     ask(client, "=HYPERLINK('x') machine learning")
     ask(client, "Which courses teach machine learning?")
     login(client)
-    r = client.get("/admin/export.csv")
+    r = client.get("/staff/export.csv")
     assert r.mimetype == "text/csv"
     lines = r.get_data(as_text=True).splitlines()
     assert lines[0].startswith("date,question,language")
@@ -178,10 +178,10 @@ def test_csrf_is_enforced_when_enabled(embed_cache):
     with app.app_context():
         db.create_all()
         c = app.test_client()
-        assert c.post("/admin/login", data={"password": "test-password"}).status_code == 400
-        page = c.get("/admin/login").get_data(as_text=True)
+        assert c.post("/staff/login", data={"password": "test-password"}).status_code == 400
+        page = c.get("/staff/login").get_data(as_text=True)
         token = re.search(r'name="csrf_token" value="([^"]+)"', page).group(1)
-        r = c.post("/admin/login", data={"password": "test-password", "csrf_token": token})
+        r = c.post("/staff/login", data={"password": "test-password", "csrf_token": token})
         assert r.status_code == 302
         db.session.remove()
         db.drop_all()

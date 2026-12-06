@@ -17,3 +17,7 @@ extend-exclude = ["migrations"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# The translation table keeps each string on one line so English and Finnish sit side by side.
+"app/i18n.py" = ["E501"]

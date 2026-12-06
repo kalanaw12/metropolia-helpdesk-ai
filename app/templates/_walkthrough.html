@@ -1,0 +1,35 @@
+{# First-login onboarding: five full-screen slides, each with a real screenshot (static/onboarding/<lang>/<n>.webp).
+   auto: opens by itself on a student's first login; otherwise opened by [data-open-walkthrough]. #}
+{% macro walkthrough(auto=False) -%}
+<dialog class="walkthrough" id="walkthrough" aria-labelledby="wt-title-1" aria-roledescription="{{ t('wt_label') }}"
+        data-auto="{{ '1' if auto else '0' }}" data-seen-url="{{ url_for('accounts.walkthrough_seen') }}" data-csrf="{{ csrf_token() }}">
+  <div class="wt-top">
+    <button type="button" class="wt-icon" data-wt-back aria-label="{{ t('wt_back') }}" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="wt-skip" data-wt-skip>{{ t('wt_skip') }}</button>
+  </div>
+  <div class="wt-track" data-wt-track>
+    {% for n in range(1, 6) %}
+    <section class="wt-slide wt-tone-{{ n }}" data-wt-slide="{{ n }}" aria-labelledby="wt-title-{{ n }}"
+             aria-roledescription="slide" aria-label="{{ t('wt_progress', n=n) }}" {% if n > 1 %}aria-hidden="true"{% endif %}>
+      <figure class="wt-shot">
+        <img src="{{ url_for('static', filename='onboarding/' ~ lang ~ '/' ~ n ~ '.webp') }}" alt="{{ t('wt_alt_' ~ n) }}"
+             width="640" height="920" {% if n > 1 %}loading="lazy"{% endif %} draggable="false">
+      </figure>
+      <div class="wt-copy">
+        <h2 id="wt-title-{{ n }}">{{ t('wt_title_' ~ n) }}</h2>
+        <p>{{ t('wt_text_' ~ n) }}</p>
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+  <div class="wt-bottom">
+    <div class="wt-dots" role="tablist" aria-label="{{ t('wt_label') }}">
+      {% for n in range(1, 6) %}<button type="button" role="tab" data-wt-dot="{{ n }}" aria-label="{{ t('wt_progress', n=n) }}"
+        aria-selected="{{ 'true' if n == 1 else 'false' }}"></button>{% endfor %}
+    </div>
+    <button type="button" class="wt-next" data-wt-next data-next="{{ t('wt_next') }}" data-done="{{ t('wt_start') }}">{{ t('wt_next') }}</button>
+  </div>
+</dialog>
+{%- endmacro %}

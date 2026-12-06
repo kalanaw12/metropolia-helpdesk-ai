@@ -24,7 +24,7 @@
   'seeAll': t('see_all'), 'seeAllN': t('see_all_n', n='{n}'), 'sources': t('sources'), 'official': t('official_pages'),
   'helped': t('this_helped'), 'sendInstead': t('send_instead'), 'sendStaff': t('hd_send_staff'),
   'statusCourses': t('hd_status_courses'), 'statusWeb': t('hd_status_web'),
-  'escTitle': t('hd_escalate_title'), 'escNote': t('hd_escalate_note'), 'name': t('hd_name'), 'email': t('hd_email'),
+  'escTitle': t('hd_escalate_title'), 'escNote': t('hd_escalate_note'), 'escNoteUser': t('hd_escalate_note_user'), 'name': t('hd_name'), 'email': t('hd_email'),
   'send': t('hd_send'), 'cancel': t('hd_cancel'),
   'read': t('hd_read'), 'stopRead': t('hd_stop_read'), 'simpler': t('hd_simpler'), 'translate': t('hd_translate'),
   'copy': t('hd_copy'), 'copied': t('hd_copied'), 'share': t('hd_share'), 'sure': t('hd_sure'), 'unsure': t('hd_unsure'),
@@ -87,12 +87,13 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="attach-preview" id="attach-preview" hidden>
       <img id="attach-img" alt="{{ t('hd_screenshot') }}">
+      <span id="attach-pdf" class="attach-pdf" hidden></span>
       <button type="button" class="icon-button" id="attach-remove" aria-label="{{ t('hd_remove_image') }}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
     <div class="composer">
-      <input type="file" id="attach-file" accept="image/png,image/jpeg,image/webp" class="visually-hidden" tabindex="-1">
+      <input type="file" id="attach-file" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf" class="visually-hidden" tabindex="-1">
       <button type="button" class="composer-tool" id="attach-btn" aria-label="{{ t('hd_attach') }}" title="{{ t('hd_attach') }}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.5l-8.5 8.5a5 5 0 0 1-7-7L14 5.5a3.3 3.3 0 0 1 4.7 4.7L10.2 18.7a1.7 1.7 0 0 1-2.4-2.4L15.5 8.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>

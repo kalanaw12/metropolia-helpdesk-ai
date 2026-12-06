@@ -76,6 +76,8 @@ class Config:
     # Rate limits are counted in memory by default. With several worker
     # processes, point this at Redis (e.g. redis://redis:6379) so they share counts.
     RATELIMIT_STORAGE_URI = os.environ.get("RATELIMIT_STORAGE_URI", "memory://")
+    # Off only for local tools such as scripts/take_screenshots.py, which log in many times a minute.
+    RATELIMIT_ENABLED = os.environ.get("RATELIMIT_ENABLED", "1") == "1"
     RATELIMIT_HEADERS_ENABLED = True
     # Set when running behind one reverse proxy, so client IPs and https are seen correctly.
     TRUST_PROXY = _bool("TRUST_PROXY", False)

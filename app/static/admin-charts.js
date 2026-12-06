@@ -5,7 +5,13 @@
   if (!el || typeof window.Chart === "undefined") { return; }
   var d = JSON.parse(el.textContent);
   var ink = getComputedStyle(document.documentElement).getPropertyValue("--p-ink").trim() || "#363e3c";
-  var accent = "#ff5000", soft = "#ffc8a8", blue = "#3b5bdb", grey = "#c9cccb";
+  // Calm charts: ink for the main series, grey for the second; colour stays for meaning elsewhere.
+  var css = getComputedStyle(document.documentElement);
+  var accent = css.getPropertyValue("--p-ink").trim() || "#363e3c";
+  var soft = css.getPropertyValue("--accent-soft").trim() || "#cfd3d1";
+  var blue = css.getPropertyValue("--p-muted").trim() || "#676e6d";
+  var grey = css.getPropertyValue("--accent-soft").trim() || "#cfd3d1";
+  Chart.defaults.borderColor = css.getPropertyValue("--p-line").trim() || "rgba(0,0,0,.1)";
   Chart.defaults.color = ink;
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
   Chart.defaults.plugins.legend.labels.boxWidth = 12;

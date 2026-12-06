@@ -1,7 +1,7 @@
 // Service worker: makes the app installable, keeps static files on the phone, shows an offline page
 // and Web Push notifications. Pages and chat answers always come from the network (they can be
 // personal or stale), so only static files and the offline page are cached.
-const CACHE = "helpdesk-static-v8";
+const CACHE = "helpdesk-static-v11";
 const OFFLINE = "/offline";
 const STATIC = [
   "/static/style.css",

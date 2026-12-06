@@ -53,8 +53,8 @@ def test_screenshot_goes_to_gemini(app, client):
 
 def test_screenshot_must_be_an_image(app, client):
     use(app, FakeGemini(GOOD))
-    fake_pdf = base64.b64encode(b"%PDF-1.7 not an image").decode()
-    r = client.post("/chat/message", json={"message": "what is this", "image": {"data": fake_pdf}})
+    not_allowed = base64.b64encode(b"MZ an exe, not an image or a PDF").decode()
+    r = client.post("/chat/message", json={"message": "what is this", "image": {"data": not_allowed}})
     assert r.status_code == 400
     big = base64.b64encode(b"\x89PNG" + b"\x00" * 1_600_000).decode()
     assert client.post("/chat/stream", json={"message": "x", "image": {"data": big}}).status_code in (400, 413)
@@ -89,3 +89,19 @@ def test_escalate_keeps_the_edited_draft(app, client):
     assert r.get_json()["ok"]
     req = StaffRequest.query.one()
     assert (req.ai_summary, req.category, req.priority) == ("Grade missing from records", "Study Affairs", "high")
+
+
+def test_pdf_goes_to_gemini(app, client):
+    fake = FakeGemini(rounds=[[{"text": "[[ANSWER]] The letter says your residence permit was approved."}]])
+    use(app, fake)
+    pdf = base64.b64encode(b"%PDF-1.7\n" + b"0" * 200).decode()
+    data = client.post("/chat/message", json={"message": "", "image": {"data": pdf}}).get_json()
+    assert data["answer"].startswith("The letter says")
+    last = fake.streams[0][1][-1]
+    assert last["image"][1] == "application/pdf" and last["text"] == "Explain this document."
+
+
+def test_pdf_size_limit(app, client):
+    use(app, FakeGemini(GOOD))
+    big = base64.b64encode(b"%PDF-1.7\n" + b"0" * (5 * 1024 * 1024)).decode()
+    assert client.post("/chat/message", json={"message": "x", "image": {"data": big}}).status_code == 400

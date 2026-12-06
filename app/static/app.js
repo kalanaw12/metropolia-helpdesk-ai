@@ -217,30 +217,85 @@
   var greeting = document.getElementById("greeting");
   var seen = false;
   try { seen = sessionStorage.getItem("hd-greeted") === "1"; } catch (e) { /* private mode */ }
-  // First visit ever: three short onboarding slides, then the greeting.
-  var onboarding = document.getElementById("onboarding");
-  var onboarded = true;
-  try { onboarded = localStorage.getItem("hd-onboarded") === "1"; } catch (e) { /* private mode */ }
-  if (onboarding && !onboarded && typeof onboarding.showModal === "function") {
-    var slide = 1;
-    var slides = onboarding.querySelectorAll(".onb-slide");
-    var nextBtn = onboarding.querySelector("[data-onb-next]");
-    var show = function (n) {
-      slide = n;
-      slides.forEach(function (s) { s.hidden = Number(s.dataset.slide) !== n; });
-      onboarding.querySelectorAll("[data-dot]").forEach(function (d) { d.classList.toggle("is-on", Number(d.dataset.dot) === n); });
-      nextBtn.textContent = n === slides.length ? nextBtn.dataset.done : nextBtn.dataset.next;
+  // ---------- first-login walkthrough: five screens, swipe, Back / Next / Skip, shown once per student ----------
+  var walk = document.getElementById("walkthrough");
+  function setupWalkthrough(dlg) {
+    var slides = dlg.querySelectorAll("[data-wt-slide]");
+    var track = dlg.querySelector("[data-wt-track]");
+    var dots = dlg.querySelectorAll("[data-wt-dot]");
+    var back = dlg.querySelector("[data-wt-back]");
+    var next = dlg.querySelector("[data-wt-next]");
+    var skip = dlg.querySelector("[data-wt-skip]");
+    var total = slides.length;
+    var current = 1;
+    function go(n) {
+      current = Math.max(1, Math.min(total, n));
+      track.style.transform = "translateX(" + (-(current - 1) * 100) + "%)";
+      slides.forEach(function (s) {
+        var on = Number(s.dataset.wtSlide) === current;
+        s.setAttribute("aria-hidden", on ? "false" : "true");
+        s.inert = !on;
+      });
+      dots.forEach(function (d) { d.setAttribute("aria-selected", String(Number(d.dataset.wtDot) === current)); });
+      back.hidden = current === 1;
+      skip.hidden = current === total;
+      dlg.dataset.slide = String(current);
+      next.textContent = current === total ? next.dataset.done : next.dataset.next;
+      dlg.setAttribute("aria-labelledby", "wt-title-" + current);
+    }
+    function finish() { if (dlg.open) { dlg.close(); } }
+    next.addEventListener("click", function () { if (current < total) { go(current + 1); } else { finish(); } });
+    back.addEventListener("click", function () { go(current - 1); });
+    skip.addEventListener("click", finish);
+    // The page behind does not scroll while the onboarding is open.
+    dlg.addEventListener("close", function () { document.documentElement.classList.remove("wt-lock"); });
+    dots.forEach(function (d) { d.addEventListener("click", function () { go(Number(d.dataset.wtDot)); }); });
+    dlg.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { go(current + 1); } else if (e.key === "ArrowLeft") { go(current - 1); }
+    });
+    // Swipe: follow the finger, then snap to the next or previous screen.
+    var startX = null, startY = 0, dx = 0;
+    track.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) { return; }
+      startX = e.clientX; startY = e.clientY; dx = 0;
+      track.classList.add("is-dragging");
+    });
+    track.addEventListener("pointermove", function (e) {
+      if (startX === null) { return; }
+      dx = e.clientX - startX;
+      if (Math.abs(dx) < Math.abs(e.clientY - startY)) { return; }
+      track.style.transform = "translateX(calc(" + (-(current - 1) * 100) + "% + " + dx + "px))";
+    });
+    function release() {
+      if (startX === null) { return; }
+      track.classList.remove("is-dragging");
+      startX = null;
+      if (dx < -50) { go(current + 1); } else if (dx > 50) { go(current - 1); } else { go(current); }
+    }
+    track.addEventListener("pointerup", release);
+    track.addEventListener("pointercancel", release);
+    track.addEventListener("pointerleave", release);
+    dlg.openAt = function () {
+      go(1);
+      document.documentElement.classList.add("wt-lock");
+      dlg.showModal();
+      next.focus();
     };
-    var done = function () {
-      try { localStorage.setItem("hd-onboarded", "1"); } catch (e) { /* ignore */ }
-      if (onboarding.open) { onboarding.close(); }
-    };
-    nextBtn.addEventListener("click", function () { if (slide < slides.length) { show(slide + 1); } else { done(); } });
-    onboarding.querySelector("[data-onb-skip]").addEventListener("click", done);
-    onboarding.addEventListener("close", function () { done(); runGreeting(); });
-    show(1);
-    onboarding.showModal();
-    nextBtn.focus();
+    go(1);
+  }
+  if (walk && typeof walk.showModal === "function") {
+    setupWalkthrough(walk);
+    document.querySelectorAll("[data-open-walkthrough]").forEach(function (b) {
+      b.addEventListener("click", function () { walk.openAt(); });
+    });
+  }
+  if (walk && walk.dataset.auto === "1" && typeof walk.showModal === "function") {
+    walk.addEventListener("close", function () {
+      fetch(walk.dataset.seenUrl, { method: "POST", credentials: "same-origin",
+        headers: { "X-CSRFToken": walk.dataset.csrf, "Accept": "application/json" } }).catch(function () { /* next login */ });
+      runGreeting();
+    }, { once: true });
+    walk.openAt();
   } else {
     runGreeting();
   }
@@ -336,7 +391,13 @@
   fab.addEventListener("click", open);
   document.querySelectorAll("[data-open-chat]").forEach(function (el) { el.addEventListener("click", open); });
   panel.querySelector("[data-close-chat]").addEventListener("click", function () { endChat(close); });
-  panel.addEventListener("cancel", function (e) { e.preventDefault(); endChat(close); });
+  // Escape closes the chat. A file picker closed without a file also fires "cancel" (on the file input,
+  // bubbling up here): that one must not close the chat.
+  panel.addEventListener("cancel", function (e) {
+    if (e.target !== panel) { return; }
+    e.preventDefault();
+    endChat(close);
+  });
   panel.addEventListener("click", function (e) { if (e.target === panel) { endChat(close); } });
   panel.querySelector("[data-new-chat]").addEventListener("click", function () { endChat(newChat); });
   panel.querySelectorAll("[data-chat-lang]").forEach(function (a) {
@@ -589,7 +650,9 @@
   }
   function userMessage(turn) {
     var li = addRow("msg msg--user");
-    if (turn.image) {
+    if (turn.fileName) {
+      li.appendChild(el("p", "msg-file", "\ud83d\udcc4 " + turn.fileName));
+    } else if (turn.image) {
       var img = el("img", "msg-image");
       img.src = turn.image;
       img.alt = S.screenshot;
@@ -758,7 +821,7 @@
       .catch(function () { wait.remove(); buildForm({ summary: "", category: "Study Affairs", priority: "normal" }); });
 
     function buildForm(draft) {
-      li.appendChild(el("p", "msg-note", S.escNote));
+      li.appendChild(el("p", "msg-note", T.userName ? S.escNoteUser : S.escNote));
       var f = el("form", "escalate");
       function label(forId, text) { var l = el("label", null, text); l.htmlFor = forId; f.appendChild(l); }
       function errorFor(id) { var p = el("p", "field-error"); p.hidden = true; p.id = id + "-err"; f.appendChild(p); return p; }
@@ -790,10 +853,9 @@
         return inp;
       }
       var nameIn = field("name", S.name, "text", "name");
-      var emailIn = field("email", S.email, "email", "email");
       nameIn.value = T.userName || "";
-      emailIn.value = T.userEmail || "";
-      if (T.userName) { emailIn.required = false; }   // logged in: the reply comes to My requests
+      // Logged in: the reply comes to My requests, so no email is asked for.
+      var emailIn = T.userName ? { value: T.userEmail || "", setAttribute: function () {} } : field("email", S.email, "email", "email");
       var buttons = el("div", "msg-actions");
       var sendBtn = el("button", null, S.send); sendBtn.type = "submit";
       var cancel = el("button", "secondary", S.cancel); cancel.type = "button";
@@ -985,8 +1047,8 @@
     beforeSend();
     var history = historyForServer();
     var userTurn = { role: "user", text: text };
-    if (image) { userTurn.hadImage = true; }
-    userMessage(image ? { text: text, image: image.url } : userTurn);
+    if (image) { userTurn.hadImage = true; userTurn.fileName = image.kind === "pdf" ? image.name : ""; }
+    userMessage(image ? { text: text, image: image.url, fileName: userTurn.fileName } : userTurn);
     conv.push(userTurn);
     save();
     input.value = "";
@@ -1027,23 +1089,44 @@
     if (silent !== true) { input.focus(); }
   }
 
-  // ---------- screenshot upload: shrunk in the browser, never stored ----------
+  // ---------- attachments: a screenshot (shrunk in the browser) or a PDF; sent to the AI, never stored ----------
   var attachBtn = document.getElementById("attach-btn");
   var attachFile = document.getElementById("attach-file");
   var preview = document.getElementById("attach-preview");
   var previewImg = document.getElementById("attach-img");
+  var previewPdf = document.getElementById("attach-pdf");
+  var MAX_PDF = 5 * 1024 * 1024;
   attachBtn.addEventListener("click", function () { attachFile.click(); });
+  attachFile.addEventListener("cancel", function (e) { e.stopPropagation(); input.focus(); });
   document.getElementById("attach-remove").addEventListener("click", function () { clearImage(); input.focus(); });
+  function showPreview(att) {
+    pendingImage = att;
+    previewImg.hidden = att.kind !== "image";
+    previewPdf.hidden = att.kind !== "pdf";
+    if (att.kind === "image") { previewImg.src = att.url; } else { previewPdf.textContent = att.name; }
+    preview.hidden = false;
+    input.required = false;
+    input.focus();
+  }
   attachFile.addEventListener("change", function () {
     var file = attachFile.files && attachFile.files[0];
     attachFile.value = "";
-    if (!file) { return; }
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { alertRow(S.imageError); return; }
+    if (!file) { input.focus(); return; }
+    var isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+    if (!isPdf && !/^image\/(png|jpeg|webp)$/.test(file.type)) { alertRow(S.imageError); return; }
+    var reader = new FileReader();
+    reader.onerror = function () { alertRow(S.imageError); };
+    if (isPdf) {
+      if (file.size > MAX_PDF) { alertRow(S.imageSize); return; }
+      reader.onload = function () {
+        showPreview({ kind: "pdf", name: file.name, data: String(reader.result).split(",")[1] });
+      };
+      reader.readAsDataURL(file);
+      return;
+    }
     if (file.size > 15 * 1024 * 1024) { alertRow(S.imageSize); return; }
     var img = new Image();
-    var reader = new FileReader();
     reader.onload = function () { img.src = reader.result; };   // a data: URL (the CSP allows data: images)
-    reader.onerror = function () { alertRow(S.imageError); };
     img.onload = function () {
       var scale = Math.min(1, 1600 / Math.max(img.width, img.height));
       var canvas = document.createElement("canvas");
@@ -1052,11 +1135,7 @@
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
       var dataUrl = canvas.toDataURL("image/jpeg", 0.85);
       if (dataUrl.length > 1.9e6) { alertRow(S.imageSize); return; }
-      pendingImage = { data: dataUrl.split(",")[1], url: dataUrl };
-      previewImg.src = dataUrl;
-      preview.hidden = false;
-      input.required = false;
-      input.focus();
+      showPreview({ kind: "image", data: dataUrl.split(",")[1], url: dataUrl, name: file.name });
     };
     img.onerror = function () { alertRow(S.imageError); };
     reader.readAsDataURL(file);
@@ -1065,6 +1144,7 @@
     pendingImage = null;
     preview.hidden = true;
     previewImg.removeAttribute("src");
+    previewPdf.textContent = "";
     input.required = true;
   }
 

@@ -210,3 +210,10 @@ def more():
 @bp.get("/offline")
 def offline():
     return render_template("offline.html")
+
+
+
+@bp.get("/how-it-works")
+def how_it_works():
+    """A short guide for students, with "Show walkthrough again"."""
+    return render_template("how_it_works.html")

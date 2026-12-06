@@ -10,7 +10,7 @@
 
 {% if courses|length >= 2 %}
 <div class="table-scroll" tabindex="0" role="region" aria-label="{{ t('comparison') }}">
-<table class="compare-table">
+<table class="compare-table compare-n{{ courses|length }}">
   <caption class="visually-hidden">{{ t('comparison') }}</caption>
   <thead>
     <tr><th scope="col"><span class="visually-hidden">{{ t('field') }}</span></th>

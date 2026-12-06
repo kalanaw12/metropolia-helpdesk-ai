@@ -17,6 +17,7 @@
   <li><a href="{{ url_for('campus.checklist') }}">{{ t('checklist_title') }}</a></li>
   <li><a href="{{ url_for('public.compare') }}">{{ t('nav_compare') }}</a></li>
   <li><a href="{{ url_for('public.settings') }}">{{ t('settings_title') }}</a></li>
+  <li><a href="{{ url_for('public.how_it_works') }}">{{ t('nav_how') }}</a></li>
   <li><a href="{{ url_for('public.about') }}">{{ t('nav_about') }}</a></li>
   <li><a href="{{ url_for('public.privacy') }}">{{ t('nav_privacy') }}</a></li>
   {% if is_admin %}<li><a href="{{ url_for('admin.dashboard') }}">{{ t('nav_staff') }}</a></li>{% endif %}

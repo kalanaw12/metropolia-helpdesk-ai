@@ -229,6 +229,7 @@ class User(db.Model):
     year = db.Column(db.Integer, nullable=True)
     interests = db.Column(db.String(300), nullable=False, default="", server_default="")
     extra_credits = db.Column(db.Integer, nullable=False, default=0, server_default="0")  # done before / elsewhere
+    walkthrough_seen_at = db.Column(db.DateTime, nullable=True)  # the first-login walkthrough, shown once
     created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
 
     @property

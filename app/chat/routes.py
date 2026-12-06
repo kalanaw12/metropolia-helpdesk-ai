@@ -45,6 +45,7 @@ HISTORY_KEY = "hd"
 MAX_TURNS = 6
 MAX_MESSAGE = 500
 MAX_IMAGE = 1_500_000  # bytes, after decoding; the page shrinks screenshots before sending
+MAX_PDF = 5 * 1024 * 1024
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[A-Za-z]{2,}$")
 IMAGE_TYPES = {b"\x89PNG": "image/png", b"\xff\xd8\xff": "image/jpeg", b"RIFF": "image/webp"}
 
@@ -83,7 +84,7 @@ def _valid_question(text, allow_empty=False):
 
 
 def _image_from(data):
-    """(bytes, mime) from {"image": {"data": base64}}, checked by its first bytes, or None."""
+    """(bytes, mime) of an attached screenshot or PDF, checked by its first bytes, or None."""
     raw = data.get("image")
     if not isinstance(raw, dict) or not raw.get("data"):
         return None, None
@@ -91,6 +92,8 @@ def _image_from(data):
         blob = base64.b64decode(str(raw["data"]).split(",")[-1], validate=True)
     except (ValueError, TypeError):
         return None, tp("err_image")
+    if blob.startswith(b"%PDF-"):
+        return ((blob, "application/pdf"), None) if len(blob) <= MAX_PDF else (None, tp("err_image_size"))
     if len(blob) > MAX_IMAGE:
         return None, tp("err_image_size")
     for magic, mime in IMAGE_TYPES.items():
@@ -102,7 +105,7 @@ def _image_from(data):
 def _chat_events(question, history, image=None):
     """run_chat() plus logging: the final "done" event gets the log id and the staff link."""
     started = time.perf_counter()
-    logged_question = question or "[screenshot]"
+    logged_question = question or ("[pdf]" if image and image[1] == "application/pdf" else "[screenshot]")
     for ev in run_chat(question, history, get_assistant(), get_engine(), get_embedder(), get_lang(), image):
         if ev["type"] != "done":
             yield ev
@@ -273,7 +276,8 @@ def escalate():
         name=name, email=email, category=category, message=" ".join(last_question.split())[:500],
         source="chat", entry=entry, transcript=transcript, ai_summary=summary, priority=priority,
         user_id=user.id if user else None)
-    out = {"ok": True, "ticket": req.ref, "id": req.id, "message": tp("hd_ticket", ticket=req.ref, email=email)}
+    message = tp("hd_ticket_user", ticket=req.ref) if user is not None else tp("hd_ticket", ticket=req.ref, email=email)
+    out = {"ok": True, "ticket": req.ref, "id": req.id, "message": message}
     if user is not None:
         out.update(url=url_for("requests.detail", req_id=req.id), link=tp("open_ticket"))
     return jsonify(out)

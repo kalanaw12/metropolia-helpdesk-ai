@@ -1,0 +1,362 @@
+[
+ {
+  "file": "01-popup.png",
+  "caption": "The assistant greets you when the app opens, then docks to the corner"
+ },
+ {
+  "file": "02-home.png",
+  "caption": "Home: ask the AI or send a request to staff"
+ },
+ {
+  "file": "03-menu.png",
+  "caption": "The menu, opened from More in the bottom bar"
+ },
+ {
+  "file": "04-login.png",
+  "caption": "Log in (demo accounts are listed under the form)"
+ },
+ {
+  "file": "05-chat-suggestions.png",
+  "caption": "The chat opens with suggestion chips"
+ },
+ {
+  "file": "06-chat-answer.png",
+  "caption": "A streamed answer from the course data"
+ },
+ {
+  "file": "07-chat-course-cards.png",
+  "caption": "Course cards and \"See all in Course Finder\""
+ },
+ {
+  "file": "08-chat-sources.png",
+  "caption": "A web answer with source chips (the official page when Google Search is not available), Sure / Not sure"
+ },
+ {
+  "file": "09-chat-urgent.png",
+  "caption": "Deadline or stress words: priority goes up and a person is offered at once"
+ },
+ {
+  "file": "10-chat-staff-draft.png",
+  "caption": "The AI drafts the staff request: summary, category, priority"
+ },
+ {
+  "file": "11-chat-ticket.png",
+  "caption": "The request is sent: ticket number and a link to follow it"
+ },
+ {
+  "file": "12-chat-safety.png",
+  "caption": "Crisis words: help contacts at once; the AI does not handle it alone"
+ },
+ {
+  "file": "13-chat-saved.png",
+  "caption": "Saved chats on this device, to continue later"
+ },
+ {
+  "file": "14-chat-rating.png",
+  "caption": "Closing the chat asks for stars once, after a real answer"
+ },
+ {
+  "file": "15-request-form.png",
+  "caption": "Request form with similar solved questions (\"Did one of these help?\")"
+ },
+ {
+  "file": "16-request-sent.png",
+  "caption": "Confirmation with the ticket number"
+ },
+ {
+  "file": "17-my-requests.png",
+  "caption": "My requests: Sent, In progress, Solved"
+ },
+ {
+  "file": "18-ticket-in-progress.png",
+  "caption": "Ticket timeline: the question and the staff reply"
+ },
+ {
+  "file": "19-ticket-solved.png",
+  "caption": "A solved ticket with the student's rating of the staff answer"
+ },
+ {
+  "file": "20-notifications.png",
+  "caption": "Notifications: staff replies, status changes, deadlines"
+ },
+ {
+  "file": "21-course-finder.png",
+  "caption": "Course Finder: answers quoted from the course descriptions"
+ },
+ {
+  "file": "22-courses.png",
+  "caption": "All courses, filtered by programme, language, term and credits"
+ },
+ {
+  "file": "23-course.png",
+  "caption": "A course: save it, add it to the plan, check your prerequisites"
+ },
+ {
+  "file": "24-course-reviews.png",
+  "caption": "Course reviews and star ratings from students"
+ },
+ {
+  "file": "25-compare.png",
+  "caption": "Compare up to three courses side by side"
+ },
+ {
+  "file": "26-planner.png",
+  "caption": "My plan: credits toward graduation and the term's courses"
+ },
+ {
+  "file": "27-planner-timetable.png",
+  "caption": "Weekly timetable from the planned courses"
+ },
+ {
+  "file": "28-planner-deadlines.png",
+  "caption": "Deadlines from the academic calendar"
+ },
+ {
+  "file": "29-planner-build.png",
+  "caption": "Build my semester: the AI proposes courses, you choose what to keep"
+ },
+ {
+  "file": "30-planner-suggestions.png",
+  "caption": "Course suggestions from your interests"
+ },
+ {
+  "file": "31-saved-plan.png",
+  "caption": "A saved plan with a private link to share"
+ },
+ {
+  "file": "32-saved-courses.png",
+  "caption": "Saved (favourite) courses"
+ },
+ {
+  "file": "33-find-answers.png",
+  "caption": "Find answers: the FAQ by topic"
+ },
+ {
+  "file": "34-campus.png",
+  "caption": "Campus and services"
+ },
+ {
+  "file": "35-campus-map.png",
+  "caption": "Campus map: tap a place to see what it is and when it is open"
+ },
+ {
+  "file": "36-room-booking.png",
+  "caption": "Book a study room in one-hour slots"
+ },
+ {
+  "file": "37-appointments.png",
+  "caption": "Book an appointment with study affairs or a counsellor"
+ },
+ {
+  "file": "38-my-bookings.png",
+  "caption": "My bookings"
+ },
+ {
+  "file": "39-opening-hours.png",
+  "caption": "Opening hours with Open now / Closed"
+ },
+ {
+  "file": "40-lunch.png",
+  "caption": "Lunch menu with diets"
+ },
+ {
+  "file": "41-events.png",
+  "caption": "Events and announcements"
+ },
+ {
+  "file": "42-checklist.png",
+  "caption": "New student checklist, saved per student"
+ },
+ {
+  "file": "43-profile.png",
+  "caption": "Profile: programme, year and interests"
+ },
+ {
+  "file": "44-privacy-controls.png",
+  "caption": "Your data: download it, delete your chats or your account"
+ },
+ {
+  "file": "45-settings.png",
+  "caption": "Settings: theme, bigger text, high contrast, notifications"
+ },
+ {
+  "file": "46-more.png",
+  "caption": "More"
+ },
+ {
+  "file": "47-chat-page.png",
+  "caption": "The full-page chat, which works without JavaScript"
+ },
+ {
+  "file": "48-privacy.png",
+  "caption": "Privacy: what is stored and for how long"
+ },
+ {
+  "file": "49-how-it-works.png",
+  "caption": "How it works, with \"Show walkthrough again\""
+ },
+ {
+  "file": "50-about.png",
+  "caption": "About this demo: the problem, the solution and how the AI decides"
+ },
+ {
+  "file": "51-offline.png",
+  "caption": "The offline page of the installable app"
+ },
+ {
+  "file": "52-fi-home.png",
+  "caption": "Suomeksi: etusivu (the Finnish interface)"
+ },
+ {
+  "file": "53-fi-chat.png",
+  "caption": "Suomeksi: the assistant answers in Finnish"
+ },
+ {
+  "file": "54-fi-course-finder.png",
+  "caption": "Suomeksi: kurssihaku"
+ },
+ {
+  "file": "55-fi-compare.png",
+  "caption": "Suomeksi: vertailu"
+ },
+ {
+  "file": "56-fi-planner.png",
+  "caption": "Suomeksi: oma suunnitelma"
+ },
+ {
+  "file": "57-fi-deadlines.png",
+  "caption": "Suomeksi: määräajat"
+ },
+ {
+  "file": "58-fi-request-form.png",
+  "caption": "Suomeksi: pyyntö henkilökunnalle"
+ },
+ {
+  "file": "59-fi-my-requests.png",
+  "caption": "Suomeksi: omat pyynnöt"
+ },
+ {
+  "file": "60-fi-campus.png",
+  "caption": "Suomeksi: kampus"
+ },
+ {
+  "file": "61-dark-home.png",
+  "caption": "Dark mode (follows the device unless you choose)"
+ },
+ {
+  "file": "62-dark-chat.png",
+  "caption": "Dark mode: the chat"
+ },
+ {
+  "file": "63-dark-my-requests.png",
+  "caption": "Dark mode: My requests"
+ },
+ {
+  "file": "64-dark-planner.png",
+  "caption": "Dark mode: My plan"
+ },
+ {
+  "file": "65-dark-campus-map.png",
+  "caption": "Dark mode: campus map"
+ },
+ {
+  "file": "66-staff-login.png",
+  "caption": "Staff login (staff account or the shared staff password)"
+ },
+ {
+  "file": "67-staff-dashboard.png",
+  "caption": "Staff dashboard: AI solve rate, response time, ratings"
+ },
+ {
+  "file": "68-staff-charts.png",
+  "caption": "Charts: questions and tickets per day, busiest categories"
+ },
+ {
+  "file": "69-staff-top-questions.png",
+  "caption": "Top questions in the chat"
+ },
+ {
+  "file": "70-staff-queue.png",
+  "caption": "Ticket queue: filters, search, high priority first"
+ },
+ {
+  "file": "71-staff-ticket.png",
+  "caption": "A ticket: AI summary, chat transcript, assign"
+ },
+ {
+  "file": "72-staff-ai-reply.png",
+  "caption": "An AI-suggested reply that staff edit before sending"
+ },
+ {
+  "file": "73-staff-unanswered.png",
+  "caption": "Questions the AI couldn't answer, with Add to FAQ"
+ },
+ {
+  "file": "74-staff-faq.png",
+  "caption": "FAQ editor"
+ },
+ {
+  "file": "75-staff-faq-edit.png",
+  "caption": "Add an FAQ entry (prefilled from an unanswered question)"
+ },
+ {
+  "file": "76-staff-data.png",
+  "caption": "Course data: sources, refresh and history"
+ },
+ {
+  "file": "77-staff-data-pending.png",
+  "caption": "A staged course-data update waiting for review"
+ },
+ {
+  "file": "78-staff-data-change.png",
+  "caption": "Review one change: the diff, then approve or reject"
+ },
+ {
+  "file": "79-staff-course-history.png",
+  "caption": "One course's version history"
+ },
+ {
+  "file": "80-dark-staff-queue.png",
+  "caption": "Dark mode: the staff ticket queue"
+ },
+ {
+  "file": "81-walkthrough-1.png",
+  "caption": "Walkthrough, screen 1 of 5"
+ },
+ {
+  "file": "82-walkthrough-2.png",
+  "caption": "Walkthrough, screen 2 of 5"
+ },
+ {
+  "file": "83-walkthrough-3.png",
+  "caption": "Walkthrough, screen 3 of 5"
+ },
+ {
+  "file": "84-walkthrough-4.png",
+  "caption": "Walkthrough, screen 4 of 5"
+ },
+ {
+  "file": "85-walkthrough-5.png",
+  "caption": "Walkthrough, screen 5 of 5"
+ },
+ {
+  "file": "86-fi-walkthrough-1.png",
+  "caption": "Esittely, screen 1 of 5"
+ },
+ {
+  "file": "87-fi-walkthrough-2.png",
+  "caption": "Esittely, screen 2 of 5"
+ },
+ {
+  "file": "88-fi-walkthrough-3.png",
+  "caption": "Esittely, screen 3 of 5"
+ },
+ {
+  "file": "89-fi-walkthrough-4.png",
+  "caption": "Esittely, screen 4 of 5"
+ },
+ {
+  "file": "90-fi-walkthrough-5.png",
+  "caption": "Esittely, screen 5 of 5"
+ }
+]

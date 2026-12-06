@@ -14,7 +14,7 @@
   --p-bg: #ffffff; --p-surface: #f1f1f1; --p-ink: #363e3c; --p-muted: #676e6d;
   --p-accent: #ff5000; --p-action: #ff5000; --p-action-ink: #111111;
   --p-inv-bg: #363e3c; --p-inv-ink: #ffffff; --p-inv-muted: #c9cccb;
-  --p-band: #ffe6d9;               /* the peach band of the Student's Guide, light enough for 7:1 ink */
+  --p-band: #f4f3f1;               /* a quiet warm grey: grounds stay neutral, colour only means something */
   --p-line: rgba(54, 62, 60, .16); /* hairline: ink at 16 % */
   --p-line-strong: rgba(54, 62, 60, .42);
   --high-bg: #e3f4e8; --high-ink: #14532d;
@@ -24,8 +24,8 @@
   --warn-bg: #fff4e5; --warn-ink: #5a2d00; --warn-line: #f2c48d;
   --info-bg: #e8eefc; --info-ink: #1e3a8a;
   --danger-bg: #fde8e8; --danger-ink: #8a1c1c;
-  --accent-soft: #ffc8a8; --accent-ink: #b23a00;
-  --map-office: #dbe7ff; --map-library: #e3f4e8; --map-restaurant: #ffe6d9; --map-room: #fff4c2;
+  --accent-soft: #cfd3d1; --accent-ink: #b23a00;
+  --map-office: var(--p-card); --map-library: var(--p-card); --map-restaurant: var(--p-card); --map-room: var(--p-card);
   color-scheme: light;
 
   --font-display: "Schibsted Grotesk", system-ui, sans-serif;
@@ -146,9 +146,9 @@ a:hover { text-decoration-color: var(--p-accent); text-decoration-thickness: 2px
 .nav-desktop { display: none; }
 
 /* sample-data notice: kept visible on purpose (brief), quiet */
-.data-banner { background: var(--medium-bg); color: var(--medium-ink); font-size: var(--t-small);
-  padding: var(--s-2) 0; border-top: 1px solid #f0dcae; line-height: 1.45; }
-.data-banner a { color: var(--medium-ink); }
+.data-banner { background: var(--p-surface); color: var(--p-muted); font-size: var(--t-small);
+  padding: var(--s-2) 0; border-top: 1px solid var(--p-line); line-height: 1.45; }
+.data-banner a { color: var(--p-ink); }
 
 /* breadcrumbs */
 .crumbs { font-size: var(--t-small); color: var(--p-muted); margin: var(--s-4) 0 var(--s-3); }
@@ -941,12 +941,12 @@ input, select, textarea { font-size: 16px; }
 :root[data-theme="dark"] {
   --p-bg: #141716; --p-surface: #1f2321; --p-card: #1a1d1c; --p-ink: #e8eae9; --p-muted: #a9b0ae;
   --p-inv-bg: #e8eae9; --p-inv-ink: #141716; --p-inv-muted: #444b49;
-  --p-band: #3a2418; --p-line: rgba(232, 234, 233, .16); --p-line-strong: rgba(232, 234, 233, .4);
+  --p-band: #202422; --p-line: rgba(232, 234, 233, .16); --p-line-strong: rgba(232, 234, 233, .4);
   --high-bg: #163323; --high-ink: #9fe3b8; --medium-bg: #3a2c0d; --medium-ink: #f5d38a; --low-bg: #3b1717; --low-ink: #f5b3b3;
   --warn-bg: #3a2a14; --warn-ink: #f8d2a4; --warn-line: #6b4a22;
   --info-bg: #17223d; --info-ink: #b9cbff; --danger-bg: #3b1717; --danger-ink: #f5b3b3;
-  --accent-soft: #7a3a1c; --accent-ink: #ffb08a;
-  --map-office: #22324f; --map-library: #1d3a2a; --map-restaurant: #4a2a1b; --map-room: #43391b;
+  --accent-soft: #4a504e; --accent-ink: #ffb08a;
+  --map-office: var(--p-card); --map-library: var(--p-card); --map-restaurant: var(--p-card); --map-room: var(--p-card);
   --band-dark-bg: #262b29;
   color-scheme: dark;
 }
@@ -954,12 +954,12 @@ input, select, textarea { font-size: 16px; }
   :root:not([data-theme="light"]) {
     --p-bg: #141716; --p-surface: #1f2321; --p-card: #1a1d1c; --p-ink: #e8eae9; --p-muted: #a9b0ae;
     --p-inv-bg: #e8eae9; --p-inv-ink: #141716; --p-inv-muted: #444b49;
-    --p-band: #3a2418; --p-line: rgba(232, 234, 233, .16); --p-line-strong: rgba(232, 234, 233, .4);
+    --p-band: #202422; --p-line: rgba(232, 234, 233, .16); --p-line-strong: rgba(232, 234, 233, .4);
     --high-bg: #163323; --high-ink: #9fe3b8; --medium-bg: #3a2c0d; --medium-ink: #f5d38a; --low-bg: #3b1717; --low-ink: #f5b3b3;
     --warn-bg: #3a2a14; --warn-ink: #f8d2a4; --warn-line: #6b4a22;
     --info-bg: #17223d; --info-ink: #b9cbff; --danger-bg: #3b1717; --danger-ink: #f5b3b3;
-    --accent-soft: #7a3a1c; --accent-ink: #ffb08a;
-    --map-office: #22324f; --map-library: #1d3a2a; --map-restaurant: #4a2a1b; --map-room: #43391b;
+    --accent-soft: #4a504e; --accent-ink: #ffb08a;
+    --map-office: var(--p-card); --map-library: var(--p-card); --map-restaurant: var(--p-card); --map-room: var(--p-card);
     --band-dark-bg: #262b29;
     color-scheme: dark;
   }
@@ -1076,3 +1076,125 @@ dialog.onboarding::backdrop { background: rgba(20, 23, 22, .55); }
 .human-option { margin-top: var(--s-5); padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--p-surface); font-size: var(--t-small); }
 .human-option a { font-weight: 700; }
 .chip-list a.tag { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; }
+.attach-pdf { display: inline-flex; align-items: center; gap: 6px; max-width: 240px; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--p-line); border-radius: var(--r-md); background: var(--p-card); font-size: 14px; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-pdf::before { content: "PDF"; flex: none; font-size: 11px; font-weight: 800; color: var(--danger-ink); background: var(--danger-bg); padding: 2px 5px; border-radius: 4px; }
+.msg-file { font-weight: 600; margin-bottom: var(--s-1); overflow-wrap: anywhere; }
+
+
+/* ---------- calm colour pass (taste skill: 90-95% neutral, one accent, colour only carries meaning) ----------
+   Orange marks the main action, focus, the current place and your own items. Green / amber / blue / red
+   only say something: a status, open now, sure or not sure, a warning, a clash, high priority. */
+.stat-grid li.stat-accent { background: var(--p-card); border-color: var(--p-line); box-shadow: inset 0 3px 0 var(--p-ink); }
+.tl-staff { background: var(--p-card); border: 1px solid var(--p-line); }
+.notif.is-unread { background: var(--p-card); border-color: var(--p-line); box-shadow: inset 3px 0 0 var(--p-accent); }
+.slot { background: var(--p-surface); border-left-color: var(--p-line-strong); }
+.slot-clash { background: var(--danger-bg); border-left-color: var(--danger-ink); }
+.slot-btn.is-free { background: var(--p-card); color: var(--p-ink); border: 1px solid var(--p-line-strong); }
+button.slot-btn.is-free:hover { background: var(--p-surface); border-color: var(--p-ink); }
+.slot-btn.is-taken, .slot-btn.is-past { background: var(--p-surface); color: var(--p-muted); border-color: transparent; }
+.slot-btn.is-taken small { text-decoration: line-through; }
+.map-place rect { fill: var(--p-card); }
+.map-building { fill: var(--p-surface); }
+.map-place.is-selected rect { fill: var(--p-accent); }
+.place-dot { background: var(--p-surface) !important; border-color: var(--p-line-strong); }
+.onb-art, .onb-art-2, .onb-art-3 { background: var(--p-surface); color: var(--p-ink); }
+.onb-art svg, .tile-icon svg { width: 100%; height: 100%; }
+.onb-art { padding: 30px; }
+.tile-icon { width: 28px; height: 28px; color: var(--p-ink); }
+.tile { justify-content: flex-start; }
+.option-icon svg path { stroke: currentColor; }
+.option:not(.option--ai) .option-icon { color: var(--p-ink); }
+.demo-note { background: var(--p-surface); }
+/* The tapped place: an orange outline, not an orange block; the door mark stays neutral. */
+.map-place.is-selected rect { fill: var(--p-card); stroke: var(--p-accent); stroke-width: 4; }
+.map-place.is-selected text { font-weight: 800; }
+.map-door { fill: var(--p-ink); }
+
+/* ---------- first-login onboarding: full screen, one slide per screen, like a phone app ---------- */
+dialog.walkthrough { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--wt-bg, var(--p-bg)); color: var(--p-ink);
+  overflow: hidden; transition: background-color .3s var(--ease); }
+dialog.walkthrough[open] { display: flex; flex-direction: column; }
+dialog.walkthrough::backdrop { background: var(--p-bg); }
+html.wt-lock, html.wt-lock body { overflow: hidden; overscroll-behavior: none; }
+/* one soft ground per slide (light and dark) */
+dialog.walkthrough[data-slide="1"] { --wt-bg: #fdf1e8; }
+dialog.walkthrough[data-slide="2"] { --wt-bg: #eaf2fb; }
+dialog.walkthrough[data-slide="3"] { --wt-bg: #ecf6ee; }
+dialog.walkthrough[data-slide="4"] { --wt-bg: #fbeef0; }
+dialog.walkthrough[data-slide="5"] { --wt-bg: #f3f1ec; }
+:root[data-theme="dark"] dialog.walkthrough[data-slide="1"] { --wt-bg: #2c211b; }
+:root[data-theme="dark"] dialog.walkthrough[data-slide="2"] { --wt-bg: #1a2330; }
+:root[data-theme="dark"] dialog.walkthrough[data-slide="3"] { --wt-bg: #1b2a20; }
+:root[data-theme="dark"] dialog.walkthrough[data-slide="4"] { --wt-bg: #2d1e22; }
+:root[data-theme="dark"] dialog.walkthrough[data-slide="5"] { --wt-bg: #232422; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) dialog.walkthrough[data-slide="1"] { --wt-bg: #2c211b; }
+  :root:not([data-theme="light"]) dialog.walkthrough[data-slide="2"] { --wt-bg: #1a2330; }
+  :root:not([data-theme="light"]) dialog.walkthrough[data-slide="3"] { --wt-bg: #1b2a20; }
+  :root:not([data-theme="light"]) dialog.walkthrough[data-slide="4"] { --wt-bg: #2d1e22; }
+  :root:not([data-theme="light"]) dialog.walkthrough[data-slide="5"] { --wt-bg: #232422; }
+}
+.wt-top { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center;
+  padding: max(var(--s-2), env(safe-area-inset-top)) max(var(--s-3), env(safe-area-inset-right)) 0 max(var(--s-2), env(safe-area-inset-left));
+  pointer-events: none; }
+.wt-top > * { pointer-events: auto; }
+.wt-icon { width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; box-shadow: none;
+  background: rgba(255, 255, 255, .7); color: var(--p-ink); display: inline-flex; align-items: center; justify-content: center; }
+.wt-icon svg { width: 22px; height: 22px; }
+.wt-icon[hidden] { display: inline-flex !important; visibility: hidden; }
+.wt-skip { margin-left: auto; min-height: 44px; padding: 0 var(--s-4); border: 0; border-radius: 999px; box-shadow: none;
+  background: rgba(255, 255, 255, .7); color: var(--p-ink); font-size: 16px; font-weight: 600; }
+.wt-skip[hidden] { display: inline-flex !important; visibility: hidden; }
+.wt-icon:hover, .wt-skip:hover { background: rgba(255, 255, 255, .95); transform: none; }
+:root[data-theme="dark"] .wt-icon, :root[data-theme="dark"] .wt-skip { background: rgba(0, 0, 0, .35); }
+.wt-track { flex: 1; min-height: 0; display: flex; transition: transform .38s var(--ease); touch-action: pan-y; user-select: none; }
+.wt-track.is-dragging { transition: none; }
+.wt-slide { flex: 0 0 100%; display: flex; flex-direction: column; min-height: 0;
+  padding: calc(max(var(--s-2), env(safe-area-inset-top)) + 52px) max(var(--s-5), env(safe-area-inset-right)) 0 max(var(--s-5), env(safe-area-inset-left)); }
+/* the screenshot: the top ~60 % of the screen */
+.wt-shot { flex: 0 0 auto; height: 56dvh; margin: 0 auto; display: flex; justify-content: center; }
+.wt-shot img { display: block; height: 100%; width: auto; max-width: 100%; aspect-ratio: 640 / 920; object-fit: cover; object-position: top;
+  border-radius: 22px; box-shadow: 0 18px 40px rgba(30, 34, 33, .18), 0 0 0 1px rgba(30, 34, 33, .08); background: var(--p-bg);
+  pointer-events: none; }
+.wt-copy { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: var(--s-4) 0 var(--s-2); min-height: 0; }
+.wt-copy h2 { margin: 0 0 var(--s-2); font-size: 27px; line-height: 1.15; letter-spacing: -0.01em; }
+.wt-copy p { margin: 0 auto; font-size: 17px; line-height: 1.5; color: var(--p-ink); opacity: .82; max-width: 32ch; }
+.wt-bottom { padding: 0 max(var(--s-5), env(safe-area-inset-right)) max(var(--s-5), env(safe-area-inset-bottom)) max(var(--s-5), env(safe-area-inset-left)); }
+.wt-dots { display: flex; justify-content: center; gap: 2px; margin: 0 0 var(--s-3); }
+.wt-dots button { width: 28px; height: 28px; min-height: 28px; padding: 0; border: 0; background: transparent; box-shadow: none;
+  display: inline-flex; align-items: center; justify-content: center; }
+.wt-dots button::after { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--p-line-strong);
+  transition: width var(--m-in) var(--ease), background var(--m-in) var(--ease); }
+.wt-dots button[aria-selected="true"]::after { width: 24px; background: var(--p-ink); }
+.wt-dots button:hover { background: transparent; transform: none; }
+.wt-next { width: 100%; min-height: 54px; font-size: 17px; border-radius: 14px; }
+@media (max-height: 640px) { .wt-shot { height: 46dvh; } .wt-copy h2 { font-size: 24px; } .wt-copy p { font-size: 16px; } }
+@media (min-width: 720px) { .wt-copy p { max-width: 40ch; } }
+@media (prefers-reduced-motion: reduce) { .wt-track, dialog.walkthrough { transition: none; } }
+.how-steps { list-style: none; padding: 0; margin: var(--s-4) 0; display: grid; gap: var(--s-4); }
+.how-steps li { display: grid; gap: var(--s-3); padding: var(--s-3); border: 1px solid var(--p-line); border-radius: var(--r-md); background: var(--p-card); }
+.how-steps img { width: 100%; max-width: 320px; margin: 0 auto; height: auto; aspect-ratio: 640 / 920; object-fit: cover; object-position: top; border-radius: var(--r-md);
+  background: var(--p-surface); }
+.how-steps h2 { margin: 0 0 var(--s-1); font-size: 19px; }
+.how-steps p { margin: 0; color: var(--p-muted); }
+@media (min-width: 720px) { .how-steps { grid-template-columns: 1fr 1fr; } }
+
+/* Compare on a phone: each row's label on its own line, the courses side by side under it (no sideways scroll). */
+@media (max-width: 719px) {
+  .compare-table, .compare-table thead, .compare-table tbody { display: block; width: 100%; }
+  .compare-table tr { display: grid; gap: 0 var(--s-2); border-bottom: 1px solid var(--p-line); padding: var(--s-2) 0; }
+  .compare-n2 tr { grid-template-columns: 1fr 1fr; }
+  .compare-n3 tr { grid-template-columns: 1fr 1fr 1fr; }
+  .compare-table th[scope="row"] { grid-column: 1 / -1; width: auto; background: none; padding: 0 0 4px; font-size: 13px;
+    color: var(--p-muted); font-weight: 600; border: 0; }
+  .compare-table td, .compare-table thead th { min-width: 0; padding: 0; border: 0; font-size: 15px; overflow-wrap: anywhere; }
+  .compare-table thead th:first-child { display: none; }
+  .compare-table thead tr { padding-top: 0; }
+  .compare-n3 td, .compare-n3 thead th { font-size: 14px; }
+  .table-scroll:has(.compare-table) { overflow: visible; }
+}
+/* The full-page chat is the chat: no floating chat button there (it covered the Send button). */
+body.is-chat-page .fab { display: none; }

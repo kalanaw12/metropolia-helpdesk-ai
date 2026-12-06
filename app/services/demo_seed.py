@@ -9,7 +9,20 @@ import random
 from datetime import timedelta
 
 from ..extensions import db
-from ..models import CourseReview, Feedback, PlannedCourse, QuestionLog, StaffRequest, User, utcnow
+from ..models import (
+    Appointment,
+    ChecklistDone,
+    CourseReview,
+    Favourite,
+    Feedback,
+    Notification,
+    PlannedCourse,
+    QuestionLog,
+    RoomBooking,
+    StaffRequest,
+    User,
+    utcnow,
+)
 from . import tickets
 from .accounts import ensure_demo_accounts
 
@@ -71,6 +84,8 @@ def seed():
         if user:
             db.session.add(CourseReview(user_id=user.id, code=code, rating=stars, text=text))
     tickets.notify(student.id, f"Staff replied to {permit.ref}", f"/requests/{permit.id}")
+    tickets.notify(student.id, f"{solved.ref} is now: Solved", f"/requests/{solved.id}")
+    _bookings_and_saved(student, now)
 
     rng = random.Random(7)
     for day in range(14):
@@ -87,3 +102,23 @@ def seed():
                 db.session.add(Feedback(log=log, helpful=stars >= 4, rating=stars, comment=""))
     db.session.commit()
     return 1
+
+
+def _bookings_and_saved(student, now):
+    """A study room booking, an appointment, saved courses, checklist ticks and an older read notification."""
+    from . import campus
+
+    days = campus.booking_days()
+    weekdays = [d for d in days if d.weekday() < 5 and d > now.date()]
+    if weekdays:
+        db.session.add(RoomBooking(user_id=student.id, room_id="room-b", day=weekdays[0], hour=14))
+    slots = campus.appointment_slots("counsellor")
+    if slots:
+        day = sorted(slots)[0]
+        db.session.add(Appointment(user_id=student.id, service="counsellor", day=day, time=slots[day][0], mode="online",
+                                   topic="Choosing electives for spring"))
+    db.session.add_all([Favourite(user_id=student.id, code=c) for c in ("SX-DAT210", "SX-ICT120")])
+    db.session.add_all([ChecklistDone(user_id=student.id, item_id=i)
+                        for i in ("enrol", "it-account", "moodle", "kela")])
+    db.session.add(Notification(user_id=student.id, text="Welcome! Ask the AI assistant anything about your studies.",
+                                url="/", read=True, created_at=now - timedelta(days=7)))

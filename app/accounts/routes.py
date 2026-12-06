@@ -106,3 +106,20 @@ def delete_account():
     log_out()
     flash(tp("account_deleted"))
     return redirect(url_for("public.home"), code=303)
+
+
+
+@bp.post("/walkthrough/seen")
+@login_required
+def walkthrough_seen():
+    """The first-login walkthrough was finished or skipped: do not show it again by itself."""
+    from flask import jsonify
+
+    from ..extensions import db
+    from ..models import utcnow
+
+    user = current_user()
+    if user.walkthrough_seen_at is None:
+        user.walkthrough_seen_at = utcnow()
+        db.session.commit()
+    return jsonify({"ok": True})

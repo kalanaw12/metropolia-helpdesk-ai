@@ -30,7 +30,8 @@ def test_quick_theme_toggle_cycles(client):
 
 def test_bottom_navigation_and_onboarding_on_student_pages(app, client):
     html = client.get("/").get_data(as_text=True)
-    assert 'class="bottom-nav"' in html and 'id="onboarding"' in html and "data-open-menu" in html
+    assert 'class="bottom-nav"' in html and "data-open-menu" in html
+    assert 'id="walkthrough"' not in html  # the walkthrough is for a student's first login
     for label in ("Home", "Ask AI", "Courses", "Planner", "More"):
         assert f"<span>{label}</span>" in html
     ensure_demo_accounts()

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "campus/_macros.html" import open_badge, campus_nav %}
+{% block title %}{{ t('campus_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('campus_title') }}</h1>
+<p class="lead">{{ t('campus_lead') }}</p>
+{{ campus_nav('campus.hub') }}
+<p class="hint">{{ t('campus_sample') }}</p>
+
+<div class="tile-grid">
+  <a class="tile" href="{{ url_for('campus.campus_map') }}"><span class="tile-icon" aria-hidden="true">🗺️</span><span>{{ t('map_title') }}</span></a>
+  <a class="tile" href="{{ url_for('campus.rooms') }}"><span class="tile-icon" aria-hidden="true">🚪</span><span>{{ t('rooms_title') }}</span></a>
+  <a class="tile" href="{{ url_for('campus.appointments') }}"><span class="tile-icon" aria-hidden="true">📅</span><span>{{ t('appt_title') }}</span></a>
+  <a class="tile" href="{{ url_for('campus.checklist') }}"><span class="tile-icon" aria-hidden="true">✅</span><span>{{ t('checklist_title') }}</span></a>
+  {% if current_user %}<a class="tile" href="{{ url_for('campus.bookings') }}"><span class="tile-icon" aria-hidden="true">🎫</span><span>{{ t('my_bookings') }}</span></a>{% endif %}
+  <a class="tile" href="{{ url_for('campus.events') }}"><span class="tile-icon" aria-hidden="true">📣</span><span>{{ t('events_title') }}</span></a>
+</div>
+
+<section aria-labelledby="open-h">
+  <div class="section-head"><h2 id="open-h">{{ t('open_now_title') }}</h2><a href="{{ url_for('campus.hours') }}">{{ t('hours_title') }}</a></div>
+  <ul class="hours-list">
+    {% for h in hours %}<li><span>{{ h.name[lang] }}</span><span>{{ open_badge(h.status) }}</span></li>{% endfor %}
+  </ul>
+</section>
+
+<section aria-labelledby="lunch-h">
+  <div class="section-head"><h2 id="lunch-h">{{ t('today_menu') }}</h2><a href="{{ url_for('campus.lunch') }}">{{ t('see_all_link') }}</a></div>
+  {% if lunch %}
+  <ul class="menu-list">{% for m in lunch %}<li><span>{{ m[lang] }}</span> <span class="diet">{{ m.diet|join(' ') }}</span></li>{% endfor %}</ul>
+  <p class="hint">{{ menus.prices[lang] }}</p>
+  {% else %}<p class="hint">{{ t('closed') }}</p>{% endif %}
+</section>
+
+<section aria-labelledby="ev-h">
+  <div class="section-head"><h2 id="ev-h">{{ t('events_title') }}</h2><a href="{{ url_for('campus.events') }}">{{ t('see_all_link') }}</a></div>
+  <ul class="event-list">
+    {% for e in events %}<li class="event"><span class="event-date"><strong>{{ e.when.strftime('%d') }}</strong>{{ e.when.strftime('%m') }}</span>
+      <span><span class="tag">{{ t('kind_' ~ e.kind) }}</span> {{ e[lang] }}{% if e.time %} · {{ e.time }}{% endif %}</span></li>{% endfor %}
+  </ul>
+</section>
+
+<section aria-labelledby="library-h" id="library" class="card-box">
+  <h2 id="library-h">{{ t('library_title') }}</h2>
+  <p class="hint">{{ t('library_lead') }}</p>
+  <form method="get" action="{{ url_for('campus.library') }}" class="search-row" target="_blank">
+    <label for="lib-q" class="visually-hidden">{{ t('library_ph') }}</label>
+    <input id="lib-q" name="q" type="search" placeholder="{{ t('library_ph') }}" required>
+    <button type="submit">{{ t('search') }}</button>
+  </form>
+</section>
+{% endblock %}

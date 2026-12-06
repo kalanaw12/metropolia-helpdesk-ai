@@ -30,7 +30,8 @@
           <li><a href="{{ url_for('public.home') }}" {% if ep == 'public.home' %}aria-current="page"{% endif %}>{{ t('nav_home') }}</a></li>
           <li><a href="{{ url_for('public.faq') }}" {% if ep == 'public.faq' %}aria-current="page"{% endif %}>{{ t('nav_faq') }}</a></li>
           <li><a href="{{ url_for('public.index') }}" {% if ep in ('public.index', 'public.ask') %}aria-current="page"{% endif %}>{{ t('nav_course_finder') }}</a></li>
-          <li><a href="{{ url_for('public.planner') }}" {% if ep.startswith('public.plan') %}aria-current="page"{% endif %}>{{ t('nav_planner') }}</a></li>
+          <li><a href="{{ url_for('public.planner') }}" {% if ep.startswith('public.plan') or ep.startswith('planning.') %}aria-current="page"{% endif %}>{{ t('nav_planner') }}</a></li>
+          <li><a href="{{ url_for('campus.hub') }}" {% if ep.startswith('campus.') %}aria-current="page"{% endif %}>{{ t('nav_campus') }}</a></li>
           {% if is_admin %}<li><a href="{{ url_for('admin.dashboard') }}" {% if ep.startswith('admin.') %}aria-current="page"{% endif %}>{{ t('nav_staff') }}</a></li>{% endif %}
           {% if current_user %}<li><a href="{{ url_for('requests.my_requests') }}" {% if ep.startswith('requests.') %}aria-current="page"{% endif %}>{{ t('my_requests') }}</a></li>
           {% else %}<li><a href="{{ url_for('accounts.login') }}">{{ t('log_in') }}</a></li>{% endif %}
@@ -64,6 +65,13 @@
               <li><a href="{{ url_for('public.courses') }}" {% if ep == 'public.courses' %}aria-current="page"{% endif %}>{{ t('nav_courses') }}</a></li>
               <li><a href="{{ url_for('public.compare') }}" {% if ep == 'public.compare' %}aria-current="page"{% endif %}>{{ t('nav_compare') }}</a></li>
               <li><a href="{{ url_for('public.planner') }}" {% if ep.startswith('public.plan') %}aria-current="page"{% endif %}>{{ t('nav_planner') }}</a></li>
+            </ul>
+            <p class="menu-group">{{ t('nav_campus') }}</p>
+            <ul>
+              <li><a href="{{ url_for('campus.hub') }}" {% if ep == 'campus.hub' %}aria-current="page"{% endif %}>{{ t('campus_title') }}</a></li>
+              <li><a href="{{ url_for('campus.rooms') }}" {% if ep == 'campus.rooms' %}aria-current="page"{% endif %}>{{ t('rooms_title') }}</a></li>
+              <li><a href="{{ url_for('campus.appointments') }}" {% if ep == 'campus.appointments' %}aria-current="page"{% endif %}>{{ t('appt_title') }}</a></li>
+              <li><a href="{{ url_for('campus.checklist') }}" {% if ep == 'campus.checklist' %}aria-current="page"{% endif %}>{{ t('checklist_title') }}</a></li>
             </ul>
             <p class="menu-group">{{ t('menu_more') }}</p>
             <ul>

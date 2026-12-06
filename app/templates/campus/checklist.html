@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "campus/_macros.html" import campus_nav %}
+{% block title %}{{ t('checklist_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('checklist_title') }}</h1>
+<p class="lead">{{ t('checklist_lead') }}</p>
+{{ campus_nav('campus.checklist') }}
+<p class="credit-big" id="checklist-count">{{ t('checklist_progress', done=done|length, n=items|length) }}</p>
+<progress class="checklist-progress" max="{{ items|length }}" value="{{ done|length }}" aria-labelledby="checklist-count"></progress>
+{% if not user %}<p class="alert alert-info"><a href="{{ url_for('accounts.login', next=request.path) }}">{{ t('log_in') }}</a> · {{ t('checklist_login') }}</p>{% endif %}
+<ul class="checklist" data-checklist>
+  {% for i in items %}
+  <li id="item-{{ i.id }}" class="{{ 'is-done' if i.id in done else '' }}">
+    {% if user %}
+    <form method="post" action="{{ url_for('campus.tick', item_id=i.id) }}" data-tick>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="check-btn" role="checkbox" aria-checked="{{ 'true' if i.id in done else 'false' }}"><span class="check-box" aria-hidden="true"></span><span>{{ i[lang] }}</span></button>
+    </form>
+    {% else %}<span class="check-btn" aria-disabled="true"><span class="check-box" aria-hidden="true"></span><span>{{ i[lang] }}</span></span>{% endif %}
+    {% if i.url %}<a class="check-link" href="{{ i.url }}" target="_blank" rel="noopener">{{ t('more_info') }}</a>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

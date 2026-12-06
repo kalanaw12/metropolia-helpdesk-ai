@@ -34,6 +34,7 @@ def create_app(config_object=None):
     from .admin.routes import bp as admin_bp
     from .api import api
     from .api.routes import blp as api_bp
+    from .campus import bp as campus_bp
     from .chat import bp as chat_bp
     from .planning import bp as planning_bp
     from .public import feedback_routes, helpdesk_routes, planner_routes  # noqa: F401 - add routes to the blueprint
@@ -46,6 +47,7 @@ def create_app(config_object=None):
     app.register_blueprint(accounts_bp)
     app.register_blueprint(requests_bp)
     app.register_blueprint(planning_bp)
+    app.register_blueprint(campus_bp)
     app.register_blueprint(admin_bp)
     api.init_app(app)
     api.register_blueprint(api_bp)

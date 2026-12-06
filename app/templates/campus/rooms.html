@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "campus/_macros.html" import campus_nav %}
+{% block title %}{{ t('rooms_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('rooms_title') }}</h1>
+<p class="lead">{{ t('rooms_lead') }}</p>
+{{ campus_nav('campus.rooms') }}
+{% if not user %}<p class="alert alert-info"><a href="{{ url_for('accounts.login', next=request.full_path) }}">{{ t('log_in') }}</a> · {{ t('login_to_book') }}</p>{% endif %}
+<nav class="day-strip" aria-label="{{ t('appt_time') }}">
+  {% for d in days %}
+  <a href="{{ url_for('campus.rooms', day=d.isoformat()) }}" {% if d == day %}aria-current="date"{% endif %}>
+    <span>{{ t('day_' ~ ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][d.weekday()]) if d.weekday() < 5 else 'Sat' }}</span><strong>{{ d.strftime('%d.%m.') }}</strong></a>
+  {% endfor %}
+</nav>
+{% for r in rooms %}
+<section class="room" aria-labelledby="room-{{ r.id }}">
+  <h2 id="room-{{ r.id }}">{{ r.name[lang] }}</h2>
+  <div class="slot-grid">
+    {% for h in hours %}{% set b = grid[r.id][h] %}
+    {% set past = day == now.date() and h <= now.hour %}
+    {% if b %}
+    <span class="slot-btn {{ 'is-mine' if user and b.user_id == user.id else 'is-taken' }}">{{ '%02d:00'|format(h) }}<small>{{ t('yours') if user and b.user_id == user.id else t('taken') }}</small></span>
+    {% elif past %}
+    <span class="slot-btn is-past">{{ '%02d:00'|format(h) }}<small>–</small></span>
+    {% elif user %}
+    <form method="post" action="{{ url_for('campus.book_room') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="room" value="{{ r.id }}"><input type="hidden" name="day" value="{{ day.isoformat() }}"><input type="hidden" name="hour" value="{{ h }}">
+      <button type="submit" class="slot-btn is-free" aria-label="{{ t('book_slot', room=r.name[lang], time='%02d:00'|format(h)) }}">{{ '%02d:00'|format(h) }}<small>{{ t('free') }}</small></button>
+    </form>
+    {% else %}
+    <span class="slot-btn is-free">{{ '%02d:00'|format(h) }}<small>{{ t('free') }}</small></span>
+    {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% if user %}<p><a href="{{ url_for('campus.bookings') }}">{{ t('my_bookings') }}</a></p>{% endif %}
+{% endblock %}

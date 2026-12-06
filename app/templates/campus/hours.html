@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "campus/_macros.html" import open_badge, campus_nav %}
+{% block title %}{{ t('hours_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('hours_title') }}</h1>
+{{ campus_nav('') }}
+<p class="hint">{{ t('campus_sample') }}</p>
+{% for h in hours %}
+<section class="card-box">
+  <div class="section-head"><h2>{{ h.name[lang] }}</h2><span>{{ open_badge(h.status) }}</span></div>
+  <table class="hours-table">
+    {% for d in weekdays %}
+    <tr {% if d == today %}class="is-today" aria-current="date"{% endif %}><th scope="row">{{ t('day_' ~ d) if d in ('Mon','Tue','Wed','Thu','Fri') else d }}</th>
+      <td>{% if h.week.get(d) %}{{ h.week[d][0] }}–{{ h.week[d][1] }}{% else %}{{ t('closed') }}{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endfor %}
+{% endblock %}

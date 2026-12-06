@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "campus/_macros.html" import open_badge, campus_nav %}
+{% block title %}{{ t('lunch_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('lunch_title') }}</h1>
+{{ campus_nav('campus.lunch') }}
+<p>{{ menus.restaurant }} · {{ open_badge(status) }}</p>
+<nav class="segmented" aria-label="{{ t('lunch_title') }}">
+  {% for d in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'] %}<a href="{{ url_for('campus.lunch', day=d) }}" {% if d == day %}aria-current="page"{% endif %}>{{ t('day_' ~ d) }}</a>{% endfor %}
+</nav>
+<ul class="menu-list menu-list--big">
+  {% for m in items %}<li><span>{{ m[lang] }}</span> <span class="diet">{{ m.diet|join(' ') }}</span></li>{% endfor %}
+</ul>
+<p class="hint">{{ menus.prices[lang] }}</p>
+<p class="hint">{{ t('diet_legend') }}</p>
+<p class="hint">{{ t('campus_sample') }}</p>
+{% endblock %}

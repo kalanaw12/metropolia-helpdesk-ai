@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "campus/_macros.html" import campus_nav %}
+{% block title %}{{ t('my_bookings') }}{% endblock %}
+{% block content %}
+<h1>{{ t('my_bookings') }}</h1>
+{{ campus_nav('') }}
+{% if rooms or appts %}
+<ul class="plan-list">
+  {% for b in rooms %}
+  <li class="plan-item"><span class="plan-name">{{ place(b.room_id).name[lang] }}<span class="course-card-meta">{{ b.day.strftime('%d.%m.%Y') }} · {{ '%02d:00'|format(b.hour) }}–{{ '%02d:00'|format(b.hour + 1) }}</span></span>
+    <form method="post" action="{{ url_for('campus.cancel_room', booking_id=b.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="secondary small">{{ t('cancel_booking') }}</button></form></li>
+  {% endfor %}
+  {% for a in appts %}
+  <li class="plan-item"><span class="plan-name">{{ services[a.service][lang] }}<span class="course-card-meta">{{ a.day.strftime('%d.%m.%Y') }} · {{ a.time }} · {{ t('mode_' ~ a.mode) }}</span><span class="hint">{{ a.topic }}</span></span>
+    <form method="post" action="{{ url_for('campus.cancel_appointment', appt_id=a.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="secondary small">{{ t('cancel_booking') }}</button></form></li>
+  {% endfor %}
+</ul>
+{% else %}<p class="empty-state">{{ t('no_bookings') }}</p>{% endif %}
+<p><a class="button secondary" href="{{ url_for('campus.rooms') }}">{{ t('rooms_title') }}</a> <a class="button secondary" href="{{ url_for('campus.appointments') }}">{{ t('appt_title') }}</a></p>
+{% endblock %}

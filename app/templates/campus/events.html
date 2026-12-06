@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "campus/_macros.html" import campus_nav %}
+{% block title %}{{ t('events_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('events_title') }}</h1>
+{{ campus_nav('campus.events') }}
+<p class="hint">{{ t('campus_sample') }}</p>
+<ul class="event-list">
+  {% for e in events %}
+  <li class="event"><span class="event-date"><strong>{{ e.when.strftime('%d') }}</strong>{{ e.when.strftime('%m') }}</span>
+    <span><span class="tag">{{ t('kind_' ~ e.kind) }}</span> <strong>{{ e[lang] }}</strong>
+      {% if e.time or e.place %}<span class="hint">{{ e.time or '' }}{% if e.place %} · {{ e.place[lang] }}{% endif %}</span>{% endif %}</span></li>
+  {% endfor %}
+</ul>
+{% endblock %}

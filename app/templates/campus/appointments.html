@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "campus/_macros.html" import campus_nav %}
+{% block title %}{{ t('appt_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('appt_title') }}</h1>
+<p class="lead">{{ t('appt_lead') }}</p>
+{{ campus_nav('campus.appointments') }}
+<h2 class="visually-hidden">{{ t('appt_service') }}</h2>
+<nav class="segmented" aria-label="{{ t('appt_service') }}">
+  {% for key, s in services.items() %}<a href="{{ url_for('campus.appointments', service=key) }}" {% if key == service %}aria-current="page"{% endif %}>{{ s[lang] }}</a>{% endfor %}
+</nav>
+{% if not user %}<p class="alert alert-info"><a href="{{ url_for('accounts.login', next=request.full_path) }}">{{ t('log_in') }}</a> · {{ t('login_to_book') }}</p>{% endif %}
+{% if slots %}
+<form method="post" action="{{ url_for('campus.book_appointment') }}" class="appt-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="service" value="{{ service }}">
+  <fieldset>
+    <legend>{{ t('appt_time') }}</legend>
+    {% for d, times in slots.items() %}
+    <div class="appt-day">
+      <h3>{{ t('day_' ~ ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][d.weekday()]) }} {{ d.strftime('%d.%m.') }}</h3>
+      <div class="time-pick">
+        {% for tm in times %}
+        <input type="radio" name="slot" id="s-{{ d.isoformat() }}-{{ tm }}" value="{{ d.isoformat() }}|{{ tm }}" required {% if not user %}disabled{% endif %}>
+        <label for="s-{{ d.isoformat() }}-{{ tm }}">{{ tm }}</label>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </fieldset>
+  {% if user %}
+  <fieldset class="term-pick">
+    <legend>{{ t('appt_mode') }}</legend>
+    <label class="inline"><input type="radio" name="mode" value="campus" checked> {{ t('mode_campus') }}</label>
+    <label class="inline"><input type="radio" name="mode" value="online"> {{ t('mode_online') }}</label>
+  </fieldset>
+  <label for="appt-topic">{{ t('appt_topic') }}</label>
+  <textarea id="appt-topic" name="topic" rows="3" maxlength="300" required></textarea>
+  <button type="submit" class="button-full">{{ t('appt_btn') }}</button>
+  {% endif %}
+</form>
+{% else %}<p class="empty-state">{{ t('appt_none') }}</p>{% endif %}
+{% endblock %}
+{% block actionbar %}{% endblock %}

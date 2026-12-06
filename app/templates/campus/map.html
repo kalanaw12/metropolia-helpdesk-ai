@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "campus/_macros.html" import open_badge, campus_nav %}
+{% block title %}{{ t('map_title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('map_title') }}</h1>
+<p class="lead">{{ t('map_lead') }}</p>
+{{ campus_nav('campus.campus_map') }}
+<p class="hint">{{ data.campus }} · {{ t('floor', n=1) }} · {{ t('campus_sample') }}</p>
+<figure class="campus-map">
+  <svg viewBox="0 0 {{ data.map.width }} {{ data.map.height }}" role="img" aria-labelledby="map-svg-title">
+    <title id="map-svg-title">{{ t('map_title') }}: {{ data.campus }}</title>
+    <rect x="4" y="4" width="{{ data.map.width - 8 }}" height="{{ data.map.height - 8 }}" rx="14" class="map-building"/>
+    <rect x="150" y="{{ data.map.height - 14 }}" width="60" height="10" class="map-door"/>
+    {% for p in places %}
+    <a href="{{ url_for('campus.campus_map', place=p.id) }}#place-detail" class="map-place map-{{ p.type }}{% if selected and selected.id == p.id %} is-selected{% endif %}"
+       aria-label="{{ p.name[lang] }}">
+      <rect x="{{ p.x }}" y="{{ p.y }}" width="{{ p.w }}" height="{{ p.h }}" rx="8"/>
+      <text x="{{ p.x + p.w / 2 }}" y="{{ p.y + p.h / 2 }}" text-anchor="middle" dominant-baseline="middle">{{ p.name[lang].split(' (')[0] }}</text>
+    </a>
+    {% endfor %}
+  </svg>
+</figure>
+{% if selected %}
+<section class="card-box place-detail" id="place-detail" aria-live="polite">
+  <h2>{{ selected.name[lang] }}</h2>
+  {% if selected.text %}<p>{{ selected.text[lang] }}</p>{% endif %}
+  {% if selected.hours %}<p>{{ open_badge(statuses[selected.id]) }}</p>{% endif %}
+  {% if selected.type == 'study_room' %}<a class="button" href="{{ url_for('campus.rooms') }}">{{ t('rooms_title') }}</a>{% endif %}
+  {% if selected.id in ('study-affairs', 'international', 'wellbeing') %}<a class="button" href="{{ url_for('campus.appointments', service={'study-affairs': 'study-affairs', 'international': 'international', 'wellbeing': 'counsellor'}[selected.id]) }}">{{ t('appt_title') }}</a>{% endif %}
+</section>
+{% endif %}
+<h2>{{ t('map_places') }}</h2>
+<ul class="place-list">
+  {% for p in places %}
+  <li><a href="{{ url_for('campus.campus_map', place=p.id) }}#place-detail"><span class="place-dot map-{{ p.type }}" aria-hidden="true"></span>{{ p.name[lang] }}
+    {% if p.hours %}<span class="place-status">{{ t('open_now') if statuses[p.id].open else t('closed') }}</span>{% endif %}</a></li>
+  {% endfor %}
+</ul>
+{% endblock %}

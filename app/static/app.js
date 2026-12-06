@@ -53,6 +53,35 @@
     if (msg.value.trim()) { lookUp(); }
   }
 
+  // Scrolling tab strips show the current tab.
+  document.querySelectorAll(".segmented-scroll [aria-current], .day-strip [aria-current]").forEach(function (a) {
+    var strip = a.parentElement;
+    strip.scrollLeft = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+  });
+
+  // ---------- new student checklist: tick without reloading ----------
+  document.querySelectorAll("form[data-tick]").forEach(function (f) {
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var btn = f.querySelector("button");
+      var token = f.querySelector("input[name=csrf_token]").value;
+      fetch(f.action, { method: "POST", credentials: "same-origin",
+        headers: { "X-CSRFToken": token, "Accept": "application/json" } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          btn.setAttribute("aria-checked", String(d.done));
+          f.closest("li").classList.toggle("is-done", d.done);
+          var list = document.querySelector("[data-checklist]");
+          var done = list.querySelectorAll("li.is-done").length;
+          var total = list.querySelectorAll("li").length;
+          var bar = document.querySelector(".checklist-progress");
+          var count = document.getElementById("checklist-count");
+          if (bar) { bar.value = done; }
+          if (count) { count.textContent = count.textContent.replace(/\d+(\D+)\d+/, done + "$1" + total); }
+        }).catch(function () { f.submit(); });
+    });
+  });
+
   // ---------- the bell: unread count, refreshed every minute ----------
   var bell = document.querySelector("[data-bell]");
   if (bell) {

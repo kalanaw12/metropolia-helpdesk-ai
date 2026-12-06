@@ -1,0 +1,15 @@
+{
+  "sample": true,
+  "notice": "General first steps for new students in Finland. Check the details for your own situation in Metropolia's Student's Guide.",
+  "items": [
+    {"id": "enrol", "en": "Accept your study place and register as attending", "fi": "Ota opiskelupaikka vastaan ja ilmoittaudu läsnäolevaksi", "url": "https://opiskelijan.metropolia.fi/"},
+    {"id": "it-account", "en": "Activate your student IT account and password", "fi": "Aktivoi opiskelijan IT-tunnus ja salasana", "url": "https://opiskelijan.metropolia.fi/"},
+    {"id": "moodle", "en": "Log in to Moodle and your timetable", "fi": "Kirjaudu Moodleen ja lukujärjestykseen", "url": "https://opiskelijan.metropolia.fi/"},
+    {"id": "student-card", "en": "Order a student card", "fi": "Tilaa opiskelijakortti", "url": "https://opiskelijan.metropolia.fi/"},
+    {"id": "kela", "en": "Check Kela student financial aid and meal subsidy", "fi": "Tarkista Kelan opintotuki ja ateriatuki", "url": "https://www.kela.fi/students"},
+    {"id": "residence-permit", "en": "International students: check your residence permit", "fi": "Kansainväliset opiskelijat: tarkista oleskelulupa", "url": "https://migri.fi/en/studying-in-finland"},
+    {"id": "health", "en": "Find student health care (YTHS)", "fi": "Tutustu opiskelijaterveydenhuoltoon (YTHS)", "url": "https://www.yths.fi/en/"},
+    {"id": "hsl", "en": "Get a student discount for public transport (HSL)", "fi": "Hanki opiskelija-alennus joukkoliikenteeseen (HSL)", "url": "https://www.hsl.fi/en"},
+    {"id": "study-plan", "en": "Make your personal study plan with your tutor", "fi": "Tee henkilökohtainen opintosuunnitelma tuutorin kanssa", "url": ""}
+  ]
+}

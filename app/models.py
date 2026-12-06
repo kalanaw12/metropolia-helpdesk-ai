@@ -349,3 +349,47 @@ class Favourite(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
     code = db.Column(db.String(20), nullable=False)
     created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+
+
+class RoomBooking(db.Model):
+    """A one-hour study room booking."""
+
+    __tablename__ = "room_booking"
+    __table_args__ = (db.UniqueConstraint("room_id", "day", "hour", name="uq_room_slot"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
+    room_id = db.Column(db.String(30), nullable=False)
+    day = db.Column(db.Date, nullable=False, index=True)
+    hour = db.Column(db.Integer, nullable=False)  # start hour, 8-19
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+
+
+class Appointment(db.Model):
+    """An appointment with study affairs, a counsellor or the international office."""
+
+    __tablename__ = "appointment"
+    __table_args__ = (db.UniqueConstraint("service", "day", "time", name="uq_service_slot"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
+    service = db.Column(db.String(30), nullable=False)
+    day = db.Column(db.Date, nullable=False, index=True)
+    time = db.Column(db.String(5), nullable=False)  # "09:30"
+    mode = db.Column(db.String(10), nullable=False, default="campus")  # campus / online
+    topic = db.Column(db.String(300), nullable=False, default="")
+    created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
+
+    user = db.relationship("User")
+
+
+class ChecklistDone(db.Model):
+    """A ticked item on the new student checklist."""
+
+    __tablename__ = "checklist_done"
+    __table_args__ = (db.UniqueConstraint("user_id", "item_id", name="uq_checklist_user_item"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
+    item_id = db.Column(db.String(40), nullable=False)
+    done_at = db.Column(db.DateTime, nullable=False, default=utcnow)

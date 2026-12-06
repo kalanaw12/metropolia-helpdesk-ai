@@ -1,0 +1,12 @@
+{% macro open_badge(st) -%}
+{% if st.open %}<span class="badge badge-open">{{ t('open_now') }}</span> <span class="hint">{{ t('closes_at', time=st.closes) }}</span>
+{%- else %}<span class="badge badge-closed">{{ t('closed') }}</span>{% if st.next %} <span class="hint">{% if st.next.today %}{{ t('opens_today', time=st.next.time) }}{% else %}{{ t('opens_at', day=t('day_' ~ st.next.day) if st.next.day in ('Mon','Tue','Wed','Thu','Fri') else st.next.day, time=st.next.time) }}{% endif %}</span>{% endif %}{% endif %}
+{%- endmacro %}
+
+{% macro campus_nav(active) -%}
+<nav class="segmented segmented-scroll" aria-label="{{ t('campus_title') }}">
+  {% for ep, key in [('campus.hub', 'nav_campus'), ('campus.campus_map', 'map_title'), ('campus.rooms', 'rooms_title'), ('campus.appointments', 'appt_title'), ('campus.lunch', 'lunch_title'), ('campus.events', 'events_title'), ('campus.checklist', 'checklist_title')] %}
+  <a href="{{ url_for(ep) }}" {% if active == ep %}aria-current="page"{% endif %}>{{ t(key) }}</a>
+  {% endfor %}
+</nav>
+{%- endmacro %}

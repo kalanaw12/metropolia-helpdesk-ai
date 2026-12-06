@@ -1,0 +1,58 @@
+{
+  "sample": true,
+  "notice": "SAMPLE campus data for the demo: a simplified map, invented room names, opening hours, menus and events. Not Metropolia's real information.",
+  "campus": "Myllypuro",
+  "map": {"width": 360, "height": 440},
+  "places": [
+    {"id": "info", "type": "office", "name": {"en": "Info desk", "fi": "Info"}, "floor": 1, "x": 140, "y": 360, "w": 80, "h": 56,
+     "hours": "info", "text": {"en": "Questions about the campus, lost and found, keys.", "fi": "Kampusasiat, löytötavarat, avaimet."}},
+    {"id": "study-affairs", "type": "office", "name": {"en": "Study Affairs", "fi": "Opintoasiat"}, "floor": 1, "x": 20, "y": 290, "w": 110, "h": 60,
+     "hours": "study-affairs", "text": {"en": "Registration, certificates, study rights.", "fi": "Ilmoittautuminen, todistukset, opinto-oikeudet."}},
+    {"id": "it-help", "type": "office", "name": {"en": "IT Helpdesk", "fi": "IT-tuki"}, "floor": 1, "x": 230, "y": 290, "w": 110, "h": 60,
+     "hours": "it-help", "text": {"en": "Passwords, laptops, Wi-Fi, software.", "fi": "Salasanat, kannettavat, wifi, ohjelmat."}},
+    {"id": "library", "type": "library", "name": {"en": "Library", "fi": "Kirjasto"}, "floor": 1, "x": 20, "y": 150, "w": 150, "h": 130,
+     "hours": "library", "text": {"en": "Books, quiet reading room, printers.", "fi": "Kirjat, hiljainen lukusali, tulostimet."}},
+    {"id": "restaurant", "type": "restaurant", "name": {"en": "Restaurant Kampus", "fi": "Ravintola Kampus"}, "floor": 1, "x": 180, "y": 150, "w": 160, "h": 130,
+     "hours": "restaurant", "text": {"en": "Lunch and coffee.", "fi": "Lounas ja kahvi."}},
+    {"id": "room-a", "type": "study_room", "name": {"en": "Study room A (4 people)", "fi": "Ryhmätyötila A (4 hlö)"}, "floor": 1, "x": 20, "y": 20, "w": 100, "h": 56, "seats": 4},
+    {"id": "room-b", "type": "study_room", "name": {"en": "Study room B (6 people)", "fi": "Ryhmätyötila B (6 hlö)"}, "floor": 1, "x": 130, "y": 20, "w": 100, "h": 56, "seats": 6},
+    {"id": "room-c", "type": "study_room", "name": {"en": "Study room C (8 people)", "fi": "Ryhmätyötila C (8 hlö)"}, "floor": 1, "x": 240, "y": 20, "w": 100, "h": 56, "seats": 8},
+    {"id": "wellbeing", "type": "office", "name": {"en": "Student wellbeing", "fi": "Opiskelijahyvinvointi"}, "floor": 1, "x": 20, "y": 86, "w": 150, "h": 54,
+     "hours": "wellbeing", "text": {"en": "Study psychologist and counsellor by appointment.", "fi": "Opintopsykologi ja kuraattori ajanvarauksella."}},
+    {"id": "international", "type": "office", "name": {"en": "International Office", "fi": "Kansainväliset palvelut"}, "floor": 1, "x": 180, "y": 86, "w": 160, "h": 54,
+     "hours": "international", "text": {"en": "Exchange studies, residence permit letters.", "fi": "Vaihto-opinnot, oleskelulupatodistukset."}}
+  ],
+  "hours": {
+    "info": {"en": "Info desk", "fi": "Info", "week": {"Mon": ["08:00", "16:00"], "Tue": ["08:00", "16:00"], "Wed": ["08:00", "16:00"], "Thu": ["08:00", "16:00"], "Fri": ["08:00", "15:00"]}},
+    "study-affairs": {"en": "Study Affairs", "fi": "Opintoasiat", "week": {"Mon": ["09:00", "15:00"], "Tue": ["09:00", "15:00"], "Wed": ["09:00", "12:00"], "Thu": ["09:00", "15:00"], "Fri": ["09:00", "12:00"]}},
+    "it-help": {"en": "IT Helpdesk", "fi": "IT-tuki", "week": {"Mon": ["08:30", "16:00"], "Tue": ["08:30", "16:00"], "Wed": ["08:30", "16:00"], "Thu": ["08:30", "16:00"], "Fri": ["08:30", "14:00"]}},
+    "library": {"en": "Library", "fi": "Kirjasto", "week": {"Mon": ["08:00", "20:00"], "Tue": ["08:00", "20:00"], "Wed": ["08:00", "20:00"], "Thu": ["08:00", "20:00"], "Fri": ["08:00", "16:00"], "Sat": ["10:00", "15:00"]}},
+    "restaurant": {"en": "Restaurant Kampus", "fi": "Ravintola Kampus", "week": {"Mon": ["10:30", "14:00"], "Tue": ["10:30", "14:00"], "Wed": ["10:30", "14:00"], "Thu": ["10:30", "14:00"], "Fri": ["10:30", "13:30"]}},
+    "wellbeing": {"en": "Student wellbeing", "fi": "Opiskelijahyvinvointi", "week": {"Mon": ["09:00", "15:00"], "Wed": ["09:00", "15:00"], "Thu": ["12:00", "16:00"]}},
+    "international": {"en": "International Office", "fi": "Kansainväliset palvelut", "week": {"Tue": ["10:00", "14:00"], "Thu": ["10:00", "14:00"]}}
+  },
+  "services": {
+    "study-affairs": {"en": "Study Affairs advisor", "fi": "Opintoasiainneuvoja", "days": ["Mon", "Tue", "Thu"], "start": "09:00", "end": "14:00", "minutes": 30},
+    "counsellor": {"en": "Study counsellor", "fi": "Opinto-ohjaaja", "days": ["Mon", "Wed", "Fri"], "start": "10:00", "end": "15:00", "minutes": 30},
+    "international": {"en": "International Office", "fi": "Kansainväliset palvelut", "days": ["Tue", "Thu"], "start": "10:00", "end": "13:30", "minutes": 30}
+  },
+  "menus": {
+    "restaurant": "Restaurant Kampus",
+    "prices": {"en": "Student lunch 2.95 € (sample price)", "fi": "Opiskelijalounas 2,95 € (esimerkkihinta)"},
+    "week": {
+      "Mon": [{"en": "Chicken curry with rice", "fi": "Kanacurry ja riisi", "diet": ["G", "L"]}, {"en": "Chickpea and spinach stew", "fi": "Kikherne-pinaattipata", "diet": ["VE", "G"]}, {"en": "Pea soup with pancake", "fi": "Hernekeitto ja pannukakku", "diet": ["L"]}],
+      "Tue": [{"en": "Salmon soup", "fi": "Lohikeitto", "diet": ["G", "L"]}, {"en": "Vegetable lasagne", "fi": "Kasvislasagne", "diet": ["VL"]}, {"en": "Lentil burger", "fi": "Linssipurilainen", "diet": ["VE"]}],
+      "Wed": [{"en": "Meatballs and mashed potatoes", "fi": "Lihapullat ja perunamuusi", "diet": ["L"]}, {"en": "Tofu stir-fry", "fi": "Tofuwokki", "diet": ["VE", "G"]}, {"en": "Beetroot patties", "fi": "Punajuuripihvit", "diet": ["VL", "G"]}],
+      "Thu": [{"en": "Pea soup", "fi": "Hernekeitto", "diet": ["G", "M"]}, {"en": "Mushroom risotto", "fi": "Sienirisotto", "diet": ["G", "VL"]}, {"en": "Falafel bowl", "fi": "Falafelkulho", "diet": ["VE"]}],
+      "Fri": [{"en": "Fish of the day with dill potatoes", "fi": "Päivän kala ja tilliperunat", "diet": ["G", "L"]}, {"en": "Pizza margherita", "fi": "Pizza margherita", "diet": ["VL"]}, {"en": "Black bean chili", "fi": "Mustapapuchili", "diet": ["VE", "G"]}]
+    }
+  },
+  "events": [
+    {"id": "e1", "kind": "event", "date": "2026-12-08", "time": "15:00", "en": "Christmas coffee at the info desk", "fi": "Joulukahvit infossa", "place": {"en": "Info desk", "fi": "Info"}},
+    {"id": "e2", "kind": "announcement", "date": "2026-12-09", "en": "The library closes at 16 on Friday 11 December", "fi": "Kirjasto suljetaan perjantaina 11.12. klo 16"},
+    {"id": "e3", "kind": "event", "date": "2026-12-10", "time": "12:00", "en": "Thesis writing workshop", "fi": "Opinnäytetyön kirjoitustyöpaja", "place": {"en": "Library", "fi": "Kirjasto"}},
+    {"id": "e4", "kind": "announcement", "date": "2026-12-14", "en": "Exam week: quiet hours in all study rooms", "fi": "Tenttiviikko: hiljaiset tunnit kaikissa ryhmätyötiloissa"},
+    {"id": "e5", "kind": "event", "date": "2027-01-13", "time": "14:00", "en": "Welcome event for new spring students", "fi": "Kevään uusien opiskelijoiden tervetuliaistilaisuus", "place": {"en": "Restaurant Kampus", "fi": "Ravintola Kampus"}},
+    {"id": "e6", "kind": "event", "date": "2027-01-20", "time": "16:00", "en": "Career fair: meet employers", "fi": "Rekrytointimessut: tapaa työnantajia", "place": {"en": "Restaurant Kampus", "fi": "Ravintola Kampus"}}
+  ]
+}

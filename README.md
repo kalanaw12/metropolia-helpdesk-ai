@@ -1,5 +1,11 @@
 # Helpdesk AI
 
+## Demo video 
+
+https://github.com/user-attachments/assets/68e51385-cfdd-4813-9d06-16c146de0c1f
+
+
+
 A mobile-first helpdesk for Metropolia students: an AI assistant answers study questions in seconds, and a person is one tap away when it can't.
 
 ![Eight screens of the app](screenshots/overview.png)
